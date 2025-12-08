@@ -94,11 +94,6 @@ def fetchMovieDataByMovieID(name : str, movieID : str) -> IMDBMovieData.IMDBMovi
     print("IMDB rating:  {0}".format(rating))
 
     votes = movie.data.get('votes', 0)
-    # NOTE: cinemagoer 2025.5.19 (development) has a bug that inflates vote counts by 10x
-    # e.g., The Matrix shows 22M instead of 2.2M, Shawshank shows 31M instead of 3.1M
-    # Workaround: divide by 10 if using development version
-    if votes > 0 and votes >= 10000000:  # Likely inflated if > 10M votes
-        votes = votes // 10
     movie_data.votes = votes
     if votes == 0:
         print("Num. votes:   UNAVAILABLE (cinemagoer parser issue)")

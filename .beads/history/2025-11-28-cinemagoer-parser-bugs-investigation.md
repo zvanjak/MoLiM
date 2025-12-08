@@ -1,9 +1,12 @@
 # Session Summary - 2025-11-28: Cinemagoer Parser Bugs Investigation
 
+**UPDATE 2025-12-08**: Vote inflation bug FIXED in latest cinemagoer. Removed workaround.
+
 ## Session Overview
-- **Duration**: Extended investigation session
+- **Duration**: Extended investigation session (Nov 28) + Follow-up testing (Dec 8)
 - **Focus Area**: Integration testing and cinemagoer API data quality issues
 - **Critical Discovery**: cinemagoer 2025.5.19 development version has multiple parser bugs
+- **Resolution**: Vote bug fixed upstream (Dec 8), other parsers still broken
 
 ## Problem Discovery
 
@@ -56,17 +59,14 @@ def test_movie_votes_should_be_divided_into_10_slots(ia):
 
 ### Code Changes in imdbAccess.py
 
-1. **Vote Inflation Fix**:
+1. **Vote Inflation Fix** (REMOVED Dec 8, 2025 - bug fixed upstream):
 ```python
-votes = movie.data.get('votes', 0)
-# NOTE: cinemagoer 2025.5.19 (development) has a bug that inflates vote counts by 10x
-# Workaround: divide by 10 if using development version
-if votes > 0 and votes >= 10000000:  # Likely inflated if > 10M votes
-    votes = votes // 10
-movie_data.votes = votes
+# Previously had workaround to divide by 10
+# votes = votes // 10 if votes >= 10000000
+# No longer needed - cinemagoer now returns correct vote counts
 ```
 
-2. **Graceful Handling of Missing Data**:
+2. **Graceful Handling of Missing Data** (KEPT - still needed):
    - **Votes**: Clear message when unavailable
    - **Runtime**: Changed from "NO RUNTIME!!!!" to "Runtime: UNAVAILABLE (cinemagoer parser issue)"
    - **Cast**: Changed from "NO CAST!!!" to "Cast: UNAVAILABLE (cinemagoer parser issue)"
@@ -244,8 +244,56 @@ def test_movie_votes_should_be_an_integer(ia):
 ### Issues
 - MoLiM-5tz: Track cinemagoer parser bugs and workarounds
 
-## Conclusion
+## Conclusion (Nov 28, 2025)
 
 Successfully identified and worked around critical parser bugs in cinemagoer 2025.5.19. Application is now functional with graceful degradation for missing data. Vote counts are corrected from 10x inflation. All changes tested and verified with integration tests.
 
 **Status**: Application functional but with incomplete data. Ready to explore alternative data sources (TMDb) for complete metadata.
+
+---
+
+## Update - December 8, 2025
+
+### Re-testing with Latest cinemagoer
+
+User reported potential fixes in cinemagoer GitHub. Reinstalled absolute latest version:
+- **Commit**: `3dde5083ca991707866e78afe5a57e97d7f873da`
+- **Version**: Still 2025.5.19
+- **Date**: Latest from GitHub master branch
+
+### Test Results
+
+Ran integration test `test_real_cinemagoer_fetch_and_process`:
+
+**✅ FIXED:**
+- **Vote inflation bug is RESOLVED!** 
+- The Matrix now shows 2,200,000 votes (correct) instead of 22,000,000
+- Removed 10x division workaround from imdbAccess.py
+
+**❌ STILL BROKEN:**
+- Runtime: UNAVAILABLE
+- Cast: UNAVAILABLE
+- Producers: UNAVAILABLE
+- Writers: UNAVAILABLE
+
+**✅ STILL WORKING:**
+- Title, Year, Rating, Directors, Genres
+
+### GitHub Issues Status (as of Dec 8, 2025)
+
+Checked cinemagoer issues page:
+- 85 open issues total
+- Issue #541: "Genres Not Showing Up" - OPEN
+- Issue #537: "most of the movie parsers are broken" - OPEN
+- Issue #540: "Not able to fetch IMDB rating" - OPEN
+
+### Decision: Option 1 - Keep Graceful Degradation
+
+**Implemented changes**:
+1. ✅ Removed vote inflation workaround (lines 97-100 in imdbAccess.py)
+2. ✅ Kept UNAVAILABLE messaging for broken parsers
+3. ✅ Updated session history documentation
+
+**Current Status**: Application functional with partial data. Vote counts now accurate. Cast/runtime/producers/writers unavailable until cinemagoer parsers are fixed or we migrate to TMDb API.
+
+**Next Steps**: Continue Phase 1 refactoring. Consider TMDb migration in future phase.
