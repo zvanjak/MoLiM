@@ -1,9 +1,70 @@
-﻿
-from datetime import date
+﻿from datetime import date
 
 import os
+import re
+import shutil
 import IMDBMovieData
 import IMDBSeriesData
+
+# Video file extensions recognised when promoting loose files into folders.
+# Lowercase, leading dot. Compared case-insensitively.
+VIDEO_EXTENSIONS = {
+    ".mkv", ".mp4", ".avi", ".mov", ".wmv", ".m4v",
+    ".ts", ".m2ts", ".webm", ".mpg", ".mpeg", ".flv",
+}
+
+
+def promoteLooseVideoFilesToFolders(folderName: str) -> int:
+  """Move loose video files at the top of *folderName* into per-movie folders.
+
+  For every video file directly under *folderName*, create a sibling folder
+  named after the file's stem and move the file (plus any same-stem sidecar
+  files such as .srt subtitles) into it. Files already inside a subfolder
+  are not touched. Returns the number of files promoted.
+
+  Idempotent: running it again on the same folder is a no-op because the
+  files are no longer loose.
+  """
+  if not os.path.isdir(folderName):
+    return 0
+
+  promoted = 0
+  for entry in list(os.scandir(folderName)):
+    if not entry.is_file():
+      continue
+    stem, ext = os.path.splitext(entry.name)
+    if ext.lower() not in VIDEO_EXTENSIONS:
+      continue
+    if not stem.strip():
+      continue
+
+    targetDir = os.path.join(folderName, stem)
+    # If a folder with the exact stem already exists, reuse it; otherwise
+    # create it. os.makedirs(exist_ok=True) covers the rare race.
+    os.makedirs(targetDir, exist_ok=True)
+
+    # Move the video file.
+    destVideo = os.path.join(targetDir, entry.name)
+    if os.path.exists(destVideo):
+      print(f"  SKIP: {destVideo} already exists")
+      continue
+    print(f"  PROMOTING: {entry.name} -> {stem}/")
+    shutil.move(entry.path, destVideo)
+    promoted += 1
+
+    # Sweep along sidecar files that share the stem (subtitles, nfo, etc.).
+    for sidecar in list(os.scandir(folderName)):
+      if not sidecar.is_file():
+        continue
+      side_stem, _ = os.path.splitext(sidecar.name)
+      if side_stem == stem:
+        destSide = os.path.join(targetDir, sidecar.name)
+        if not os.path.exists(destSide):
+          print(f"    + sidecar: {sidecar.name}")
+          shutil.move(sidecar.path, destSide)
+
+  return promoted
+
 
 def getFolderSize(start_path : str):
     total_size = 0
@@ -43,39 +104,61 @@ def getSeriesDataFilePath(folderWhereItIs : str, movieFolderName : str, movieNam
   return filePath
 
 def getMovieNameFromFolder(movieFolderName): # TODO  -> tuple(str,str):
-  searchMovieName = ""
-  # provjeriti ima li točaka u nazivu
-  parts = movieFolderName.split('.')
+  """Extract (title, year) from a release-style folder name.
 
-  # naći prvi string koji je kredibilna godina proizvodnje (1930 - 2022)
-  cntParts=0
+  Recognises any of '.', '-', '_' or whitespace as a separator. The first
+  4-digit token in 1931..(currentYear+1), at any position other than the
+  very first (so titles like '300', '1917', '2012' aren't mis-detected as
+  years), is treated as the production year. The title is everything
+  before that token, joined with single spaces and stripped of leading
+  underscores.
+
+  When no year is present, also looks for a season marker token
+  (``S01``, ``S1E02``, ``Season 1`` ...) anywhere after the first token
+  and treats it as an end-of-title marker. In that case ``year`` is
+  returned as ``0`` (unknown) but the title is still extracted, so
+  one-season scene releases like
+  ``Copenhagen.Cowboy.S01.COMPLETE.720p.NF.WEBRip.x264-GalaxyTV[TGx]``
+  resolve to ``("Copenhagen Cowboy", 0)``.
+
+  Returns ('', 0) when neither a plausible year nor a season marker is
+  found.
+  """
+  parts = re.split(r'[.\-_\s\(\)\[\]\{\}]+', movieFolderName)
+  parts = [p.strip("()[]{}") for p in parts if p]
+
+  max_year = date.today().year + 1
+  season_re = re.compile(r'^[Ss]\d{1,2}([Ee]\d{1,2})?$')
+
+  title_pieces = []
   year = 0
-  searchMovieName = ""
-  for part in parts:
-    cntParts += 1
-    # prvoga bi trebalo preskočiti (za filmove koji imaju broj u nazivu: 300, 1917, 2012)
-    if cntParts == 1:
-      continue
-    
-    if( part.isnumeric() ):
-      year = int(part)
-      if year > 1930 and year <= 2025 :
-        #nasli smo ga
-        diskMovieName = ""
-        searchMovieName = ""
-        for piece in parts:
-          if piece != part:
-            diskMovieName += piece + " "
-          else :
-            # riješiti ukoliko ima _ na početku, da search name bude cist
-            searchMovieName = diskMovieName.strip('_')
+  stop_on_season = False
+  for idx, part in enumerate(parts):
+    # Skip the very first token so that titles like '300', '1917', '2012'
+    # aren't mistaken for years, and a leading 'S01' doesn't kill the title.
+    if idx > 0:
+      if len(part) == 4 and part.isdigit():
+        candidate = int(part)
+        if 1930 < candidate <= max_year:
+          year = candidate
+          break
+      # Season markers: S01, S1, S01E02, or the literal word 'Season'
+      # (optionally followed by a number token).
+      if season_re.match(part) or part.lower() == "season":
+        stop_on_season = True
+        break
+    title_pieces.append(part)
 
-            # na diskMovieName cemo dodati i godinu
-            diskMovieName += "(" + piece + ")"
-            break
-        
-        print (diskMovieName, " - ", searchMovieName, " - ", movieFolderName)
-  
+  if year == 0 and not stop_on_season:
+    return ("", 0)
+
+  searchMovieName = " ".join(p for p in title_pieces if p).strip().lstrip("_").strip()
+  if year:
+    diskMovieName = searchMovieName + " (" + str(year) + ")"
+    print(diskMovieName, " - ", searchMovieName, " - ", movieFolderName)
+  else:
+    print(searchMovieName, " - (no year, season marker)", " - ", movieFolderName)
+
   return (searchMovieName, year)
 
 def getYearFromIMDBFolderName(movieFolderName : str) -> int :
@@ -124,7 +207,7 @@ def doesFilmDataHasMovieID(folderWhereItIs, movieFolderName, movieName, movieYea
   filePath = getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
   try:
-    fileFilmData = open(filePath, 'r')
+    fileFilmData = open(filePath, 'r', encoding='utf-8')
   except:
     return False
 
@@ -141,7 +224,7 @@ def getMovieIDFromFilmData(folderWhereItIs, movieFolderName, movieName, movieYea
   filePath = getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
   try:
-    fileFilmData = open(filePath, 'r')
+    fileFilmData = open(filePath, 'r', encoding='utf-8')
   except:
     return None
 
@@ -206,7 +289,7 @@ def saveTXTWithMovieData(movie_data : IMDBMovieData, folderWhereItIs, movieFolde
   # formirati TXT datoteku s podacima
   fileName = getFilmDataFilePath(folderWhereItIs, movieFolderName, movie_data.name, movie_data.year)
 
-  fileFilmData = open(fileName, 'w')
+  fileFilmData = open(fileName, 'w', encoding='utf-8')
   fileFilmData.write(movie_data.name + " (" + str(movie_data.year) + ")\n")
   fileFilmData.write("MovieID:   " + str(movie_data.movieID) + "\n")
   fileFilmData.write("Title:     " + movie_data.imdb_name + "\n")
@@ -238,7 +321,7 @@ def saveTXTWithSeriesData(series_data : IMDBSeriesData, folderWhereItIs, movieFo
   # formirati TXT datoteku s podacima
   fileName = getSeriesDataFilePath(folderWhereItIs, movieFolderName, series_data.name, series_data.year)
 
-  fileFilmData = open(fileName, 'w')
+  fileFilmData = open(fileName, 'w', encoding='utf-8')
   fileFilmData.write(series_data.name + " (" + str(series_data.year) + ")\n")
   fileFilmData.write("MovieID:   " + str(series_data.movieID) + "\n")
   fileFilmData.write("Title:     " + series_data.imdb_name + "\n")
@@ -261,7 +344,7 @@ def saveTXTWithSeriesData(series_data : IMDBSeriesData, folderWhereItIs, movieFo
 
   for season in series_data.seasons_list:
     fileName = folderWhereItIs + "\\" + movieFolderName + "\\Season " + str(season.seasonID) + ".txt"
-    fileFilmData = open(fileName, 'w')
+    fileFilmData = open(fileName, 'w', encoding='utf-8')
     fileFilmData.write("SeasonID:    " + str(season.seasonID) + "\n")
     fileFilmData.write("Num episodes:" + str(season.num_episodes) + "\n")
 
@@ -282,7 +365,7 @@ def loadIMDBMovieDataFromFilmData(folderWhereItIs, movieFolderName, movieName, m
   filePath = getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
   try:
-    fileFilmData = open(filePath, 'r')
+    fileFilmData = open(filePath, 'r', encoding='utf-8')
   except:
     movie_data.name = ""
     return movie_data
