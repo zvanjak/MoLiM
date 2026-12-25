@@ -65,6 +65,18 @@ python MoLiM.py
 The `MoLiM.py` entry point currently runs `processing.processFolder(<path>)`
 on a hard-coded folder; edit it to point at your own backlog.
 
+## Library Database
+
+To collect the saved movie and series text files into one SQLite database:
+
+```bash
+python scripts/migrate_to_db.py --db molim.db "Z:\Movies\FILMOVI"
+```
+
+This only reads the library folders, and can be repeated without creating
+duplicates. See [docs/DATABASE.md](docs/DATABASE.md) for the tables and
+example queries.
+
 ## Caching
 
 OMDb + TMDb responses are cached as JSON files under `./cache/` keyed

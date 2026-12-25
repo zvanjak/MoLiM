@@ -110,6 +110,10 @@ cache/
 /.vs
 .vs/slnx.sqlite
 
+# Library database created by scripts/migrate_to_db.py
+/molim.db
+/molim.db-*
+
 # Beads issue tracker - local database files
 .beads/beads.db
 .beads/beads.db-*
