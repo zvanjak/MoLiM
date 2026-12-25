@@ -12,7 +12,14 @@
     <!-- Those of the shown screen are added in the code. -->
   </Window.InputBindings>
 
-  <Grid Margin="12">
+  <DockPanel Margin="12">
+  <Border DockPanel.Dock="Top" CornerRadius="8" Background="{DynamicResource WarnTint}" Padding="14,8" Margin="0,0,0,10" Visibility="{Binding KeysHint, Converter={StaticResource Show}}">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="Enter the _keys…" Command="{Binding SetKeysCommand}" Margin="12,0,0,0" />
+      <TextBlock Text="{Binding KeysHint}" Foreground="{DynamicResource WarnInkBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+  </Border>
+  <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="19*" MinWidth="160" />
       <ColumnDefinition Width="Auto" />
@@ -33,7 +40,11 @@
             <TextBlock Text="Movies and series" Style="{StaticResource Subtle}" FontSize="11.5" />
           </StackPanel>
         </StackPanel>
-        <CheckBox DockPanel.Dock="Bottom" Content="_Dark theme" IsChecked="{Binding IsDark}" Margin="6,14,0,4" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" Style="{StaticResource Subtle}" FontSize="11" Margin="6,6,0,0" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+          <Button DockPanel.Dock="Right" Content="API _keys…" Command="{Binding SetKeysCommand}" Padding="8,4" ToolTip="The keys for OMDb and TMDb" />
+          <CheckBox Content="_Dark theme" IsChecked="{Binding IsDark}" Margin="6,0,0,0" VerticalAlignment="Center" />
+        </DockPanel>
         <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Screens}" SelectedIndex="{Binding Screen}" Style="{StaticResource Segments}" HorizontalAlignment="Stretch" Margin="0,0,0,12"
                  AutomationProperties.Name="Screen" ToolTip="Folders: Ctrl+1. Statistics: Ctrl+2." />
         <Grid>
@@ -224,4 +235,5 @@
       </Grid>
     </Border>
   </Grid>
+  </DockPanel>
 </Window>

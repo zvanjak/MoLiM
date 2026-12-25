@@ -46,6 +46,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedSource = Sources.FirstOrDefault(s => s.Path == settings.SelectedSource) ?? Sources.FirstOrDefault();
         _starting = false;
         _desktop.UseTheme(IsDark);
+        ReadKeys();
         PendingChanges = ReadChangesAsync();
     }
 
@@ -458,6 +459,42 @@ public sealed partial class MainViewModel : ObservableObject
     private void AddAsSource() => Add(Path.Combine(Folder!, SelectedItem!.Item.Name));
 
     // ----------------------------------------------------------------------- //
+    // The API keys
+
+    internal const string NeedsKeys = "MoLiM needs both API keys to look titles up. Close this and choose API keys, below the source folders.";
+
+    /// <summary>What a new user has to know, or null when both keys are there.</summary>
+    [ObservableProperty]
+    public partial string? KeysHint { get; private set; }
+
+    public bool CanSetKeys => _lookups.Keys is not null;
+
+    private void ReadKeys()
+    {
+        if (_lookups.Keys is not { } source)
+            return;
+        var keys = source.LoadWithOrigins(out _, out _, out var problem);
+        KeysHint = (keys.Omdb.Length > 0, keys.Tmdb.Length > 0) switch
+        {
+            (true, true) => null,
+            (false, false) => "To look titles up, MoLiM needs two free keys, from OMDb and TMDb. Everything else works without them.",
+            (var omdb, _) => $"To look titles up, MoLiM still needs a free key from {(omdb ? "TMDb" : "OMDb")}.",
+        };
+        if (KeysHint is not null && problem is not null)
+            KeysHint = problem;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSetKeys))]
+    private void SetKeys()
+    {
+        _desktop.ShowKeys(new KeysViewModel(_lookups.Keys!, _desktop));
+        ReadKeys();
+    }
+
+    // ----------------------------------------------------------------------- //
+
+    /// <summary>"Version 1.0.0"</summary>
+    public string Version { get; init; } = "";
 
     [ObservableProperty]
     public partial bool IsDark { get; set; }

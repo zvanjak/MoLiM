@@ -174,7 +174,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         }
         catch (MissingKeysException e)
         {
-            Problem = $"{e.Message} MoLiM needs both API keys to look titles up. Set them as environment variables, or in a file named .env in the folder where MoLiM starts.";
+            Problem = $"{e.Message} {MainViewModel.NeedsKeys}";
         }
         catch (ProcessingException e)
         {

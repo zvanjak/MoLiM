@@ -12,7 +12,14 @@ public interface IDesktop
     /// <returns>Null when the user cancelled.</returns>
     string? PickNewFile(string title, string name);
 
+    /// <summary>Asks for a file to read.</summary>
+    /// <returns>Null when the user cancelled.</returns>
+    string? PickFile(string title, string filter);
+
     void OpenFolder(string path);
+
+    /// <summary>Opens a page in the browser.</summary>
+    void OpenLink(Uri link);
 
     void UseTheme(bool dark);
 
@@ -24,6 +31,9 @@ public interface IDesktop
 
     /// <summary>The same for changing many titles.</summary>
     void ShowUpdate(UpdateViewModel update);
+
+    /// <summary>The same for the API keys.</summary>
+    void ShowKeys(KeysViewModel keys);
 }
 
 /// <summary>Makes the lookups for the window.</summary>
@@ -33,6 +43,9 @@ public interface ILookupSource
     /// <exception cref="MissingKeysException">An API key is not set.</exception>
     ITitleLookup Create(Action<LookupException> failed);
 
+    /// <summary>Where the keys come from, or null when there is nothing to set.</summary>
+    ApiKeySource? Keys => null;
+
     /// <summary>The text without API keys.</summary>
     string Redact(string text);
 
@@ -40,13 +53,15 @@ public interface ILookupSource
     Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel);
 }
 
-/// <summary>The real services. The keys come from the environment, or else from the first .env file that exists.</summary>
-public sealed class LookupSource(string dataFolder, params IReadOnlyList<string> envFiles) : ILookupSource, IDisposable
+/// <summary>The real services.</summary>
+public sealed class LookupSource(string dataFolder, ApiKeySource keys) : ILookupSource, IDisposable
 {
     private const int LargestPoster = 5_000_000;
 
-    private readonly Lookups _lookups = new(() => ApiKeys.Load(envFiles.FirstOrDefault(File.Exists)), Path.Combine(dataFolder, "cache"));
+    private readonly Lookups _lookups = new(keys.Load, Path.Combine(dataFolder, "cache"));
     private readonly HttpClient _posters = new() { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = LargestPoster };
+
+    public ApiKeySource? Keys => keys;
 
     public ITitleLookup Create(Action<LookupException> failed) => _lookups.Create(_ => { }, failed);
 

@@ -187,6 +187,8 @@ the folder with the name of the log and `-old`: put it back under `from`.
 
 ## API keys
 
+This is what the commands do; the window also has saved keys, see "API keys in the window" below.
+
 `ApiKeys.Load` takes `OMDB_API_KEY` and `TMDB_API_KEY` from the environment, or
 else from a `.env` file. The keys are part of the addresses that the clients call,
 so never log a request address, and do not make the `HttpClient` with
@@ -291,3 +293,26 @@ In the reports:
 - Decades have no limits. The Python version stops with an error from 2030, and counts
   years before 1920 in wrong decades.
 - A folder that cannot be read is reported with exit code 1, and the rest is shown.
+
+## The setup
+
+```powershell
+build\make-setup.ps1
+```
+
+runs the tests, publishes the window with .NET inside, stops if a `.env` file, a key, a database, a log or
+settings are among the files (`build\check-files.ps1`), and makes `build\out\MoLiM-Setup-<version>.exe` with
+Inno Setup 6. The version is `<Version>` in `dotnet/Molim.Desktop/Molim.Desktop.csproj`; raise it for each release and
+write the entry in `CHANGELOG.md`. Never change `AppId` in `build\MoLiM.iss`.
+
+The setup installs for the current Windows user, without administrator rights, by default in
+`%LOCALAPPDATA%\Programs\MoLiM`. The data (source folders, library, keys, cache, logs for Undo) is in
+`%LOCALAPPDATA%\MoLiM`, also for a MoLiM started with `dotnet run`. Setups and uninstalling never touch it. If MoLiM
+is open, the setup asks to close it. Only one MoLiM runs for each data folder.
+
+## API keys in the window
+
+"API keys…" takes the OMDb and TMDb keys, tests them, and saves them encrypted for the Windows user. It can take them
+from a `.env` file that you pick. For each key the window uses the saved one, then the environment variable
+(`OMDB_API_KEY`, `TMDB_API_KEY`), then the `.env` file in the folder where it starts, then the one in the data folder.
+The command line and the Python version use only the environment variable and `.env`.

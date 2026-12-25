@@ -607,6 +607,9 @@ public sealed class UpdateTests : IDisposable
         public Action<AnalyzeViewModel> Analyze { get; set; } = _ => Assert.Fail("no lookup was expected");
         public Action<UndoViewModel> Undo { get; set; } = _ => Assert.Fail("no undo was expected");
 
+        public string? PickFile(string title, string filter) => null;
+        public void OpenLink(Uri link) => Assert.Fail("no page was expected");
+        public void ShowKeys(KeysViewModel keys) => Assert.Fail("no keys were expected");
         public string? PickNewFile(string title, string name) => null;
         public string? PickFolder(string title) => null;
         public void OpenFolder(string path) { }

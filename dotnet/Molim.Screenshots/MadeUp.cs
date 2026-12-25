@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -180,6 +181,7 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
 
     public Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult<SeriesData?>(MadeUp.Series(name));
 
+    public ApiKeySource? Keys { get; init; }
     public bool Offline { get; set; }
     public bool Slow { get; set; }
 
@@ -224,5 +226,18 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
         using var stream = new MemoryStream();
         png.Save(stream);
         return Task.FromResult<byte[]?>(stream.ToArray());
+    }
+}
+
+/// <summary>The services in the test of the keys: keys that start with "madeup" are right.</summary>
+internal sealed class MadeUpKeys : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+    {
+        var right = request.RequestUri!.Query.Contains("key=madeup", StringComparison.Ordinal);
+        return Task.FromResult(new HttpResponseMessage(right ? System.Net.HttpStatusCode.OK : System.Net.HttpStatusCode.Unauthorized)
+        {
+            Content = new StringContent(right ? """{"Response":"True","Title":"X","imdbID":"tt0133093","movie_results":[{"id":1}]}""" : "{}"),
+        });
     }
 }

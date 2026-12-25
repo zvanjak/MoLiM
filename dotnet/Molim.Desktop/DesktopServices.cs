@@ -22,6 +22,24 @@ internal sealed class DesktopServices(Window owner) : IDesktop
         return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
     }
 
+    public string? PickFile(string title, string filter)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = filter };
+        return dialog.ShowDialog(Front) == true ? dialog.FileName : null;
+    }
+
+    public void OpenLink(Uri link)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(Front, $"No browser could be opened. The page is {link.AbsoluteUri}", "MoLiM", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     public void OpenFolder(string path) => Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { path } })?.Dispose();
 
     public void UseTheme(bool dark) => Theme.Use(dark);
@@ -32,8 +50,10 @@ internal sealed class DesktopServices(Window owner) : IDesktop
 
     public void ShowUpdate(UpdateViewModel update) => new UpdateWindow { DataContext = update, Owner = owner }.ShowDialog();
 
+    public void ShowKeys(KeysViewModel keys) => new KeysWindow { DataContext = keys, Owner = owner }.ShowDialog();
+
     /// <summary>The dialog from which another one is opened, or the main window.</summary>
-    private Window Front => owner.OwnedWindows.OfType<UpdateWindow>().FirstOrDefault() ?? owner;
+    private Window Front => owner.OwnedWindows.OfType<Window>().FirstOrDefault(w => w is UpdateWindow or KeysWindow) ?? owner;
 }
 
 /// <summary>Light or dark, also while the window is open.</summary>

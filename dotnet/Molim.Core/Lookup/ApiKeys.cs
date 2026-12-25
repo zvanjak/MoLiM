@@ -15,7 +15,8 @@ public sealed class ApiKeys(string omdb, string tmdb)
     /// <summary>Takes each key from the environment, or else from the .env file when there is one.</summary>
     public static ApiKeys Load(string? envFile = null) => Load(envFile, Environment.GetEnvironmentVariable);
 
-    internal static ApiKeys Load(string? envFile, Func<string, string?> environment)
+    /// <param name="environment">In place of the environment variables.</param>
+    public static ApiKeys Load(string? envFile, Func<string, string?> environment)
     {
         var file = envFile is not null && File.Exists(envFile) ? ParseEnv(File.ReadAllText(envFile)) : [];
         string Key(string name) => PythonText.Strip(environment(name) ?? file.GetValueOrDefault(name, ""));

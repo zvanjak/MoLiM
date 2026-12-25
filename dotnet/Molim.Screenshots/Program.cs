@@ -70,15 +70,37 @@ internal static class Program
             var data = Path.Combine(root, "data-" + theme);
             var lookups = new MadeUpLookups();
 
-            // The first start.
-            var (window, main, _) = Open(Path.Combine(root, "empty-" + theme), lookups, dark, 1240, 760);
+            // The first start, and the keys: entered, tested with made-up answers, and saved with the real encryption.
+            var empty = Path.Combine(root, "empty-" + theme);
+            var keySource = new ApiKeySource(empty, new UserProtector()) { Environment = _ => null, Handler = new MadeUpKeys() };
+            var (window, main, desktop) = Open(empty, new MadeUpLookups { Keys = keySource }, dark, 1240, 760);
             await Settle();
-            if (!dark)
-                Save(window, "first-start-light");
+            Save(window, "first-start-" + theme);
+            desktop.Keys = async dialog =>
+            {
+                var keys = (KeysViewModel)dialog.DataContext;
+                await Settle();
+                if (!dark)
+                    Save(dialog, "keys-start-light");
+                (keys.Omdb.Entered, keys.Tmdb.Entered) = ("madeup01", "wrong0123456789");
+                await keys.TestCommand.ExecuteAsync(null);
+                await Settle();
+                if (!dark)
+                    Save(dialog, "keys-test-light");
+                keys.Tmdb.Entered = "madeup0123456789";
+                await keys.TestCommand.ExecuteAsync(null);
+                keys.SaveCommand.Execute(null);
+                await Settle();
+                Save(dialog, "keys-saved-" + theme);
+                keys.CloseCommand.Execute(null);
+            };
+            main.SetKeysCommand.Execute(null);
+            Expect(main.KeysHint is null, "keys", "the window still asks for keys");
+            Expect(keySource.Load() is { Omdb: "madeup01", Tmdb: "madeup0123456789" } && !File.ReadAllText(Path.Combine(empty, "keys.json")).Contains("madeup"), "keys", "they do not come back from the file, or can be read in it");
             window.Close();
 
             new SettingsStore(data).Save(new AppSettings { Sources = [films, Path.Combine(root, "Series"), Path.Combine(root, "Not connected")], DarkTheme = dark });
-            (window, main, var desktop) = Open(data, lookups, dark, 1240, 760);
+            (window, main, desktop) = Open(data, lookups, dark, 1240, 760);
             await main.Pending;
             main.SelectedItem = main.Items.First(r => r.Title == "Šuma u snijegu");
             await Settle();
@@ -451,7 +473,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { IsDark = dark, Pace = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.0", IsDark = dark, Pace = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);
@@ -508,6 +530,12 @@ internal static class Program
         public string? Saved { get; set; }
         public string? PickNewFile(string title, string name) => Saved;
         public void OpenFolder(string path) { }
+        public string? PickFile(string title, string filter) => null;
+        public void OpenLink(Uri link) { }
+
+        public Func<KeysWindow, Task> Keys { get; set; } = _ => Task.CompletedTask;
+
+        public void ShowKeys(KeysViewModel keys) => ShowHidden(new KeysWindow { DataContext = keys }, Keys, () => keys.Problem);
         public void UseTheme(bool dark) => Theme.Use(dark);
 
         public Func<UpdateWindow, Task> Update { get; set; } = _ => Task.CompletedTask;

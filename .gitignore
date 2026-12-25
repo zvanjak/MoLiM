@@ -129,3 +129,8 @@ obj/
 
 # The folders and names of the user, for the reports; see dotnet/molim.settings.example.json
 molim.settings.json
+
+# The setup: the scripts are in build/, what they make is in build/out/
+!/build/
+/build/out/
+!/dotnet/Molim.Desktop/app.manifest

@@ -1,0 +1,57 @@
+<Window x:Class="Molim.Desktop.KeysWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Molim.Desktop"
+        Title="API keys - MoLiM" Width="680" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{StaticResource MolimWindow}">
+  <Window.Resources>
+    <local:ShowConverter x:Key="Show" />
+    <DataTemplate x:Key="KeyTemplate">
+      <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,10">
+        <StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Get a key…" Command="{Binding DataContext.GetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,4" ToolTip="{Binding Link}"
+                    AutomationProperties.Name="{Binding Name, StringFormat=Get a key from {0}}" />
+            <TextBlock VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="14" /><Run Text="   " /><Run x:Name="State" Text="{Binding State, Mode=OneWay}" Foreground="{DynamicResource MutedInkBrush}" /></TextBlock>
+          </DockPanel>
+          <TextBlock Text="{Binding Purpose}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,4,0,8" />
+          <PasswordBox local:EnteredKey.Text="{Binding Entered, Mode=TwoWay}" AutomationProperties.Name="{Binding Name, StringFormat={}{0} key}" ToolTip="Paste the key here. It stays hidden." />
+          <TextBlock x:Name="Result" Text="{Binding Result}" Foreground="{DynamicResource SuccessInkBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Result, Converter={StaticResource Show}}" AutomationProperties.LiveSetting="Assertive" />
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter TargetName="Result" Property="Foreground" Value="{DynamicResource ErrorInkBrush}" /></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Window.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+      <StackPanel>
+        <TextBlock Text="Keys for looking titles up" Style="{StaticResource PageTitle}" FontSize="17" />
+        <TextBlock Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,3,0,0"
+                   Text="MoLiM asks OMDb and TMDb about your titles. Each gives a free key to anyone who asks. MoLiM keeps the keys encrypted, only for you on this computer, and sends each one only to its own service." />
+      </StackPanel>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Content="_Test" Command="{Binding TestCommand}" MinWidth="80" Margin="0,0,10,0" ToolTip="Asks each service for one film" />
+          <Button x:Name="CloseButton" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" MinWidth="80" Margin="0,0,10,0" />
+          <Button Content="_Save" Command="{Binding SaveCommand}" IsDefault="True" Style="{StaticResource AccentButton}" MinWidth="90" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Button Content="_Import a .env file…" Command="{Binding ImportCommand}" ToolTip="Takes the keys from the file that the Python version uses" Margin="0,0,10,0" />
+          <Button Content="_Remove saved" Command="{Binding RemoveCommand}" Visibility="{Binding HasSaved, Converter={StaticResource Show}}" ToolTip="Forgets the keys that are saved in MoLiM" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel Margin="20,14,20,6">
+      <ContentControl Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,0,10" />
+      <ContentControl Style="{StaticResource DoneBanner}" Content="{Binding Done}" Margin="0,0,0,10" />
+      <ContentControl Content="{Binding Omdb}" ContentTemplate="{StaticResource KeyTemplate}" Focusable="False" />
+      <ContentControl Content="{Binding Tmdb}" ContentTemplate="{StaticResource KeyTemplate}" Focusable="False" />
+      <TextBlock Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,0,0,8"
+                 Text="A key saved here is used before one from an environment variable, and that before one from a .env file." />
+    </StackPanel>
+  </DockPanel>
+</Window>
