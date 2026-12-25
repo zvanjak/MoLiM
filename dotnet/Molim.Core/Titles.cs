@@ -28,6 +28,12 @@ public abstract class TitleData
     public string Countries { get; set; } = "";
     public string Languages { get; set; } = "";
 
+    /// <summary>The date as the source writes it, for example "15 Dec 1995". Not in the file of a series.</summary>
+    public string Released { get; set; } = "";
+
+    /// <summary>The address of the poster. Not in the text files.</summary>
+    public string CoverUrl { get; set; } = "";
+
     /// <summary>The few names that go into the folder name.</summary>
     public string CastLeads { get; set; } = "";
 
@@ -41,9 +47,6 @@ public sealed class MovieData : TitleData
 {
     /// <summary>0 when the movie is not among the top 250.</summary>
     public int Top250Rank { get; set; }
-
-    /// <summary>The date as the source writes it, for example "15 Dec 1995".</summary>
-    public string Released { get; set; } = "";
 
     public string Directors { get; set; } = "";
     public string Producers { get; set; } = "";
@@ -59,12 +62,22 @@ public sealed class SeriesData : TitleData
 public sealed class SeasonData
 {
     public required int Number { get; set; }
+
+    // The title, year and plot of a season are not in the text files.
+    public string Title { get; set; } = "";
+    public int Year { get; set; }
+    public string Plot { get; set; } = "";
+
     public int EpisodeCount { get; set; }
     public List<EpisodeData> Episodes { get; init; } = [];
 }
 
 public sealed class EpisodeData
 {
+    // The number and runtime (in minutes) of an episode are not in the text files.
+    public int Number { get; set; }
+    public int Runtime { get; set; }
+
     public required string Title { get; set; }
     public double Rating { get; set; }
     public long Votes { get; set; }

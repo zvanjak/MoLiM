@@ -137,6 +137,18 @@ internal static partial class PythonText
         return sign + digits[..point] + "." + digits[point..];
     }
 
+    /// <summary>
+    /// round(value, 1). Python rounds the exact value and takes the even digit only on an exact tie, where
+    /// Math.Round multiplies by ten first and so rounds 7.35, which is a little less, up to 7.4.
+    /// </summary>
+    public static double RoundToTenth(double value)
+    {
+        // Only a quarter and three quarters are exact ties; ten times such a number is exact too.
+        if (value * 4 == Math.Floor(value * 4) && value * 2 != Math.Floor(value * 2))
+            return Math.Round(value * 10, MidpointRounding.ToEven) / 10;
+        return double.Parse(value.ToString("F1", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+    }
+
     public static string Format(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     public static string Format(long value) => value.ToString(CultureInfo.InvariantCulture);
