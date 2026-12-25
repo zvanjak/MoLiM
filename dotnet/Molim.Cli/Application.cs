@@ -1,4 +1,5 @@
 using System.Globalization;
+using Molim.Core.Lookup;
 using Molim.Processing;
 using Molim.Reports;
 using Molim.Store;
@@ -36,6 +37,11 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
         {
             errors.WriteLine($"ERROR: {e.Message}");
             errors.WriteLine("molim --help shows the commands.");
+            return NothingDone;
+        }
+        catch (MissingKeysException e)
+        {
+            errors.WriteLine($"ERROR: {e.Message} Set them as environment variables, or in a file named .env in the current folder.");
             return NothingDone;
         }
         catch (Exception e) when (e is ProcessingException or StoreException or ReportException or DirectoryNotFoundException)
@@ -109,8 +115,7 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
 
     private int Apply(ProcessingPlan plan, ProcessCommand command, CancellationToken cancel)
     {
-        var name = string.Create(CultureInfo.InvariantCulture, $"{Name(command.Kind)}-{_time.GetLocalNow():yyyyMMdd-HHmmss-fff}.jsonl");
-        var log = Path.GetFullPath(command.LogFile ?? Path.Combine(logFolder, name));
+        var log = Path.GetFullPath(command.LogFile ?? Path.Combine(logFolder, PlanApplier.LogName(command.Kind, _time.GetLocalNow())));
         var todo = plan.Folders.Count(f => f.ChangesSomething);
         if (todo > 0)
         {

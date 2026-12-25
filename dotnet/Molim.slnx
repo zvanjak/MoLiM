@@ -4,5 +4,7 @@
   <Project Path="Molim.Processing/Molim.Processing.csproj" />
   <Project Path="Molim.Cli/Molim.Cli.csproj" />
   <Project Path="Molim.Reports/Molim.Reports.csproj" />
+  <Project Path="Molim.ViewModels/Molim.ViewModels.csproj" />
+  <Project Path="Molim.Desktop/Molim.Desktop.csproj" />
   <Project Path="Molim.Core.Tests/Molim.Core.Tests.csproj" />
 </Solution>

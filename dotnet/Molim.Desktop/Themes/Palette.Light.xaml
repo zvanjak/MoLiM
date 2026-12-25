@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- LiMetA's light colours, with the same names, so that a view can move there. Both palettes have the same names. -->
+  <SolidColorBrush x:Key="WindowBrush" Color="#FFF3F5F0" />
+  <SolidColorBrush x:Key="InkBrush" Color="#FF26323A" />
+  <SolidColorBrush x:Key="MutedInkBrush" Color="#FF6A7670" />
+  <SolidColorBrush x:Key="LineBrush" Color="#FFE3E8DF" />
+  <SolidColorBrush x:Key="FieldLineBrush" Color="#FFD3DBCC" />
+  <SolidColorBrush x:Key="SplitterBrush" Color="#FFC9D1CC" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="SurfaceAltBrush" Color="#FFF8FAF5" />
+  <SolidColorBrush x:Key="ButtonBrush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF4C9A2A" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF3F8522" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF357019" />
+  <SolidColorBrush x:Key="AccentLightBrush" Color="#FFEAF5E3" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="SuccessInkBrush" Color="#FF357019" />
+  <SolidColorBrush x:Key="HoverBrush" Color="#FFF1F5EC" />
+  <SolidColorBrush x:Key="HeaderHoverBrush" Color="#FFF1F7EA" />
+  <SolidColorBrush x:Key="PressedBrush" Color="#FFE2EFD6" />
+  <SolidColorBrush x:Key="RowHoverBrush" Color="#FFF7FAF4" />
+  <SolidColorBrush x:Key="GridLineBrush" Color="#FFEEF1EC" />
+  <SolidColorBrush x:Key="BarBackBrush" Color="#FFEEF2EA" />
+  <SolidColorBrush x:Key="ErrorInkBrush" Color="#FFB3261E" />
+  <SolidColorBrush x:Key="WarnInkBrush" Color="#FF8A6212" />
+  <SolidColorBrush x:Key="LinkInkBrush" Color="#FF2F5F8A" />
+  <SolidColorBrush x:Key="ErrorTint" Color="#FFFBE6E3" />
+  <SolidColorBrush x:Key="WarnTint" Color="#FFFDF3DC" />
+  <SolidColorBrush x:Key="LinkTint" Color="#FFE3EEF8" />
+</ResourceDictionary>

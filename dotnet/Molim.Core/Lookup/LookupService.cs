@@ -17,13 +17,16 @@ public sealed class LookupService : ITitleLookup
     private readonly TmdbClient _tmdb;
     private readonly LookupCache _cache;
     private readonly Action<string>? _log;
+    private readonly Action<LookupException>? _failed;
 
     /// <param name="cacheFolder">Made when needed. Never a folder of the movie library.</param>
+    /// <param name="failed">Receives each failure, also when the other service still found the title.</param>
     public LookupService(
-        OmdbClient omdb, TmdbClient tmdb, string cacheFolder, TimeSpan? cacheLifetime = null, TimeProvider? time = null, Action<string>? log = null)
+        OmdbClient omdb, TmdbClient tmdb, string cacheFolder, TimeSpan? cacheLifetime = null, TimeProvider? time = null, Action<string>? log = null,
+        Action<LookupException>? failed = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheFolder);
-        (_omdb, _tmdb, _log) = (omdb, tmdb, log);
+        (_omdb, _tmdb, _log, _failed) = (omdb, tmdb, log, failed);
         _cache = new LookupCache(cacheFolder, cacheLifetime ?? DefaultCacheLifetime, time ?? TimeProvider.System, log);
     }
 
@@ -292,5 +295,9 @@ public sealed class LookupService : ITitleLookup
         return null;
     }
 
-    private void Log(string title, LookupException e) => _log?.Invoke($"{title}: {e.Message}");
+    private void Log(string title, LookupException e)
+    {
+        _log?.Invoke($"{title}: {e.Message}");
+        _failed?.Invoke(e);
+    }
 }

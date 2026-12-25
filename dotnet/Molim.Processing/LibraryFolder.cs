@@ -36,6 +36,15 @@ internal static class LibraryFolder
     /// <exception cref="ProcessingException">It is unclear, or the root of a drive or of a network share.</exception>
     internal static string FullPath(string folder)
     {
+        var full = Normalize(folder);
+        RefuseRoot(full);
+        return full;
+    }
+
+    /// <summary>The full path, also of a root: enough to look at a folder, but not to change it.</summary>
+    /// <exception cref="ProcessingException">It is unclear.</exception>
+    internal static string Normalize(string folder)
+    {
         if (string.IsNullOrWhiteSpace(folder))
             throw new ProcessingException("No folder was given.");
         // "\\?\Z:\" would get around the check for a root, and "Z:" and "\Movies" depend on the current drive.
@@ -44,9 +53,7 @@ internal static class LibraryFolder
         if (Path.IsPathRooted(folder) && !Path.IsPathFullyQualified(folder))
             throw new ProcessingException($"Write the whole path of the folder: {folder}");
 
-        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        RefuseRoot(full);
-        return full;
+        return Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
     }
 
     private static void RefuseRoot(string path)

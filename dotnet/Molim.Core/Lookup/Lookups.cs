@@ -1,26 +1,28 @@
-using Molim.Core.Lookup;
+namespace Molim.Core.Lookup;
 
-namespace Molim.Cli;
+/// <summary>One of the API keys, or both, are not set. The message has their names.</summary>
+public sealed class MissingKeysException(string message) : Exception(message);
 
 /// <summary>Makes the lookup service from the API keys. The keys leave this class only for the two services.</summary>
-internal sealed class Lookups(Func<ApiKeys> loadKeys, string cacheFolder, HttpMessageHandler? handler = null, ApiOptions? options = null) : IDisposable
+public sealed class Lookups(Func<ApiKeys> loadKeys, string cacheFolder, HttpMessageHandler? handler = null, ApiOptions? options = null) : IDisposable
 {
     private HttpClient? _http;
     private ApiKeys? _keys;
 
-    /// <exception cref="UsageException">A key is missing.</exception>
-    public ITitleLookup Create(Action<string> log)
+    /// <exception cref="MissingKeysException">A key is missing.</exception>
+    public ITitleLookup Create(Action<string> log, Action<LookupException>? failed = null)
     {
         _keys = loadKeys();
         string[] missing = [.. _keys.Omdb.Length == 0 ? [ApiKeys.OmdbVariable] : Array.Empty<string>(), .. _keys.Tmdb.Length == 0 ? [ApiKeys.TmdbVariable] : Array.Empty<string>()];
         if (missing.Length > 0)
-            throw new UsageException($"Missing: {string.Join(" and ", missing)}. Set them as environment variables, or in a file named .env in the current folder.");
+            throw new MissingKeysException($"Missing: {string.Join(" and ", missing)}.");
 
+        _http?.Dispose();
         _http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         // Every attempt has its own time limit.
         _http.Timeout = Timeout.InfiniteTimeSpan;
         var with = (options ?? new ApiOptions()) with { Log = log };
-        return new LookupService(new OmdbClient(_http, _keys.Omdb, with), new TmdbClient(_http, _keys.Tmdb, with), cacheFolder, log: log);
+        return new LookupService(new OmdbClient(_http, _keys.Omdb, with), new TmdbClient(_http, _keys.Tmdb, with), cacheFolder, log: log, failed: failed);
     }
 
     /// <summary>The text without the keys, for errors that nobody expected.</summary>

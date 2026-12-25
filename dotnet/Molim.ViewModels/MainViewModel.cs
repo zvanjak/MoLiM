@@ -1,0 +1,282 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Molim.Processing;
+
+namespace Molim.ViewModels;
+
+/// <summary>A source folder in the list on the left.</summary>
+public sealed record SourceRow(string Path)
+{
+    public string Name => System.IO.Path.GetFileName(Path) is { Length: > 0 } name ? name : Path;
+
+    public override string ToString() => Path;
+}
+
+/// <summary>The source folders, the contents of the selected one, and the details of the selected title.</summary>
+public sealed partial class MainViewModel : ObservableObject
+{
+    private readonly IDesktop _desktop;
+    private readonly ILookupSource _lookups;
+    private readonly SettingsStore _settings;
+    private readonly string _logFolder;
+    private readonly TimeProvider _time;
+    private readonly Func<string, CancellationToken, IReadOnlyList<LibraryItem>> _read;
+    private IReadOnlyList<ItemRow> _all = [];
+    private CancellationTokenSource? _reading;
+    private CancellationTokenSource? _readingDetails;
+    private bool _starting = true;
+
+    public MainViewModel(
+        string dataFolder, IDesktop desktop, ILookupSource lookups, TimeProvider? time = null, Func<string, CancellationToken, IReadOnlyList<LibraryItem>>? read = null)
+    {
+        (_desktop, _lookups, _time) = (desktop, lookups, time ?? TimeProvider.System);
+        _settings = new SettingsStore(dataFolder, time);
+        _logFolder = Path.Combine(dataFolder, "logs");
+        _read = read ?? LibraryContents.Read;
+
+        var settings = _settings.Load(out var problem);
+        Problem = problem;
+        IsDark = settings.DarkTheme;
+        Sources = [.. settings.Sources.Select(s => new SourceRow(s))];
+        SelectedSource = Sources.FirstOrDefault(s => s.Path == settings.SelectedSource) ?? Sources.FirstOrDefault();
+        _starting = false;
+        _desktop.UseTheme(IsDark);
+    }
+
+    /// <summary>The reading that runs now, for tests and the screenshots.</summary>
+    internal Task Pending { get; private set; } = Task.CompletedTask;
+
+    // ----------------------------------------------------------------------- //
+    // Sources
+
+    public ObservableCollection<SourceRow> Sources { get; }
+
+    public bool HasNoSources => Sources.Count == 0;
+
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand))]
+    [NotifyPropertyChangedFor(nameof(Notice))]
+    public partial SourceRow? SelectedSource { get; set; }
+
+    /// <summary>Why nothing can be changed here, or null.</summary>
+    public string? Notice => IsRoot
+        ? "This is the root of a drive or of a network share. MoLiM shows what is in it, but changes nothing here. To give titles, add a folder inside it as a source."
+        : null;
+
+    private bool IsRoot => SelectedSource is { } source && LibraryContents.IsRoot(source.Path);
+
+    partial void OnSelectedSourceChanged(SourceRow? value)
+    {
+        Save();
+        (_all, Status) = ([], "");
+        Show(select: null);
+        Pending = ReadAsync(select: null);
+    }
+
+    [RelayCommand]
+    private void AddSource()
+    {
+        if (_desktop.PickFolder("Choose a folder with movies or series") is { } folder)
+            Add(folder);
+    }
+
+    private void Add(string folder)
+    {
+        folder = Path.TrimEndingDirectorySeparator(folder);
+        var source = Sources.FirstOrDefault(s => string.Equals(s.Path, folder, StringComparison.OrdinalIgnoreCase));
+        if (source is null)
+        {
+            source = new SourceRow(folder);
+            Sources.Add(source);
+            OnPropertyChanged(nameof(HasNoSources));
+        }
+        SelectedSource = source;
+        Save();
+    }
+
+    private bool HasSource => SelectedSource is not null;
+
+    /// <summary>Takes the folder off the list. Nothing on the disk changes.</summary>
+    [RelayCommand(CanExecute = nameof(HasSource))]
+    private void RemoveSource()
+    {
+        var index = Sources.IndexOf(SelectedSource!);
+        // Another one first: the list in the window would otherwise clear the selection by itself.
+        SelectedSource = Sources.Count == 1 ? null : Sources[index == Sources.Count - 1 ? index - 1 : index + 1];
+        Sources.RemoveAt(index);
+        OnPropertyChanged(nameof(HasNoSources));
+        Save();
+    }
+
+    private void Save()
+    {
+        if (_starting)
+            return;
+        Problem = _settings.Save(new AppSettings { Sources = [.. Sources.Select(s => s.Path)], SelectedSource = SelectedSource?.Path, DarkTheme = IsDark });
+    }
+
+    // ----------------------------------------------------------------------- //
+    // Contents
+
+    /// <summary>What the list shows, sorted and filtered.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ItemRow> Items { get; private set; } = [];
+
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand))]
+    public partial ItemRow? SelectedItem { get; set; }
+
+    [ObservableProperty]
+    public partial DetailsViewModel? Details { get; private set; }
+
+    [ObservableProperty]
+    public partial bool OnlyUntitled { get; set; }
+
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand))]
+    public partial bool IsReading { get; private set; }
+
+    /// <summary>"120 titles, 3 need a title"</summary>
+    [ObservableProperty]
+    public partial string Status { get; private set; } = "";
+
+    /// <summary>Instead of an empty list.</summary>
+    [ObservableProperty]
+    public partial string? EmptyText { get; private set; }
+
+    [ObservableProperty]
+    public partial string? Problem { get; private set; }
+
+    /// <summary>What the last OK did.</summary>
+    [ObservableProperty]
+    public partial string? Done { get; private set; }
+
+    public SortColumn SortColumn { get; private set; } = SortColumn.Title;
+
+    public bool SortDescending { get; private set; }
+
+    /// <summary>Sorts by a column; the same column again turns the order round.</summary>
+    public void SortBy(SortColumn column)
+    {
+        (SortColumn, SortDescending) = (column, column == SortColumn && !SortDescending);
+        Show(SelectedItem?.Item.Name);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSource))]
+    private Task RefreshAsync()
+    {
+        Done = null;
+        return Pending = ReadAsync(SelectedItem?.Item.Name);
+    }
+
+    /// <param name="select">The name of the item to select afterwards.</param>
+    private async Task ReadAsync(string? select)
+    {
+        _reading?.Cancel();
+        if (SelectedSource is not { } source)
+        {
+            (_all, IsReading) = ([], false);
+            Show(null);
+            return;
+        }
+        using var reading = _reading = new CancellationTokenSource();
+        IsReading = true;
+        var problem = (string?)null;
+        IReadOnlyList<ItemRow> rows = [];
+        try
+        {
+            rows = await Task.Run(() => _read(source.Path, reading.Token).Select(i => new ItemRow(i)).ToList(), reading.Token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ProcessingException e)
+        {
+            problem = e.Message;
+        }
+        if (_reading != reading)
+            return; // Another source was selected.
+        (_reading, IsReading) = (null, false);
+        _all = rows;
+        Problem = problem;
+        var untitled = rows.Count(r => r.IsUntitled);
+        Status = problem is not null ? "" : string.Create(CultureInfo.CurrentCulture, $"{rows.Count(r => r.Item.State == ItemState.Titled):N0} with a title, {untitled:N0} without");
+        Show(select);
+    }
+
+    partial void OnOnlyUntitledChanged(bool value) => Show(SelectedItem?.Item.Name);
+
+    /// <summary>Fills the list. When the item to select is not in it, the one now in its place is selected.</summary>
+    private void Show(string? select)
+    {
+        var place = Items.TakeWhile(r => r != SelectedItem).Count();
+        IReadOnlyList<ItemRow> rows = [.. ItemRows.Sort(_all.Where(r => !OnlyUntitled || r.IsUntitled), SortColumn, SortDescending)];
+        var selected = select is null ? null
+            : rows.FirstOrDefault(r => r.Item.Name == select) ?? (rows.Count > 0 ? rows[Math.Min(place, rows.Count - 1)] : null);
+        Items = rows;
+        SelectedItem = selected;
+        EmptyText = rows.Count > 0 || IsReading || SelectedSource is null || Problem is not null ? null
+            : _all.Count == 0 ? "There are no title folders or videos directly in this folder."
+            : "Everything here has a title.";
+    }
+
+    async partial void OnSelectedItemChanged(ItemRow? value)
+    {
+        _readingDetails?.Cancel();
+        _readingDetails = null;
+        if (value is null || SelectedSource is not { } source)
+        {
+            Details = null;
+            return;
+        }
+        var reading = _readingDetails = new CancellationTokenSource();
+        var details = await Task.Run(() => DetailsViewModel.Read(source.Path, value.Item));
+        if (_readingDetails == reading)
+            Details = details;
+    }
+
+    // ----------------------------------------------------------------------- //
+    // What can be done with the selected item
+
+    private bool CanAnalyze => SelectedItem is { IsUntitled: true } && !IsReading && !IsRoot;
+
+    [RelayCommand(CanExecute = nameof(CanAnalyze))]
+    private async Task AnalyzeAsync()
+    {
+        var analyze = new AnalyzeViewModel(SelectedSource!.Path, SelectedItem!.Item, _lookups, _logFolder, _time);
+        _desktop.ShowAnalyze(analyze);
+        if (!analyze.IsApplied)
+            return;
+        Pending = ReadAsync(analyze.NewName);
+        await Pending;
+        Done = $"Done: \"{analyze.FoundTitle}\" has its title now. The changes are recorded in {analyze.LogPath}";
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSource))]
+    private void OpenFolder()
+    {
+        var folder = SelectedItem is { Item: { LooseFiles.Count: 0, Name: var name } } ? Path.Combine(SelectedSource!.Path, name) : SelectedSource!.Path;
+        // Only a folder: opening a file would start it.
+        if (Directory.Exists(folder))
+            _desktop.OpenFolder(folder);
+        else
+            Problem = $"The folder is no longer there: {folder}";
+    }
+
+    private bool IsGroup => SelectedItem?.Item.State == ItemState.Group;
+
+    [RelayCommand(CanExecute = nameof(IsGroup))]
+    private void AddAsSource() => Add(Path.Combine(SelectedSource!.Path, SelectedItem!.Item.Name));
+
+    // ----------------------------------------------------------------------- //
+
+    [ObservableProperty]
+    public partial bool IsDark { get; set; }
+
+    partial void OnIsDarkChanged(bool value)
+    {
+        if (_starting)
+            return;
+        _desktop.UseTheme(value);
+        Save();
+    }
+}

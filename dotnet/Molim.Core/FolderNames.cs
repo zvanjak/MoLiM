@@ -52,6 +52,25 @@ public static partial class FolderNames
         return ("", 0);
     }
 
+    /// <summary>
+    /// The title and year in any name, as a start for a person to correct: when there is neither a year nor a
+    /// season, the whole name.
+    /// </summary>
+    public static (string Title, int Year) GuessTitle(string folderName, int maxYear)
+    {
+        var (title, year) = ParseRelease(folderName, maxYear);
+        if (title.Length > 0)
+            return (title, year);
+        // "Spider-Man" stays, "The_Bear" and "The.Bear" do not.
+        return (folderName.Contains(' ') ? folderName.Trim() : PythonText.JoinWords(folderName.Replace('.', ' ').Replace('_', ' ')), 0);
+    }
+
+    /// <summary>True for a name that has a season, such as "Andor.S01" or "Season 2".</summary>
+    public static bool HasSeason(string name) => SeasonMarkerInside().IsMatch(name);
+
+    [GeneratedRegex(@"(^|[.\-_\s(\[])(S\d{1,2}(E\d{1,2})?|Season)($|[.\-_\s)\]])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex SeasonMarkerInside();
+
     /// <summary>True for a name built by <see cref="ForSeries"/>.</summary>
     public static bool IsSeries(string folderName) => SeriesGroup().IsMatch(folderName);
 
@@ -78,6 +97,15 @@ public static partial class FolderNames
     {
         var start = PythonText.Find(folderName, "IMDB-");
         return PythonText.ParseFloat(PythonText.Slice(folderName, start + 5, start + 8));
+    }
+
+    /// <summary>The genres in a name that MoLiM gave, "Crime, Drama"; empty when there are none.</summary>
+    public static string SavedGenres(string folderName)
+    {
+        var start = folderName.IndexOf("IMDB-", StringComparison.Ordinal);
+        var end = folderName.IndexOf(" CAST - ", StringComparison.Ordinal);
+        var space = start < 0 ? -1 : folderName.IndexOf(' ', start);
+        return space < 0 || end <= space ? "" : folderName[(space + 1)..end].Trim(' ', ',');
     }
 
     /// <summary>"___" from 9.0, "__" from 8.0, "_" from 7.0, nothing from 6.0, and "zzz_" below.</summary>

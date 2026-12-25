@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- CommunityToolkit.Mvvm 8.4.0 writes partial properties only with this setting. -->
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Molim.Core\Molim.Core.csproj" />
+    <ProjectReference Include="..\Molim.Processing\Molim.Processing.csproj" />
+    <ProjectReference Include="..\Molim.Store\Molim.Store.csproj" />
+    <InternalsVisibleTo Include="Molim.Core.Tests" />
+    <InternalsVisibleTo Include="Molim.Screenshots" />
+  </ItemGroup>
+
+</Project>

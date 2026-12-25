@@ -1,3 +1,4 @@
+using System.Globalization;
 using Molim.Core;
 
 namespace Molim.Processing;
@@ -25,6 +26,10 @@ public static class PlanApplier
     // A virus scanner can hold a new file for a moment, and then its folder cannot be renamed.
     private const int RenameAttempts = 4;
     private static readonly TimeSpan RenamePause = TimeSpan.FromMilliseconds(150);
+
+    /// <summary>A name for the log that no other run has.</summary>
+    public static string LogName(LibraryKind kind, DateTimeOffset now) =>
+        string.Create(CultureInfo.InvariantCulture, $"{(kind == LibraryKind.Movies ? "movies" : "series")}-{now:yyyyMMdd-HHmmss-fff}.jsonl");
 
     /// <param name="logPath">A new file, outside the library, for the record of every change; see <see cref="ChangeLog"/>.</param>
     /// <param name="report">Receives each result at once, so that nothing is lost when the run is stopped.</param>
