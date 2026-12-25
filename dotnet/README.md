@@ -9,10 +9,13 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Store`: the library database and the import of the text files into it. It
   uses `molim_db/schema.sql` and follows `docs/DATABASE.md`, so both versions can
   open the same database. The import only reads the library.
-- `Molim.Core.Tests`: compares both with the files in `Golden/`, also under
+- `Molim.Processing`: plans the new names of the folders in a library folder, and
+  applies a plan. `LibraryPlanner` is the preview and only reads; `PlanApplier` is the
+  only code that renames or moves anything in a library.
+- `Molim.Core.Tests`: compares them with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
-- `golden/make_golden.py`, `golden/make_lookup_golden.py` and
-  `golden/make_library_golden.py`: make those files by calling the Python functions on made-up examples. They never touch a real
+- `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py` and
+  `make_processing_golden.py`: make those files by calling the Python functions on made-up examples. They never touch a real
   library, the network or the real cache.
 - `golden/check_database.py`: a test uses it to open a database made by C# with the
   Python version. The test is skipped where the repository has no `.venv`.
@@ -22,6 +25,7 @@ dotnet test dotnet\Molim.slnx
 .venv\Scripts\python dotnet\golden\make_golden.py
 .venv\Scripts\python dotnet\golden\make_lookup_golden.py
 .venv\Scripts\python dotnet\golden\make_library_golden.py
+.venv\Scripts\python dotnet\golden\make_processing_golden.py
 ```
 
 To compare many more random folder names, write to another file and test with it:
@@ -34,6 +38,13 @@ $env:MOLIM_GOLDEN = "$env:TEMP\golden2.json"; dotnet test dotnet\Molim.slnx; $en
 The same for lookups: `make_lookup_golden.py --damaged 1500 --seed 2 --output ...`
 and `MOLIM_LOOKUP_GOLDEN`; for text files `make_library_golden.py` with the same
 options and `MOLIM_LIBRARY_GOLDEN`.
+
+## The log of an apply
+
+Every change is a line of JSON in the log, written before the change starts. To undo
+a run, go from the last line to the first and leave out the ids that also have a line
+with `failed` or `undone`: move and rename back from `to` to `from`, and delete the
+file of each `write` and the empty folder of each `create`.
 
 ## API keys
 
@@ -76,3 +87,21 @@ In the import:
 - In old files, a Python list or dictionary with anything but texts, numbers, None,
   True and False in it (a list in a list, `\N{...}` or octal escapes) is kept as
   plain text.
+
+In processing:
+
+- A plan is applied as it was previewed, without new lookups. A folder that changed
+  since then is left alone. The Python version looks every title up again.
+- Loose videos never go into a folder that already exists; they stay loose and are
+  reported. The Python version adds them to the folder.
+- A folder that cannot be renamed, because the name is taken for example, is not
+  touched at all. The Python version still writes the text files into it.
+- A text file that already exists in an unprocessed folder is not overwritten, and the
+  folder is reported.
+- Characters that Windows forbids in names, which can come with a genre or an actor,
+  are replaced in the folder name (`"` by `'`, `:` by ` -`, `/ \ |` by `-`; `? * < >`
+  are left out) and noted in the preview. The Python version stops there with an error.
+- A name longer than 255 characters is reported. A failure in one folder, such as a
+  file in use, does not stop the others, and the folder is put back as it was.
+- Links to other folders are reported and not processed.
+- The root of a network share is refused too, not only the root of a drive.

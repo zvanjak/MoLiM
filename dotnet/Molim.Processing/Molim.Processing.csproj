@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Molim.Core\Molim.Core.csproj" />
+    <InternalsVisibleTo Include="Molim.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Molim.Core/Molim.Core.csproj" />
   <Project Path="Molim.Store/Molim.Store.csproj" />
+  <Project Path="Molim.Processing/Molim.Processing.csproj" />
   <Project Path="Molim.Core.Tests/Molim.Core.Tests.csproj" />
 </Solution>

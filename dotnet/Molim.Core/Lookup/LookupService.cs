@@ -9,7 +9,7 @@ namespace Molim.Core.Lookup;
 /// A lookup that fails returns null and logs the reason. A joined result is kept in the cache folder and taken
 /// from there instead of asking TMDb again; OMDb is always asked, because it gives the id.
 /// </remarks>
-public sealed class LookupService
+public sealed class LookupService : ITitleLookup
 {
     public static readonly TimeSpan DefaultCacheLifetime = TimeSpan.FromDays(30);
 

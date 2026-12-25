@@ -3,6 +3,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Molim.Core.Tests" />
     <InternalsVisibleTo Include="Molim.Store" />
+    <InternalsVisibleTo Include="Molim.Processing" />
   </ItemGroup>
 
 </Project>

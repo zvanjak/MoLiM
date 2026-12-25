@@ -195,7 +195,7 @@ public sealed class GoldenTests : IDisposable
         movie.Languages, movie.CastLeads, movie.CastComplete, movie.Plot, movie.BoxOffice, movie.Released,
     });
 
-    private static MovieData Movie(JsonNode node)
+    internal static MovieData Movie(JsonNode node)
     {
         var movie = new MovieData
         {
@@ -210,7 +210,7 @@ public sealed class GoldenTests : IDisposable
         return movie;
     }
 
-    private static SeriesData SeriesOf(JsonNode node)
+    internal static SeriesData SeriesOf(JsonNode node)
     {
         var series = new SeriesData { Name = Text(node["name"]), SeasonCount = (int)node["num_seasons"]! };
         Fill(series, node);

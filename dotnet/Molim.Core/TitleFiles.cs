@@ -26,7 +26,15 @@ public static class TitleFiles
             : MoviePath(parentFolder, folderName, title, year);
 
     /// <summary>Writes the movie's file into its existing folder, over an older one.</summary>
-    public static void WriteMovie(MovieData movie, string parentFolder, string folderName, DateOnly savedOn)
+    public static void WriteMovie(MovieData movie, string parentFolder, string folderName, DateOnly savedOn) =>
+        Write([ForMovie(movie, savedOn)], parentFolder, folderName);
+
+    /// <summary>Writes the series' file and one file per season into its existing folder, over older ones.</summary>
+    public static void WriteSeries(SeriesData series, string parentFolder, string folderName, DateOnly savedOn) =>
+        Write(ForSeries(series, savedOn), parentFolder, folderName);
+
+    /// <summary>The name and text of the movie's file. The text has its final CRLF line endings.</summary>
+    public static (string Name, string Text) ForMovie(MovieData movie, DateOnly savedOn)
     {
         var text = new StringBuilder();
         text.Append(Heading(movie));
@@ -44,11 +52,11 @@ public static class TitleFiles
         text.Append($"Writers:   {movie.Writers}\n");
         text.Append($"Box office:{movie.BoxOffice}\n");
         text.Append(Ending(movie, savedOn));
-        Write(MoviePath(parentFolder, folderName, movie.Name, movie.Year), text);
+        return (DataName("Film data", movie.Name, movie.Year), WithLineEndings(text));
     }
 
-    /// <summary>Writes the series' file and one file per season into its existing folder, over older ones.</summary>
-    public static void WriteSeries(SeriesData series, string parentFolder, string folderName, DateOnly savedOn)
+    /// <summary>The names and texts of the series' file and of one file per season.</summary>
+    public static IReadOnlyList<(string Name, string Text)> ForSeries(SeriesData series, DateOnly savedOn)
     {
         var text = new StringBuilder();
         text.Append(Heading(series));
@@ -60,10 +68,7 @@ public static class TitleFiles
         text.Append($"Languages: {series.Languages}\n");
         text.Append($"Writers:   {series.Writers}\n");
         text.Append(Ending(series, savedOn));
-        Write(SeriesPath(parentFolder, folderName, series.Name, series.Year), text);
-
-        foreach (var season in series.Seasons)
-            WriteSeason(season, parentFolder, folderName);
+        return [(DataName("Series data", series.Name, series.Year), WithLineEndings(text)), .. series.Seasons.Select(ForSeason)];
     }
 
     /// <summary>True when the saved file has an IMDb id, also the "0" of an unknown one.</summary>
@@ -118,7 +123,10 @@ public static class TitleFiles
     }
 
     private static string DataPath(string kind, string parentFolder, string folderName, string title, int year) =>
-        Path.Combine(parentFolder, folderName, $"{kind} - {PythonText.Strip(title)} ({PythonText.Format(year)}).txt");
+        Path.Combine(parentFolder, folderName, DataName(kind, title, year));
+
+    private static string DataName(string kind, string title, int year) =>
+        $"{kind} - {PythonText.Strip(title)} ({PythonText.Format(year)}).txt";
 
     private static string Heading(TitleData data)
     {
@@ -130,7 +138,7 @@ public static class TitleFiles
         $"Cast:      {data.CastComplete}\nPlot:      {data.Plot ?? "None"}\n"
         + $"Saved on:  {savedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
 
-    private static void WriteSeason(SeasonData season, string parentFolder, string folderName)
+    private static (string Name, string Text) ForSeason(SeasonData season)
     {
         var number = PythonText.Format(season.Number);
         var text = new StringBuilder();
@@ -145,12 +153,21 @@ public static class TitleFiles
             text.Append($"Year      : {PythonText.Format(episode.Year)}\n");
             text.Append($"Plot      : {episode.Plot}\n");
         }
-        Write(Path.Combine(parentFolder, folderName, $"Season {number}.txt"), text);
+        return ($"Season {number}.txt", WithLineEndings(text));
     }
 
     // Python turns every \n into \r\n, also one that already follows a \r in a plot.
-    private static void Write(string path, StringBuilder text) =>
-        File.WriteAllBytes(path, Utf8.GetBytes(text.Replace("\n", "\r\n").ToString()));
+    private static string WithLineEndings(StringBuilder text) => text.Replace("\n", "\r\n").ToString();
+
+    /// <summary>The bytes of a file.</summary>
+    /// <exception cref="EncoderFallbackException">The text holds half of a surrogate pair.</exception>
+    internal static byte[] Encode(string text) => Utf8.GetBytes(text);
+
+    private static void Write(IEnumerable<(string Name, string Text)> files, string parentFolder, string folderName)
+    {
+        foreach (var (name, text) in files)
+            File.WriteAllBytes(Path.Combine(parentFolder, folderName, name), Encode(text));
+    }
 
     /// <summary>The lines of a file, each with its \n as Python reads them, or null when it cannot be opened.</summary>
     private static string[]? ReadLines(string path)
