@@ -122,3 +122,7 @@ cache/
 .beads/.exclusive-lock
 .beads/daemon.*
 .beads/*.left.*
+
+# .NET build output
+bin/
+obj/

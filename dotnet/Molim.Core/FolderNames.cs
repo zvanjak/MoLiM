@@ -1,0 +1,117 @@
+using System.Text.RegularExpressions;
+
+namespace Molim.Core;
+
+/// <summary>Reads and builds folder names. Works on names only and touches no folder.</summary>
+public static partial class FolderNames
+{
+    // "(2008)" for a movie, "(2008, 5 seasons)" for a series.
+    private const string YearGroup = @"\((\d+)(?:," + PythonText.Space + @"*\d+" + PythonText.Space + @"+seasons?)?\)";
+
+    [GeneratedRegex(YearGroup, RegexOptions.CultureInvariant)]
+    private static partial Regex Year();
+
+    // The same group where MoLiM itself writes it: right before the rating. Tried
+    // first, so that a title with its own parentheses is not cut short.
+    [GeneratedRegex(YearGroup + "(?=" + PythonText.Space + "*IMDB-)", RegexOptions.CultureInvariant)]
+    private static partial Regex YearBeforeRating();
+
+    [GeneratedRegex(@"\(\d+," + PythonText.Space + @"*\d+" + PythonText.Space + @"+seasons?\)", RegexOptions.CultureInvariant)]
+    private static partial Regex SeriesGroup();
+
+    [GeneratedRegex(@"[.\-_\s\x1c-\x1f()\[\]{}]+", RegexOptions.CultureInvariant)]
+    private static partial Regex Separators();
+
+    [GeneratedRegex(@"^[Ss]\d{1,2}([Ee]\d{1,2})?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonMarker();
+
+    /// <summary>
+    /// The title and year in a release name such as "The.Accountant.2.2025.1080p".
+    /// </summary>
+    /// <remarks>
+    /// The year is the first four-digit part from 1931 to <paramref name="maxYear"/>, never the first part,
+    /// so that "1917" and "2012" stay titles. Without a year, a season marker ("S01", "S01E02", "Season")
+    /// ends the title and the year is 0. With neither, the result is ("", 0).
+    /// </remarks>
+    /// <param name="folderName">The name of the folder, without its path.</param>
+    /// <param name="maxYear">The latest plausible year; the Python version uses next year.</param>
+    public static (string Title, int Year) ParseRelease(string folderName, int maxYear)
+    {
+        var title = new List<string>();
+        foreach (var part in Separators().Split(folderName).Where(p => p.Length > 0))
+        {
+            if (title.Count > 0)
+            {
+                if (PythonText.DigitsOnly(part, 4) is { } year && year > 1930 && year <= maxYear)
+                    return (string.Join(' ', title), year);
+                if (SeasonMarker().IsMatch(part) || part.ToLowerInvariant() == "season")
+                    return (string.Join(' ', title), 0);
+            }
+            title.Add(part);
+        }
+        return ("", 0);
+    }
+
+    /// <summary>True for a name built by <see cref="ForSeries"/>.</summary>
+    public static bool IsSeries(string folderName) => SeriesGroup().IsMatch(folderName);
+
+    /// <summary>
+    /// The title and year in a name that MoLiM gave, without the rating prefix. The year is text,
+    /// because a name that MoLiM did not give can have anything there.
+    /// </summary>
+    public static (string Title, string Year) ParseSaved(string folderName)
+    {
+        var (start, year) = FindYear(folderName);
+        var title = PythonText.Slice(folderName, 0, start - 1);
+        if (title.StartsWith("zzz", StringComparison.Ordinal))
+            title = PythonText.Slice(folderName, 4, start - 1);
+        return (title.Trim('_'), year);
+    }
+
+    /// <summary>The year in a name that MoLiM gave.</summary>
+    /// <exception cref="FormatException">The name has no year.</exception>
+    public static int SavedYear(string folderName) => PythonText.ParseInt(FindYear(folderName).Year);
+
+    /// <summary>The rating in a name that MoLiM gave.</summary>
+    /// <exception cref="FormatException">The name has no rating.</exception>
+    public static double SavedRating(string folderName)
+    {
+        var start = PythonText.Find(folderName, "IMDB-");
+        return PythonText.ParseFloat(PythonText.Slice(folderName, start + 5, start + 8));
+    }
+
+    /// <summary>"___" from 9.0, "__" from 8.0, "_" from 7.0, nothing from 6.0, and "zzz_" below.</summary>
+    public static string RatingPrefix(double rating) => rating switch
+    {
+        >= 9.0 => "___",
+        >= 8.0 => "__",
+        >= 7.0 => "_",
+        < 6.0 => "zzz_",
+        _ => "",
+    };
+
+    /// <summary>"__Heat  (1995) IMDB-8.3 Crime, Drama,  CAST - Al Pacino, "</summary>
+    public static string ForMovie(MovieData movie) => Build(movie, PythonText.Format(movie.Year));
+
+    /// <summary>"__Andor  (2022, 2 seasons) IMDB-8.6 Sci-Fi,  CAST - Diego Luna, "</summary>
+    public static string ForSeries(SeriesData series) =>
+        Build(series, $"{PythonText.Format(series.Year)}, {PythonText.Format(series.SeasonCount)} seasons");
+
+    private static string Build(TitleData data, string years) =>
+        $"{RatingPrefix(data.Rating)}{PythonText.RStrip(data.Name)}  ({years})"
+        + $" IMDB-{PythonText.Format(data.Rating)} {data.Genres} CAST - {data.CastLeads}";
+
+    /// <summary>The code point position of the opening parenthesis, and what stands for the year.</summary>
+    private static (int Start, string Year) FindYear(string folderName)
+    {
+        var match = YearBeforeRating().Match(folderName);
+        if (!match.Success)
+            match = Year().Match(folderName);
+        if (match.Success)
+            return (PythonText.CodePointIndex(folderName, match.Index), match.Groups[1].Value);
+
+        var open = PythonText.Find(folderName, "(");
+        var close = PythonText.Find(folderName, ")");
+        return (open, PythonText.Slice(folderName, open + 1, close));
+    }
+}
