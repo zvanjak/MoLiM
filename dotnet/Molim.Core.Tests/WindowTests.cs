@@ -396,6 +396,7 @@ public sealed class WindowTests : IDisposable
         public Action<AnalyzeViewModel> Dialog { get; set; } = _ => Assert.Fail("no dialog was expected");
 
         public string? PickFolder(string title) => Picked;
+        public string? PickNewFile(string title, string name) => null;
         public void OpenFolder(string path) => Assert.True(Directory.Exists(path));
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Dialog(analyze);

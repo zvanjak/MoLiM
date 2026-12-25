@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Molim.Processing;
+using Molim.Reports;
 
 namespace Molim.ViewModels;
 
@@ -36,6 +37,8 @@ public sealed partial class MainViewModel : ObservableObject
         _logFolder = Path.Combine(dataFolder, "logs");
         _read = read ?? LibraryContents.Read;
 
+        Statistics = new StatisticsViewModel(dataFolder, desktop, () => [.. Sources?.Select(s => s.Path) ?? []], OpenTitleAsync, time);
+
         var settings = _settings.Load(out var problem);
         Problem = problem;
         IsDark = settings.DarkTheme;
@@ -52,6 +55,45 @@ public sealed partial class MainViewModel : ObservableObject
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
     // ----------------------------------------------------------------------- //
+    // The two screens
+
+    public StatisticsViewModel Statistics { get; }
+
+    public IReadOnlyList<string> Screens { get; } = ["Folders", "Statistics"];
+
+    /// <summary>The place in <see cref="Screens"/>. The window always starts with the folders.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsFolders), nameof(IsStatistics))]
+    public partial int Screen { get; set; }
+
+    public bool IsFolders => Screen == 0;
+
+    public bool IsStatistics => Screen == 1;
+
+    partial void OnScreenChanged(int oldValue, int newValue)
+    {
+        // The list in the window clears its selection with Ctrl and a click.
+        if (newValue < 0)
+            Screen = oldValue;
+        else if (IsStatistics)
+            _ = Statistics.ShowAsync();
+    }
+
+    /// <summary>Shows a title from the statistics in the Folders view.</summary>
+    private async Task OpenTitleAsync(string titleFolder)
+    {
+        var (folder, name) = (Path.GetDirectoryName(titleFolder)!, Path.GetFileName(titleFolder));
+        Screen = 0;
+        OnlyUntitled = false;
+        if (!await GoToAsync(folder, name))
+            Problem = $"This folder is no longer in a source: {titleFolder}";
+        else if (Problem is null && SelectedItem?.Item.Name != name)
+        {
+            SelectedItem = null;
+            Problem = $"This is no longer there: {titleFolder}\nUpdate the statistics from your folders to correct the numbers.";
+        }
+    }
+
+    // ----------------------------------------------------------------------- //
     // Sources
 
     public ObservableCollection<SourceRow> Sources { get; }
@@ -59,19 +101,53 @@ public sealed partial class MainViewModel : ObservableObject
     public bool HasNoSources => Sources.Count == 0;
 
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand))]
-    [NotifyPropertyChangedFor(nameof(Notice))]
+    [NotifyPropertyChangedFor(nameof(Notice), nameof(FolderName), nameof(Folder))]
     public partial SourceRow? SelectedSource { get; set; }
+
+    /// <summary>A folder inside the source that is shown in its place, because a title in it was opened; otherwise null.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderName), nameof(Folder))]
+    public partial string? Group { get; private set; }
+
+    /// <summary>The folder whose contents are shown.</summary>
+    public string? Folder => Group ?? SelectedSource?.Path;
+
+    /// <summary>"Films", or "Films › Ana Anić"</summary>
+    public string? FolderName => SelectedSource is not { } source ? null
+        : Group is null ? source.Name : $"{source.Name} › {Path.GetRelativePath(source.Path, Group).Replace(Path.DirectorySeparatorChar.ToString(), " › ")}";
+
+    /// <summary>From a folder inside the source back to the source.</summary>
+    [RelayCommand]
+    private Task LeaveGroupAsync()
+    {
+        var name = Group is null ? null : Path.GetRelativePath(SelectedSource!.Path, Group).Split(Path.DirectorySeparatorChar)[0];
+        (Group, Done) = (null, null);
+        return Pending = ReadAsync(name);
+    }
+
+    /// <summary>Shows a folder that is a source or inside one, and selects an item in it.</summary>
+    /// <returns>False when it is in no source.</returns>
+    private async Task<bool> GoToAsync(string folder, string select)
+    {
+        if (Sources.Where(s => LibraryReports.IsInside(folder, s.Path)).MaxBy(s => s.Path.Length) is not { } source)
+            return false;
+        SelectedSource = source;
+        Group = string.Equals(folder, source.Path, StringComparison.OrdinalIgnoreCase) ? null : folder;
+        Done = null;
+        await (Pending = ReadAsync(select));
+        return true;
+    }
 
     /// <summary>Why nothing can be changed here, or null.</summary>
     public string? Notice => IsRoot
         ? "This is the root of a drive or of a network share. MoLiM shows what is in it, but changes nothing here. To give titles, add a folder inside it as a source."
         : null;
 
-    private bool IsRoot => SelectedSource is { } source && LibraryContents.IsRoot(source.Path);
+    private bool IsRoot => Folder is { } folder && LibraryContents.IsRoot(folder);
 
     partial void OnSelectedSourceChanged(SourceRow? value)
     {
         Save();
+        Group = null;
         (_all, Status, Done) = ([], "", null);
         Show(select: null);
         Pending = ReadAsync(select: null);
@@ -93,6 +169,7 @@ public sealed partial class MainViewModel : ObservableObject
             source = new SourceRow(folder);
             Sources.Add(source);
             OnPropertyChanged(nameof(HasNoSources));
+            Statistics.SourcesChanged();
         }
         SelectedSource = source;
         Save();
@@ -109,6 +186,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedSource = Sources.Count == 1 ? null : Sources[index == Sources.Count - 1 ? index - 1 : index + 1];
         Sources.RemoveAt(index);
         OnPropertyChanged(nameof(HasNoSources));
+        Statistics.SourcesChanged();
         Save();
     }
 
@@ -179,7 +257,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task ReadAsync(string? select)
     {
         _reading?.Cancel();
-        if (SelectedSource is not { } source)
+        if (Folder is not { } folder)
         {
             (_all, IsReading) = ([], false);
             Show(null);
@@ -191,7 +269,7 @@ public sealed partial class MainViewModel : ObservableObject
         IReadOnlyList<ItemRow> rows = [];
         try
         {
-            rows = await Task.Run(() => _read(source.Path, reading.Token).Select(i => new ItemRow(i)).ToList(), reading.Token);
+            rows = await Task.Run(() => _read(folder, reading.Token).Select(i => new ItemRow(i)).ToList(), reading.Token);
         }
         catch (OperationCanceledException)
         {
@@ -201,7 +279,7 @@ public sealed partial class MainViewModel : ObservableObject
             problem = e.Message;
         }
         if (_reading != reading)
-            return; // Another source was selected.
+            return; // Another folder was selected.
         (_reading, IsReading) = (null, false);
         _all = rows;
         Problem = problem;
@@ -230,13 +308,13 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _readingDetails?.Cancel();
         _readingDetails = null;
-        if (value is null || SelectedSource is not { } source)
+        if (value is null || Folder is not { } folder)
         {
             Details = null;
             return;
         }
         var reading = _readingDetails = new CancellationTokenSource();
-        var details = await Task.Run(() => DetailsViewModel.Read(source.Path, value.Item));
+        var details = await Task.Run(() => DetailsViewModel.Read(folder, value.Item));
         if (_readingDetails == reading)
             Details = details;
     }
@@ -249,7 +327,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAnalyze))]
     private async Task AnalyzeAsync()
     {
-        var analyze = new AnalyzeViewModel(SelectedSource!.Path, SelectedItem!.Item, _lookups, _logFolder, _time);
+        var analyze = new AnalyzeViewModel(Folder!, SelectedItem!.Item, _lookups, _logFolder, _time);
         _desktop.ShowAnalyze(analyze);
         if (!analyze.IsApplied)
             return;
@@ -258,6 +336,7 @@ public sealed partial class MainViewModel : ObservableObject
         await (PendingChanges = ReadChangesAsync());
         DoneLog = analyze.LogPath;
         Done = $"\"{analyze.FoundTitle}\" has its title now.";
+        await Statistics.TitlesChangedAsync();
     }
 
     // ----------------------------------------------------------------------- //
@@ -288,14 +367,10 @@ public sealed partial class MainViewModel : ObservableObject
         await (PendingChanges = ReadChangesAsync());
         if (undo.Undone is not { } plan)
             return;
-        var source = Sources.FirstOrDefault(s => string.Equals(s.Path, plan.Change.Root, StringComparison.OrdinalIgnoreCase));
-        if (source is not null)
-        {
-            SelectedSource = source;
-            await (Pending = ReadAsync(plan.Change.OldName));
-        }
+        var isShown = await GoToAsync(plan.Change.Root, plan.Change.OldName);
         DoneLog = plan.Change.LogPath;
-        Done = $"Undone: \"{plan.Change.OldName}\" has its old name again{(source is null ? $", in {plan.Change.Root}" : "")}.{string.Concat(plan.Notes.Select(n => "\n" + n))}";
+        Done = $"Undone: \"{plan.Change.OldName}\" has its old name again{(isShown ? "" : $", in {plan.Change.Root}")}.{string.Concat(plan.Notes.Select(n => "\n" + n))}";
+        await Statistics.TitlesChangedAsync();
     }
 
     // ----------------------------------------------------------------------- //
@@ -303,7 +378,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasSource))]
     private void OpenFolder()
     {
-        var folder = SelectedItem is { Item: { LooseFiles.Count: 0, Name: var name } } ? Path.Combine(SelectedSource!.Path, name) : SelectedSource!.Path;
+        var folder = SelectedItem is { Item: { LooseFiles.Count: 0, Name: var name } } ? Path.Combine(Folder!, name) : Folder!;
         // Only a folder: opening a file would start it.
         if (Directory.Exists(folder))
             _desktop.OpenFolder(folder);
@@ -314,7 +389,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool IsGroup => SelectedItem?.Item.State == ItemState.Group;
 
     [RelayCommand(CanExecute = nameof(IsGroup))]
-    private void AddAsSource() => Add(Path.Combine(SelectedSource!.Path, SelectedItem!.Item.Name));
+    private void AddAsSource() => Add(Path.Combine(Folder!, SelectedItem!.Item.Name));
 
     // ----------------------------------------------------------------------- //
 

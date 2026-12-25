@@ -184,12 +184,11 @@ internal static class Program
                 Save(window, "folder-gone-light");
             window.Close();
             MadeUp.Undo(films);
+            await StatisticsAsync(root, theme, dark);
         }
 
         // Many titles: the list must stay quick.
-        var many = Directory.CreateDirectory(Path.Combine(root, "Many")).FullName;
-        for (var i = 0; i < 5000; i++)
-            Directory.CreateDirectory(Path.Combine(many, $"_Naslov {i}  (1990) IMDB-7.{i % 10} Drama,  CAST - Mia,"));
+        var many = MadeUp.Many(Path.Combine(root, "Many"), 5000, groups: 0);
         new SettingsStore(Path.Combine(root, "data-many")).Save(new AppSettings { Sources = [many] });
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var (big, bigMain, _) = Open(Path.Combine(root, "data-many"), new MadeUpLookups(), false, 1240, 760);
@@ -201,7 +200,139 @@ internal static class Program
         await Settle(0);
         Console.WriteLine($"5000 titles: shown after {opened} ms, sorted in {clock.ElapsedMilliseconds} ms, {Rows(big)} rows made");
         Expect(Rows(big) < 100, "many", "the list is not virtual");
+
+        // The statistics of as many.
+        async Task<long> Time(Action act)
+        {
+            clock.Restart();
+            act();
+            await bigMain.Statistics.Pending;
+            await Settle(0);
+            return clock.ElapsedMilliseconds;
+        }
+        bigMain.Screen = 1;
+        var statistics = bigMain.Statistics;
+        await statistics.Pending;
+        var update = await Time(() => statistics.UpdateCommand.Execute(null));
+        var again = await Time(() => statistics.UpdateCommand.Execute(null));
+        var directors = await Time(() => statistics.Page = statistics.Directors);
+        var actors = await Time(() => statistics.Page = statistics.Actors);
+        var everybody = await Time(() => statistics.Actors.Least = statistics.Actors.Leasts[0]);
+        var filter = await Time(() => statistics.Actors.People.Filter = "zarko");
+        Console.WriteLine($"5000 titles: first update {update} ms, again {again} ms, directors {directors} ms, actors {actors} ms, all actors {everybody} ms, filter {filter} ms, {Rows(big)} rows made");
+        Expect(statistics.Overview.Tiles[0].Value.Length == 5 && Rows(big) < 150, "many statistics", $"{statistics.Overview.Tiles[0].Value} titles, or the list is not virtual");
         big.Close();
+        var start = clock.ElapsedMilliseconds;
+        (big, bigMain, _) = Open(Path.Combine(root, "data-many"), new MadeUpLookups(), false, 1240, 760);
+        clock.Restart();
+        bigMain.Screen = 1;
+        await bigMain.Statistics.Pending;
+        await Settle(0);
+        Console.WriteLine($"5000 titles: the statistics open after a restart in {clock.ElapsedMilliseconds} ms");
+        big.Close();
+    }
+
+    /// <summary>Each view of the statistics, with some 240 titles in groups and in two sources.</summary>
+    private static async Task StatisticsAsync(string root, string theme, bool dark)
+    {
+        var library = Path.Combine(root, "Filmoteka");
+        if (!Directory.Exists(library))
+            MadeUp.Many(library, 240, groups: 6);
+        var data = Path.Combine(root, "statistics-" + theme);
+        string[] sources = [library, Path.Combine(root, "Series"), Path.Combine(root, "Not connected")];
+        new SettingsStore(data).Save(new AppSettings { Sources = sources, DarkTheme = dark });
+        var (window, main, desktop) = Open(data, new MadeUpLookups(), dark, 1240, 760);
+        await main.Pending;
+        main.Screen = 1;
+        var statistics = main.Statistics;
+        async Task Picture(string name, bool always = true)
+        {
+            await statistics.Pending;
+            await Settle();
+            if (always || !dark)
+                Save(window, $"{name}-{theme}");
+        }
+        await Picture("statistics-first-time", always: false);
+
+        await statistics.UpdateCommand.ExecuteAsync(null);
+        Expect(statistics.HasData && statistics.Problem is null, "statistics", $"no data after the update: {statistics.Problem}");
+        Find<Expander>(window)!.IsExpanded = true;
+        await Picture("statistics-after-update");
+        // As after a restart.
+        window.Close();
+        (window, main, desktop) = Open(data, new MadeUpLookups(), dark, 1240, 860);
+        await main.Pending;
+        main.Screen = 1;
+        statistics = main.Statistics;
+        await Picture("statistics-overview");
+
+        var scopes = Find<ComboBox>(window)!;
+        scopes.IsDropDownOpen = true;
+        await Settle();
+        var popup = (System.Windows.Controls.Primitives.Popup)scopes.Template.FindName("PART_Popup", scopes);
+        var list = (FrameworkElement)popup.Child;
+        if (!dark)
+            Save(window, "statistics-choose-folder-light", list, scopes.TransformToAncestor(window).Transform(new Point(0, scopes.ActualHeight + 3)));
+        scopes.IsDropDownOpen = false;
+
+        (window.Width, window.Height) = (1240, 760);
+        foreach (var people in new[] { statistics.Directors, statistics.Actors })
+        {
+            statistics.Page = people;
+            await statistics.Pending;
+            people.People.SelectedRow = people.People.Rows[1];
+            await Picture("statistics-" + people.Name.ToLowerInvariant());
+        }
+        statistics.Actors.People.Filter = "durd";
+        await Settle();
+        Expect(statistics.Actors.People.Rows.Count > 0 && statistics.Actors.People.Rows.All(r => r.Cells[1].StartsWith("Đurđ", StringComparison.Ordinal)), "filter", "\"durd\" does not find the names with Đ");
+        statistics.Actors.People.Filter = "";
+
+        statistics.Page = statistics.Sizes;
+        await Picture("statistics-sizes-before", always: false);
+        await statistics.Sizes.MeasureCommand.ExecuteAsync(null);
+        await Picture("statistics-sizes");
+
+        statistics.Page = statistics.ToFix;
+        await Picture("statistics-to-fix");
+        statistics.ToFix.List = statistics.ToFix.Lists[2];
+        await Picture("statistics-wrong-prefix", always: false);
+
+        // Small, and with a notice.
+        (window.Width, window.Height) = (960, 540);
+        await statistics.TitlesChangedAsync();
+        statistics.Page = statistics.Overview;
+        await Picture("statistics-small");
+        statistics.Page = statistics.Directors;
+        await Picture("statistics-directors-small", always: false);
+
+        // Enter on a title in a group shows it in the folders.
+        (window.Width, window.Height) = (1240, 760);
+        statistics.Page = statistics.ToFix;
+        statistics.ToFix.List = statistics.ToFix.Lists[2];
+        await statistics.Pending;
+        await Settle();
+        var row = statistics.ToFix.List.Rows[0];
+        statistics.ToFix.List.SelectedRow = row;
+        Press(Find<DataGrid>((DependencyObject)window.FindName("StatisticsPane"))!, Key.Enter);
+        await Settle();
+        await main.Pending;
+        await Settle();
+        Expect(main.IsFolders && main.Group is not null && Path.Combine(main.Folder!, main.SelectedItem?.Item.Name ?? "") == row.Folder, "open", "the title is not shown in the folders");
+        Save(window, "opened-from-statistics-" + theme);
+        window.Close();
+        Expect(desktop.Saved is null, "save", "a file was saved");
+    }
+
+    private static T? Find<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child as T is { } found || (found = Find<T>(child)) is not null)
+                return found;
+        }
+        return null;
     }
 
     private static int Rows(DependencyObject parent) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent))
@@ -265,6 +396,8 @@ internal static class Program
         public TaskCompletionSource Closed { get; } = new();
 
         public string? PickFolder(string title) => null;
+        public string? Saved { get; set; }
+        public string? PickNewFile(string title, string name) => Saved;
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) => Theme.Use(dark);
 

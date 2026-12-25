@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CommunityToolkit.Mvvm.Input;
 using Molim.ViewModels;
 
 namespace Molim.Desktop;
@@ -17,15 +18,50 @@ public partial class MainWindow : Window
         DataContextChanged += (_, e) =>
         {
             if (e.NewValue is MainViewModel main)
+            {
                 main.PropertyChanged += OnMainChanged;
+                BindKeys();
+            }
         };
     }
 
     private MainViewModel Main => (MainViewModel)DataContext;
 
+    /// <summary>The keys of the screen that is shown, and those for both.</summary>
+    private void BindKeys()
+    {
+        InputBindings.Clear();
+        void Bind(ICommand command, Key key, ModifierKeys modifiers = ModifierKeys.None, object? parameter = null) =>
+            InputBindings.Add(new KeyBinding(command, key, modifiers) { CommandParameter = parameter });
+
+        foreach (var (screen, key) in new[] { Key.D1, Key.D2 }.Index())
+            Bind(new RelayCommand(() => GoTo(screen)), key, ModifierKeys.Control);
+        if (Main.IsStatistics)
+        {
+            Bind(Main.Statistics.UpdateCommand, Key.F5);
+            return;
+        }
+        Bind(Main.RefreshCommand, Key.F5);
+        Bind(Main.AnalyzeCommand, Key.F2);
+        Bind(Main.UndoCommand, Key.Z, ModifierKeys.Control);
+        Bind(Main.AddSourceCommand, Key.O, ModifierKeys.Control);
+    }
+
+    private void GoTo(int screen)
+    {
+        Main.Screen = screen;
+        UpdateLayout();
+        if (screen == 0)
+            (ItemList.SelectedItem is null ? SourceList : (UIElement)ItemList).Focus();
+        else if (PageList.ItemContainerGenerator.ContainerFromItem(Main.Statistics.Page) is ListBoxItem page)
+            page.Focus();
+    }
+
     /// <summary>The view model puts a new list in place of the old one, and the grid would jump to its top.</summary>
     private void OnMainChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainViewModel.Screen))
+            BindKeys();
         if (e.PropertyName != nameof(MainViewModel.Items))
             return;
         var place = Find<ScrollViewer>(ItemList)?.VerticalOffset ?? 0;
@@ -87,7 +123,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private static DataGridRow? RowOf(object source)
+    internal static DataGridRow? RowOf(object source)
     {
         var element = source as DependencyObject;
         while (element is not null and not DataGridRow)

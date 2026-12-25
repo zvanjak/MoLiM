@@ -1,0 +1,10 @@
+<UserControl x:Class="Molim.Desktop.TableView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Shows a TableViewModel; the columns are made in the code. -->
+  <Grid>
+    <DataGrid x:Name="Lines" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="{Binding Name}"
+              Sorting="OnSorting" PreviewKeyDown="OnKey" MouseDoubleClick="OnDoubleClick" />
+    <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Subtle}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" VerticalAlignment="Center" HorizontalAlignment="Center" />
+  </Grid>
+</UserControl>

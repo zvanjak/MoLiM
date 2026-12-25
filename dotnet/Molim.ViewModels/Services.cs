@@ -8,6 +8,10 @@ public interface IDesktop
     /// <returns>Null when the user cancelled.</returns>
     string? PickFolder(string title);
 
+    /// <summary>Asks where to save a file, and whether an existing one may be replaced.</summary>
+    /// <returns>Null when the user cancelled.</returns>
+    string? PickNewFile(string title, string name);
+
     void OpenFolder(string path);
 
     void UseTheme(bool dark);

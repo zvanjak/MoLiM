@@ -8,10 +8,7 @@
     <local:ShowConverter x:Key="Show" />
   </Window.Resources>
   <Window.InputBindings>
-    <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
-    <KeyBinding Key="F2" Command="{Binding AnalyzeCommand}" />
-    <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
-    <KeyBinding Key="O" Modifiers="Control" Command="{Binding AddSourceCommand}" />
+    <!-- Those of the shown screen are added in the code. -->
   </Window.InputBindings>
 
   <Grid Margin="12">
@@ -36,28 +33,39 @@
           </StackPanel>
         </StackPanel>
         <CheckBox DockPanel.Dock="Bottom" Content="_Dark theme" IsChecked="{Binding IsDark}" Margin="6,14,0,4" />
-        <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
-          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
-          <Button Content="_Add…" Command="{Binding AddSourceCommand}" Margin="0,0,4,0" Padding="6,6" ToolTip="Add a folder with movies or series (Ctrl+O)" />
-          <Button Grid.Column="1" Content="Re_move" Command="{Binding RemoveSourceCommand}" Margin="4,0,0,0" Padding="6,6" ToolTip="Takes the folder off this list. Nothing on the disk changes." ToolTipService.ShowOnDisabled="True" />
+        <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Screens}" SelectedIndex="{Binding Screen}" Style="{StaticResource Segments}" HorizontalAlignment="Stretch" Margin="0,0,0,12"
+                 AutomationProperties.Name="Screen" ToolTip="Folders: Ctrl+1. Statistics: Ctrl+2." />
+        <Grid>
+          <DockPanel Visibility="{Binding IsFolders, Converter={StaticResource Show}}">
+            <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <Button Content="_Add…" Command="{Binding AddSourceCommand}" Margin="0,0,4,0" Padding="6,6" ToolTip="Add a folder with movies or series (Ctrl+O)" />
+              <Button Grid.Column="1" Content="Re_move" Command="{Binding RemoveSourceCommand}" Margin="4,0,0,0" Padding="6,6" ToolTip="Takes the folder off this list. Nothing on the disk changes." ToolTipService.ShowOnDisabled="True" />
+            </Grid>
+            <Label DockPanel.Dock="Top" Target="{Binding ElementName=SourceList}" Padding="4,0,0,4" Foreground="{DynamicResource MutedInkBrush}" FontSize="11.5" FontWeight="SemiBold">_Source folders</Label>
+            <ListBox x:Name="SourceList" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" AutomationProperties.Name="Source folders">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel ToolTip="{Binding Path}">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Path}" Style="{StaticResource Subtle}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+          <ListBox x:Name="PageList" ItemsSource="{Binding Statistics.Pages}" SelectedItem="{Binding Statistics.Page}" DisplayMemberPath="Name" AutomationProperties.Name="Statistics"
+                   Visibility="{Binding IsStatistics, Converter={StaticResource Show}}" />
         </Grid>
-        <Label DockPanel.Dock="Top" Target="{Binding ElementName=SourceList}" Padding="4,0,0,4" Foreground="{DynamicResource MutedInkBrush}" FontSize="11.5" FontWeight="SemiBold">_Source folders</Label>
-        <ListBox x:Name="SourceList" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" AutomationProperties.Name="Source folders">
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <StackPanel ToolTip="{Binding Path}">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Path}" Style="{StaticResource Subtle}" FontSize="11" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
       </DockPanel>
     </Border>
     <GridSplitter Grid.Column="1" />
 
+    <local:StatisticsView x:Name="StatisticsPane" Grid.Column="2" Grid.ColumnSpan="3" DataContext="{Binding Statistics}"
+                          Visibility="{Binding DataContext.IsStatistics, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Show}}" />
+
     <!-- Contents. -->
-    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14,12,6,6">
+    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14,12,6,6" Visibility="{Binding IsFolders, Converter={StaticResource Show}}">
       <Grid>
         <DockPanel Visibility="{Binding SelectedSource, Converter={StaticResource Show}}">
           <DockPanel DockPanel.Dock="Top" Margin="0,0,8,8">
@@ -65,8 +73,12 @@
               <Button Content="_Refresh" Command="{Binding RefreshCommand}" ToolTip="Read the folder again (F5)" Margin="0,0,8,0" />
               <Button Content="Analy_ze…" Command="{Binding AnalyzeCommand}" Style="{StaticResource AccentButton}" ToolTip="Look the selected title up (F2, or Enter in the list)" ToolTipService.ShowOnDisabled="True" />
             </StackPanel>
-            <StackPanel>
-              <TextBlock Text="{Binding SelectedSource.Name}" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedSource.Path}" />
+            <Button DockPanel.Dock="Left" Command="{Binding LeaveGroupCommand}" Padding="9,8" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="{Binding Group, Converter={StaticResource Show}}"
+                    ToolTip="Back to the whole source" AutomationProperties.Name="Back to the whole source">
+              <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE72B;" />
+            </Button>
+            <StackPanel Margin="0,0,10,0">
+              <TextBlock Text="{Binding FolderName}" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Folder}" />
               <TextBlock Text="{Binding Status}" Style="{StaticResource Subtle}" />
             </StackPanel>
           </DockPanel>
@@ -140,10 +152,10 @@
         </StackPanel>
       </Grid>
     </Border>
-    <GridSplitter Grid.Column="3" />
+    <GridSplitter Grid.Column="3" Visibility="{Binding IsFolders, Converter={StaticResource Show}}" />
 
     <!-- Details. -->
-    <Border Grid.Column="4" Style="{StaticResource Card}">
+    <Border Grid.Column="4" Style="{StaticResource Card}" Visibility="{Binding IsFolders, Converter={StaticResource Show}}">
       <Grid>
         <TextBlock Text="Select a title to see its details." Style="{StaticResource Subtle}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="16"
                    Visibility="{Binding Details, Converter={StaticResource Show}, ConverterParameter=not}" />

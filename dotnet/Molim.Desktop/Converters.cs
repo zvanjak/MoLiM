@@ -18,6 +18,14 @@ internal sealed class ShowConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>The space around a line in a list, with its indent.</summary>
+internal sealed class IndentConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => new Thickness(8 + (double)value!, 5, 8, 5);
+
+    public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>An image from the bytes of its file; nothing when they are no image.</summary>
 internal sealed class ImageConverter : IValueConverter
 {

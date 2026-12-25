@@ -67,6 +67,48 @@ internal static class MadeUp
         return films;
     }
 
+    private static readonly string[] First = ["Ana", "Ivo", "Žarko", "Đurđa", "Čedo", "Mia", "Šime", "Ćiril", "Jane", "Alex", "Luka", "Nives"];
+    private static readonly string[] Last = ["Primjer", "Uzorak", "Izmišljeni", "Nitko", "Žarić", "Šimunić-Primjer", "Example", "Sample"];
+    private static readonly string[] Words = ["Šuma", "Most", "Tišina", "Žaba", "Lighthouse", "Kiša", "Otok", "Čuvar", "Winter", "Vlak", "Đerdan", "Clock"];
+    private static readonly string[] Genres = ["Drama", "Comedy", "Crime", "Thriller", "Adventure", "Sci-Fi", "Romance", "Family", "Mystery", "Animation", "War", "Western"];
+
+    /// <summary>A library with many movies and a few things to fix, always the same.</summary>
+    /// <param name="groups">The number of folders for directors, genres and so on; 0 puts the titles directly in the library.</param>
+    public static string Many(string library, int count, int groups)
+    {
+        var random = new Random(7);
+        string[] names = ["__Ana Primjer", "__Đurđa Primjer", "____Drama & Crime", "____Žanr i ostalo", "_1980's", "_1990's"];
+        string Person() => $"{First[random.Next(First.Length)]} {Last[random.Next(Last.Length)]}";
+        for (var i = 0; i < count; i++)
+        {
+            var folder = Directory.CreateDirectory(groups == 0 ? library : Path.Combine(library, names[i % groups])).FullName;
+            var cast = string.Concat(Enumerable.Range(0, 14).Select(_ => Person()).Distinct().Select(p => p + ", "));
+            var movie = Movie($"{Words[random.Next(Words.Length)]} {i + 1}", 1950 + (int)(75 * Math.Sqrt(random.NextDouble())), Math.Round(4.5 + 5 * (random.NextDouble() + random.NextDouble()) / 2, 1),
+                string.Concat(Enumerable.Range(0, 3).Select(_ => Genres[(int)(Genres.Length * random.NextDouble() * random.NextDouble())]).Distinct().Select(g => g + ", ")), Person());
+            (movie.ImdbId, movie.CastComplete, movie.CastLeads) = (i % 40 == 5 ? "0" : $"tt{i + 1:0000000}", cast, "Mia Uzorak, ");
+            var name = FolderNames.ForMovie(movie).TrimEnd();
+            if (groups > 0 && i % 60 == 9)
+                name = "__" + name.TrimStart('_', 'z'); // The rating was corrected by hand.
+            Directory.CreateDirectory(Path.Combine(folder, name));
+            TitleFiles.WriteMovie(movie, folder, name, Saved);
+            if (groups > 0 && i % 9 == 4)
+                BigFile(Path.Combine(folder, name, "video.mkv"), (long)(1e9 * (0.4 + 8 * random.NextDouble())));
+            if (groups > 0 && i % 80 == 20)
+                Directory.CreateDirectory(Path.Combine(folder, $"Novi.film.{1990 + i % 30}.1080p"));
+        }
+        if (groups > 0)
+            File.WriteAllText(Path.Combine(library, names[0], Directory.CreateDirectory(Path.Combine(library, names[0], "_Oštećen  (2001) IMDB-7.2 Drama,  CAST - Mia")).Name, "Film data - Oštećen (2001).txt"), "nothing useful");
+        return library;
+    }
+
+    /// <summary>A file that says it is big and takes no space.</summary>
+    private static void BigFile(string path, long size)
+    {
+        using var file = new FileStream(path, FileMode.CreateNew);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("fsutil.exe") { ArgumentList = { "sparse", "setflag", path }, CreateNoWindow = true, RedirectStandardOutput = true })!.WaitForExit();
+        file.SetLength(size);
+    }
+
     private static void Untitled(string films)
     {
         foreach (var name in new[] { "Zvjezdani.brod.2003.1080p.BluRay.x264", "Prozor.na.istok.1991.DVDRip" })

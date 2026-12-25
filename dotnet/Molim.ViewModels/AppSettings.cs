@@ -65,11 +65,7 @@ public sealed class SettingsStore(string dataFolder, TimeProvider? time = null)
     {
         try
         {
-            Directory.CreateDirectory(dataFolder);
-            // First all of it beside the old file, so that a crash cannot leave half a file.
-            var temporary = _path + ".new";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(settings, Json));
-            File.Move(temporary, _path, overwrite: true);
+            JsonFile.Save(_path, settings, Json);
             return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

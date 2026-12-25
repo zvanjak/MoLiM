@@ -357,6 +357,7 @@ public sealed class UndoTests : IDisposable
     {
         public Action<UndoViewModel> Undo { get; set; } = _ => { };
 
+        public string? PickNewFile(string title, string name) => null;
         public string? PickFolder(string title) => null;
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) { }

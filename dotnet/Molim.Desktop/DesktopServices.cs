@@ -16,6 +16,12 @@ internal sealed class DesktopServices(Window owner) : IDesktop
         return dialog.ShowDialog(owner) == true ? dialog.FolderName : null;
     }
 
+    public string? PickNewFile(string title, string name)
+    {
+        var dialog = new SaveFileDialog { Title = title, FileName = name, DefaultExt = ".csv", Filter = "CSV file (*.csv)|*.csv", OverwritePrompt = true };
+        return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
+    }
+
     public void OpenFolder(string path) => Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { path } })?.Dispose();
 
     public void UseTheme(bool dark) => Theme.Use(dark);

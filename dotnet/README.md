@@ -15,7 +15,7 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Reports`: the statistics, the search, their settings file and the output as a
   table, JSON or CSV. It only reads the database and lists files.
 - `Molim.Cli`: the program `molim`, with the commands `movies`, `series`, `import`,
-  `stats`, `search` and `unprocessed`.
+  `stats`, `search`, `unprocessed` and `prefixes`.
 - `Molim.ViewModels`: what the window does, without any user interface code, so that it
   can be tested.
 - `Molim.Desktop`: the window (WPF, Windows only), with LiMetA's colours.
@@ -71,6 +71,25 @@ as MoLiM wrote it, never overwrites anything, and changes nothing when something
 way. Changes from before MoLiM had Undo get their old names back too, but keep their text
 files: the older logs do not say what was in them.
 
+"Statistics" (Ctrl+2; Ctrl+1 goes back to the folders) counts the titles of all sources, or of
+one source or a folder in it, for movies, series or both:
+
+- Overview: the number of titles, the average rating, and titles by rating, decade and genre.
+- Directors and Actors: ranked by the average of their best 10 titles or of all, with a
+  smallest number of titles and a search by name ("durda" finds "Đurđa"). Select a person to
+  see the titles.
+- Sizes: the title folders and the files of 1 GB or more. Measured only when you press Measure.
+- To fix: what has no title or no data, what is missing in the text files, and prefixes that
+  do not fit the rating. MoLiM only lists them.
+
+A double-click or Enter on a title opens it in Folders. "Save as CSV" saves a table as it is
+shown, for Excel, but never in a source folder.
+
+The numbers are from the last "Update from my folders" (F5), which reads all sources and
+changes nothing in them. It never runs by itself. A source that is not connected keeps what is
+known about it, and the screen says from when that is. After Analyze or Undo it says that the
+numbers are out of date. The data is in `library.db` and `library.json` in MoLiM's own folder.
+
 A whole drive or share can be shown, but nothing in it is renamed: add the folder inside it.
 Removing a source only takes it off the list. The list is in `%LOCALAPPDATA%\MoLiM\window.json`,
 next to the cache and the logs of changes; `--data FOLDER` uses another folder, for a trial.
@@ -119,10 +138,12 @@ dotnet run --project dotnet\Molim.Cli -- search --db "D:\molim.db" --format csv 
 |---|---|---|
 | `stats ratings` | titles by rating in each folder | database |
 | `stats decades` | titles by decade | database |
+| `stats genres` | titles by genre, with their average rating | database |
 | `stats directors`, `stats actors` | people by the average of their best 10 titles | database |
 | `stats missing` | titles without an IMDb id, rating, year, genres, cast or directors | database |
 | `stats sizes` | size of each title folder, and its files of 1 GB or more | database and file sizes |
 | `unprocessed` | title folders without data | the given folders |
+| `prefixes` | title folders whose prefix does not fit the rating | names in the given folders |
 | `search` | titles by director, actor, genre, title, rating and year | database |
 
 `--folder`, `--group` and `--kind` narrow a report down. The settings file replaces the
@@ -210,8 +231,8 @@ In the commands:
 In the reports:
 
 - They read the database, so they show the library as it was at the last import. The
-  Python version reads the folders and text files each time. Only `stats sizes` and
-  `unprocessed` look at the disk.
+  Python version reads the folders and text files each time. Only `stats sizes`,
+  `unprocessed` and `prefixes` look at the disk.
 - The rating and the year come from the text file, not from the folder name.
 - A title in several folders counts once in `stats decades` and in the totals of
   `stats ratings`. The Python version counts every copy.
@@ -225,6 +246,9 @@ In the reports:
   the Python version.
 - `search --actor` looks in the whole cast and ignores letter case. `stats actors`
   looks in the first 300 characters and minds the case, as the Python version does.
+- `prefixes` reports what `folderUnderscoreStatistics` does, and also a title rated below 6
+  without `zzz_`, about which the Python version says nothing.
+- The import skips recycle bins. The Python version reads them.
 - Decades have no limits. The Python version stops with an error from 2030, and counts
   years before 1920 in wrong decades.
 - A folder that cannot be read is reported with exit code 1, and the rest is shown.
