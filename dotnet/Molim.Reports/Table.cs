@@ -20,11 +20,14 @@ public sealed record Column(string Name, int Width = int.MaxValue);
 /// <param name="Total">A last row for the text table and JSON. CSV leaves it out.</param>
 public sealed record Table(string Title, IReadOnlyList<Column> Columns, IReadOnlyList<object?[]> Rows, object?[]? Total = null)
 {
+    /// <summary>The folder that each row is about, for a window that can open it; null when the rows are about something else.</summary>
+    public IReadOnlyList<string?>? RowFolders { get; init; }
+
     /// <param name="ascii">Writes other letters in JSON as \u escapes, which no console or pipe can damage.</param>
     public string Format(TableFormat format, bool ascii = false) => format switch
     {
         TableFormat.Json => ToJson(ascii),
-        TableFormat.Csv => ToCsv(),
+        TableFormat.Csv => ToCsv(CultureInfo.InvariantCulture, ","),
         _ => ToText(),
     };
 
@@ -89,11 +92,15 @@ public sealed record Table(string Title, IReadOnlyList<Column> Columns, IReadOnl
         json.WriteEndObject();
     }
 
-    private string ToCsv() => string.Concat(
-        Rows.Select(r => r.Select(Text)).Prepend(Columns.Select(c => c.Name)).Select(r => string.Join(',', r.Select(Quote)) + "\r\n"));
+    /// <summary>With the separator and the decimal mark that Excel expects on a computer with these settings.</summary>
+    public string ToCsv(CultureInfo culture) => ToCsv(culture, culture.TextInfo.ListSeparator);
 
-    private static string Quote(string value) =>
-        value.AsSpan().IndexOfAny(",\"\r\n") >= 0 || value != value.Trim() ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
+    private string ToCsv(CultureInfo culture, string separator) => string.Concat(
+        Rows.Select(r => r.Select(v => Convert.ToString(v, culture) ?? "")).Prepend(Columns.Select(c => c.Name))
+            .Select(r => string.Join(separator, r.Select(v => Quote(v, separator))) + "\r\n"));
+
+    private static string Quote(string value, string separator) =>
+        value.Contains(separator, StringComparison.Ordinal) || value.AsSpan().IndexOfAny("\"\r\n") >= 0 || value != value.Trim() ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
 
     private static string Text(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
 }

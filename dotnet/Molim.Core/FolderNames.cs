@@ -118,6 +118,10 @@ public static partial class FolderNames
         _ => "",
     };
 
+    /// <summary>The prefix that a name has: "___", "__", "_", "zzz_" or nothing.</summary>
+    public static string SavedPrefix(string folderName) =>
+        folderName.StartsWith("zzz_", StringComparison.Ordinal) ? "zzz_" : "___"[..Math.Min(3, folderName.TakeWhile(c => c == '_').Count())];
+
     /// <summary>"__Heat  (1995) IMDB-8.3 Crime, Drama,  CAST - Al Pacino, "</summary>
     public static string ForMovie(MovieData movie) => Build(movie, PythonText.Format(movie.Year));
 

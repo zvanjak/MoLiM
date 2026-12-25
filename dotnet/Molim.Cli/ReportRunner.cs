@@ -25,7 +25,7 @@ internal static class ReportRunner
 
         Table table;
         IEnumerable<string> library;
-        if (command.Kind == ReportKind.Unprocessed)
+        if (command.Kind is ReportKind.Unprocessed or ReportKind.Prefixes)
         {
             IReadOnlyList<string> folders = [.. command.Folders, .. grouped];
             if (folders.Count == 0)
@@ -34,7 +34,7 @@ internal static class ReportRunner
                 throw new ReportException("The settings file has no folders in its groups.");
             library = folders;
             RequireOutside(command.OutputFile, library);
-            table = DiskReports.Unprocessed(folders, Unread);
+            table = command.Kind == ReportKind.Prefixes ? DiskReports.Prefixes(folders, Unread) : DiskReports.Unprocessed(folders, Unread);
         }
         else
         {
@@ -76,6 +76,8 @@ internal static class ReportRunner
                 return LibraryReports.Ratings(titles);
             case ReportKind.Decades:
                 return LibraryReports.Decades(titles);
+            case ReportKind.Genres:
+                return LibraryReports.Genres(titles);
             case ReportKind.Missing:
                 return LibraryReports.Missing(titles);
             case ReportKind.Sizes:

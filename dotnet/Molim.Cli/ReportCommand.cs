@@ -8,18 +8,20 @@ internal enum ReportKind
 {
     Ratings,
     Decades,
+    Genres,
     Directors,
     Actors,
     Missing,
     Sizes,
     Unprocessed,
+    Prefixes,
     Search,
 }
 
 /// <summary>A report or a search. All of them only read.</summary>
 internal sealed record ReportCommand(ReportKind Kind) : Command
 {
-    /// <summary>Null only for <see cref="ReportKind.Unprocessed"/>, which looks at folders.</summary>
+    /// <summary>Null only for <see cref="ReportKind.Unprocessed"/> and <see cref="ReportKind.Prefixes"/>, which look at folders.</summary>
     public string? Database { get; init; }
 
     public string? SettingsFile { get; init; }
@@ -53,30 +55,32 @@ internal sealed record ReportCommand(ReportKind Kind) : Command
             {
                 "ratings" => ReportKind.Ratings,
                 "decades" => ReportKind.Decades,
+                "genres" => ReportKind.Genres,
                 "directors" => ReportKind.Directors,
                 "actors" => ReportKind.Actors,
                 "missing" => ReportKind.Missing,
                 "sizes" => ReportKind.Sizes,
-                _ => throw new UsageException($"Choose one of: stats ratings, decades, directors, actors, missing, sizes{(name.Length > 0 ? $"; not '{name}'" : "")}."),
+                _ => throw new UsageException($"Choose one of: stats ratings, decades, genres, directors, actors, missing, sizes{(name.Length > 0 ? $"; not '{name}'" : "")}."),
             };
             args = [$"stats {name}", .. args.Skip(2)];
         }
         else
         {
-            kind = args[0] == "search" ? ReportKind.Search : ReportKind.Unprocessed;
+            kind = args[0] switch { "search" => ReportKind.Search, "prefixes" => ReportKind.Prefixes, _ => ReportKind.Unprocessed };
         }
 
+        var ofFolders = kind is ReportKind.Unprocessed or ReportKind.Prefixes;
         var people = kind is ReportKind.Directors or ReportKind.Actors;
-        string[] flags = [.. kind is ReportKind.Unprocessed or ReportKind.Sizes ? Array.Empty<string>() : ["--removed"], .. people ? ["--titles"] : Array.Empty<string>()];
+        string[] flags = [.. ofFolders || kind == ReportKind.Sizes ? Array.Empty<string>() : ["--removed"], .. people ? ["--titles"] : Array.Empty<string>()];
         string[] withValue = kind switch
         {
-            ReportKind.Unprocessed => Common,
+            _ when ofFolders => Common,
             ReportKind.Search => [.. FromDatabase, "--director", "--actor", "--genre", "--title", "--min-rating", "--year", "--limit"],
             _ when people => [.. FromDatabase, "--best", "--least"],
             _ => FromDatabase,
         };
         var (rest, options) = Split(args, flags, withValue, ["--group", "--folder", "--director", "--actor", "--genre"]);
-        if (kind != ReportKind.Unprocessed && rest.Count > 0)
+        if (!ofFolders && rest.Count > 0)
             throw new UsageException($"Not an option: {rest[0]}");
 
         string? One(string name) => options.GetValueOrDefault(name)?[0];
@@ -90,7 +94,7 @@ internal sealed record ReportCommand(ReportKind Kind) : Command
             Database = One("--db"),
             SettingsFile = One("--settings"),
             Groups = Many("--group"),
-            Folders = kind == ReportKind.Unprocessed ? rest : Many("--folder"),
+            Folders = ofFolders ? rest : Many("--folder"),
             Titles = One("--kind") switch
             {
                 null => null,
@@ -122,13 +126,13 @@ internal sealed record ReportCommand(ReportKind Kind) : Command
                 ToYear = Years(One("--year")).To,
             },
         };
-        if (kind != ReportKind.Unprocessed && command.Database is null)
+        if (!ofFolders && command.Database is null)
             throw new UsageException("No database was given. Add --db FILE.");
         if (command.Groups.Count > 0 && command.SettingsFile is null)
             throw new UsageException("--group needs --settings FILE, which has the groups.");
         if (command.Removed && (command.Groups.Count > 0 || command.Folders.Count > 0))
             throw new UsageException("--removed cannot be used with --folder or --group: a removed title is in no folder.");
-        if (kind == ReportKind.Unprocessed && command.Folders.Count == 0 && command.SettingsFile is null)
+        if (ofFolders && command.Folders.Count == 0 && command.SettingsFile is null)
             throw new UsageException("No folder was given. Name the folders, or add --settings FILE.");
         return command;
     }

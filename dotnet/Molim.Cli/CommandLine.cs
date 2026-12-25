@@ -27,8 +27,8 @@ internal abstract record Command
               Reads the text files in the folders, with subfolders, into the database FILE.
               The folders are only read.
 
-          molim stats ratings|decades|directors|actors|missing --db FILE [FILTERS] [OUTPUT]
-              Counts by rating and by decade, the best directors and actors, and the titles
+          molim stats ratings|decades|genres|directors|actors|missing --db FILE [FILTERS] [OUTPUT]
+              Counts by rating, decade and genre, the best directors and actors, and the titles
               with missing data. Reads only the database.
               --titles      (directors, actors) Show the titles that count.
               --best N|all  (directors, actors) How many of the best titles count: 10.
@@ -39,6 +39,10 @@ internal abstract record Command
           molim unprocessed FOLDER [FOLDER ...] [OUTPUT]
           molim unprocessed --settings FILE [--group NAME] [OUTPUT]
               The title folders directly in these folders that have no data yet.
+          molim prefixes FOLDER [FOLDER ...] [OUTPUT]
+          molim prefixes --settings FILE [--group NAME] [OUTPUT]
+              The title folders directly in these folders whose prefix (___, __, _, none or
+              zzz_) does not fit the rating in their name. Nothing is renamed.
           molim search --db FILE [--director NAME] [--actor NAME] [--genre NAME]
                        [--title TEXT] [--min-rating N] [--year 1995|1990-1999|1990-]
                        [--limit N] [FILTERS] [OUTPUT]
@@ -72,7 +76,7 @@ internal abstract record Command
             "movies" => ProcessCommand.From(LibraryKind.Movies, args),
             "series" => ProcessCommand.From(LibraryKind.Series, args),
             "import" => ImportCommand.From(args),
-            "stats" or "search" or "unprocessed" => ReportCommand.From(args),
+            "stats" or "search" or "unprocessed" or "prefixes" => ReportCommand.From(args),
             _ => throw new UsageException($"Unknown command: {args[0]}"),
         };
     }

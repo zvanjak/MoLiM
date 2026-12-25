@@ -20,6 +20,9 @@ public sealed class ImportReport
     /// <summary>Links to other folders. They are not followed, and what the database knew about them stays.</summary>
     public List<string> SkippedLinks { get; } = [];
 
+    /// <summary>Folders without any data file. What the database knew about them stays.</summary>
+    public List<string> FoldersWithoutFiles { get; } = [];
+
     public int RemovedLocations { get; internal set; }
 }
 
@@ -31,6 +34,9 @@ public static class LibraryImport
 {
     private const int ProgressEvery = 100;
 
+    // The recycle bins of Windows and of a network disk, and a folder that Windows lets nobody read.
+    private static readonly HashSet<string> NotLibrary = new(["$RECYCLE.BIN", "#recycle", "System Volume Information"], StringComparer.OrdinalIgnoreCase);
+
     // Paths are compared as the file system does, so that "z:\" and "Z:\" are one place on Windows.
     private static readonly StringComparer Paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
@@ -38,7 +44,8 @@ public static class LibraryImport
     /// <param name="progress">Receives a line now and then.</param>
     /// <exception cref="DirectoryNotFoundException">One of the folders does not exist. Nothing was done.</exception>
     /// <exception cref="StoreException">The database failed. It is as it was before.</exception>
-    public static ImportReport Run(LibraryStore store, IEnumerable<string> folders, Action<string>? progress = null)
+    /// <exception cref="OperationCanceledException">The database is as it was before.</exception>
+    public static ImportReport Run(LibraryStore store, IEnumerable<string> folders, Action<string>? progress = null, CancellationToken cancel = default)
     {
         List<string> roots = [.. folders.Select(f => Path.TrimEndingDirectorySeparator(Path.GetFullPath(f)))];
         if (roots.Find(root => !Directory.Exists(root)) is { } missing)
@@ -46,8 +53,9 @@ public static class LibraryImport
         try
         {
             var report = new ImportReport();
-            var (seen, scanned, unread, copies) = Read(roots, report, progress);
-            Save(store, copies, report);
+            var (seen, scanned, unread, copies) = Read(roots, report, progress, cancel);
+            progress?.Invoke("Saving");
+            Save(store, copies, report, cancel);
             Forget(store, seen, scanned, unread, report);
             store.RemoveUnusedNames();
             store.Commit();
@@ -63,7 +71,7 @@ public static class LibraryImport
     private sealed record Copy(TitleRecord Record, string Path);
 
     private static (HashSet<string> Seen, List<string> Scanned, List<string> Unread, List<List<Copy>> Copies) Read(
-        List<string> roots, ImportReport report, Action<string>? progress)
+        List<string> roots, ImportReport report, Action<string>? progress, CancellationToken cancel)
     {
         var seen = new HashSet<string>(Paths);
         var scanned = new List<string>();
@@ -74,8 +82,9 @@ public static class LibraryImport
         {
             progress?.Invoke($"Reading {root}");
             var found = false;
-            foreach (var path in DataFiles(root, report, unread))
+            foreach (var path in DataFiles(root, report, unread, cancel))
             {
+                cancel.ThrowIfCancellationRequested();
                 found = true;
                 if (!seen.Add(path))
                     continue; // one of the folders is inside another
@@ -104,6 +113,8 @@ public static class LibraryImport
             }
             if (found)
                 scanned.Add(root);
+            else
+                report.FoldersWithoutFiles.Add(root);
         }
         return (seen, scanned, unread, copies);
     }
@@ -112,7 +123,7 @@ public static class LibraryImport
     /// The same title is often in several folders (director, actor, decade). It is stored once, from the copy
     /// saved last, with every place.
     /// </summary>
-    private static void Save(LibraryStore store, List<List<Copy>> copies, ImportReport report)
+    private static void Save(LibraryStore store, List<List<Copy>> copies, ImportReport report, CancellationToken cancel)
     {
         var known = Enum.GetValues<TitleKind>().ToDictionary(
             kind => kind, kind => store.Locations(kind).Keys.GroupBy(p => p, Paths).ToDictionary(g => g.Key, g => g.Last(), Paths));
@@ -120,6 +131,7 @@ public static class LibraryImport
         // Titles with an id go first, so that copies without one can join them.
         foreach (var group in copies.OrderBy(g => g[0].Record.ImdbId is null))
         {
+            cancel.ThrowIfCancellationRequested();
             var newest = group.MaxBy(c => (c.Record.SavedOn ?? "", c.Path), Comparer<(string SavedOn, string Path)>.Create((a, b) =>
                 CodePoints.Compare(a.SavedOn, b.SavedOn) is var order and not 0 ? order : CodePoints.Compare(a.Path, b.Path)))!.Record;
             var (id, outcome) = store.Save(newest);
@@ -152,8 +164,9 @@ public static class LibraryImport
     }
 
     /// <summary>The data files in a folder, then those in its subfolders, both by name.</summary>
-    private static IEnumerable<string> DataFiles(string folder, ImportReport report, List<string> unread)
+    private static IEnumerable<string> DataFiles(string folder, ImportReport report, List<string> unread, CancellationToken cancel)
     {
+        cancel.ThrowIfCancellationRequested();
         List<FileSystemInfo> entries;
         try
         {
@@ -169,7 +182,7 @@ public static class LibraryImport
 
         foreach (var file in entries.Where(e => e is FileInfo && TitleFileReader.IsTitleFile(e.Name)))
             yield return Path.Combine(folder, file.Name);
-        foreach (var subfolder in entries.OfType<DirectoryInfo>())
+        foreach (var subfolder in entries.OfType<DirectoryInfo>().Where(d => !NotLibrary.Contains(d.Name)))
         {
             var path = Path.Combine(folder, subfolder.Name);
             if (subfolder.LinkTarget is not null)
@@ -179,7 +192,7 @@ public static class LibraryImport
                 report.SkippedLinks.Add(path);
                 continue;
             }
-            foreach (var file in DataFiles(path, report, unread))
+            foreach (var file in DataFiles(path, report, unread, cancel))
                 yield return file;
         }
     }

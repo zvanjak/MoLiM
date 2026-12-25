@@ -56,6 +56,43 @@ public static class LibraryReports
             rows, Row("TOTAL", titles));
     }
 
+    /// <summary>How many titles have each genre, and their average rating. A title counts in each of its genres.</summary>
+    public static Table Genres(IReadOnlyList<LibraryTitle> titles) =>
+        new("Titles by genre. A title counts in each of its genres.", [new("genre"), new("titles"), new("average")],
+            [.. titles.SelectMany(t => t.Genres.Select(g => (Genre: g, t.Rating))).GroupBy(p => p.Genre, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new object?[] { g.Key, g.Count(), g.Average(p => p.Rating) is { } average ? Rounded(average) : null })]);
+
+    /// <summary>
+    /// The title folders whose prefix does not fit the rating in their name. Python's folderUnderscoreStatistics
+    /// reports the same, but not a rating below 6 without "zzz_".
+    /// </summary>
+    internal static Table Prefixes(IEnumerable<string> titleFolders)
+    {
+        var wrong = titleFolders.Select(f => (Folder: f, Name: Path.GetFileName(f))).Select(f => (f.Folder, f.Name, Rating: RatingIn(f.Name), Prefix: FolderNames.SavedPrefix(f.Name)))
+            .Where(f => HasWrongPrefix(f.Name)).ToList();
+        return new("Title folders whose prefix does not fit the rating", [new("folder"), new("title folder", 80), new("rating"), new("prefix"), new("should be")],
+            [.. wrong.Select(f => new object?[] { ParentOf(f.Folder), f.Name, f.Rating, Shown(f.Prefix), f.Rating is { } r ? Shown(FolderNames.RatingPrefix(r)) : "no rating in the name" })])
+        {
+            RowFolders = [.. wrong.Select(f => f.Folder)],
+        };
+        static string Shown(string prefix) => prefix.Length > 0 ? prefix : "none";
+    }
+
+    internal static bool HasWrongPrefix(string name) => RatingIn(name) is not { } rating || FolderNames.SavedPrefix(name) != FolderNames.RatingPrefix(rating);
+
+    private static double? RatingIn(string name)
+    {
+        try
+        {
+            return name.Contains("IMDB-", StringComparison.Ordinal) && FolderNames.SavedRating(name) is var rating && rating is >= 0 and <= 10 ? rating : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>How many titles are from each decade, also from those between with none.</summary>
     public static Table Decades(IReadOnlyList<LibraryTitle> titles)
     {
@@ -87,12 +124,11 @@ public static class LibraryReports
     public static Table People(
         IReadOnlyList<LibraryTitle> titles, bool actors, IReadOnlyCollection<string>? names, int? best = 10, int least = 1, bool showTitles = false, Action<string>? without = null)
     {
-        var counted = titles.Where(t => t.Rating >= LowestCounted)
-            .OrderByDescending(t => t.Rating).ThenBy(t => t.Name, LibraryFolder.Names).ThenBy(t => t.Year).ToList();
+        var counted = Counted(titles).ToList();
         IEnumerable<(string Name, List<LibraryTitle> Titles)> people;
         if (names is null)
         {
-            people = counted.SelectMany(t => (actors ? Leading(t) : t.Directors).Select(n => (Name: n, Title: t)))
+            people = counted.SelectMany(t => NamesIn(t, actors).Select(n => (Name: n, Title: t)))
                 .GroupBy(p => p.Name, StringComparer.Ordinal).Select(g => (g.Key, g.Select(p => p.Title).ToList()));
         }
         else
@@ -116,6 +152,22 @@ public static class LibraryReports
             : new(title, [new("rank"), new("name", 40), new("average"), new("titles"), new("best title", 55)],
                 [.. ranked.Index().Select(p => new object?[] { p.Index + 1, p.Item.Name, Rounded(p.Item.Average), p.Item.All, p.Item.Best[0].Name })]);
     }
+
+    /// <summary>The titles that count for one of the people, the best first.</summary>
+    /// <param name="name">The whole name.</param>
+    public static Table TitlesOf(IReadOnlyList<LibraryTitle> titles, bool actors, string name)
+    {
+        var found = Counted(titles.Where(t => NamesIn(t, actors).Contains(name, StringComparer.Ordinal))).ToList();
+        return new(name, [new("rating"), new("title", 55), new("year"), new("kind"), new("genres", 30), new("folder", 80)],
+            [.. found.Select(t => new object?[] { t.Rating, t.Name, t.Year, Name(t.Kind), string.Join(", ", t.Genres), Places(t) })]) { RowFolders = FoldersOf(found) };
+    }
+
+    private static IEnumerable<LibraryTitle> Counted(IEnumerable<LibraryTitle> titles) => titles.Where(t => t.Rating >= LowestCounted)
+        .OrderByDescending(t => t.Rating).ThenBy(t => t.Name, LibraryFolder.Names).ThenBy(t => t.Year);
+
+    private static IEnumerable<string> NamesIn(LibraryTitle title, bool actors) => actors ? Leading(title) : title.Directors;
+
+    private static IReadOnlyList<string?> FoldersOf(IEnumerable<LibraryTitle> titles) => [.. titles.Select(t => t.Folders.Count > 0 ? t.Folders[0] : null)];
 
     /// <summary>The names in settings, and those of the subfolders of the folders for other people, taken from the paths in the database.</summary>
     public static IReadOnlyList<string>? NamesFor(bool actors, ReportSettings? settings, IEnumerable<LibraryTitle> titles)
@@ -141,10 +193,10 @@ public static class LibraryReports
             if (t.Cast.Count == 0) yield return "cast";
             if (t.Kind == TitleKind.Movie && t.Directors.Count == 0) yield return "directors";
         }
+        var found = titles.Select(t => (Title: t, Lacks: string.Join(", ", Lacks(t)))).Where(t => t.Lacks.Length > 0)
+            .OrderBy(t => t.Title.Name, LibraryFolder.Names).ThenBy(t => t.Title.Year).ToList();
         return new("Titles with missing data", [new("title", 55), new("year"), new("kind"), new("missing"), new("folder")],
-            [.. titles.Select(t => (Title: t, Lacks: string.Join(", ", Lacks(t)))).Where(t => t.Lacks.Length > 0)
-                .OrderBy(t => t.Title.Name, LibraryFolder.Names).ThenBy(t => t.Title.Year)
-                .Select(t => new object?[] { t.Title.Name, t.Title.Year, Name(t.Title.Kind), t.Lacks, Places(t.Title) })]);
+            [.. found.Select(t => new object?[] { t.Title.Name, t.Title.Year, Name(t.Title.Kind), t.Lacks, Places(t.Title) })]) { RowFolders = FoldersOf(found.Select(t => t.Title)) };
     }
 
     public static Table Search(IReadOnlyList<LibraryTitle> titles, SearchQuery query, int? limit = null)
@@ -189,7 +241,8 @@ public static class LibraryReports
 
     private static string ParentOf(string folder) => Path.GetDirectoryName(folder) ?? folder;
 
-    internal static bool IsInside(string folder, string outer)
+    /// <summary>True also for the folder itself.</summary>
+    public static bool IsInside(string folder, string outer)
     {
         outer = Path.TrimEndingDirectorySeparator(outer);
         return folder.Equals(outer, StringComparison.OrdinalIgnoreCase)

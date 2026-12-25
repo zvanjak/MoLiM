@@ -85,6 +85,31 @@ public sealed class ReportTests : IDisposable
         Assert.Equal(golden["sizes"]!.AsObject().Where(s => (long)s.Value! > 0).Select(s => (In(s.Key), (long)s.Value!)).Order(), sizes.Select(s => (s.Key, s.Value)).Order());
     }
 
+    [Fact]
+    public void Prefixes_are_checked_as_in_Python_and_also_a_missing_zzz()
+    {
+        var golden = JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Golden", "reports.json")))!["wrong_prefixes"]!.AsObject();
+        foreach (var (name, _) in golden)
+            Directory.CreateDirectory(Path.Combine(Library, name));
+        Directory.CreateDirectory(Path.Combine(Library, "_Not.Processed.2001"));
+        Directory.CreateDirectory(Path.Combine(Library, "_Broken  (2001) IMDB-x.y Drama"));
+        var before = Directory.GetDirectories(Library);
+        var rows = DiskReports.Prefixes([Library], Assert.Fail).Rows.ToDictionary(r => (string)r[1]!);
+
+        foreach (var (name, reported) in golden)
+        {
+            // Python says nothing about a title below 6 without a prefix.
+            var missing = name.StartsWith("Film 5", StringComparison.Ordinal);
+            Assert.False(missing && (bool)reported!);
+            Assert.True(rows.ContainsKey(name) == ((bool)reported! || missing), name);
+        }
+        Assert.Equal(["none", "zzz_"], rows.Single(r => r.Key.StartsWith("Film 5", StringComparison.Ordinal)).Value[3..]);
+        Assert.Equal([7.0, "zzz_", "_"], rows.Single(r => r.Key.StartsWith("zzz_Film 7.0", StringComparison.Ordinal)).Value[2..]);
+        Assert.Equal("no rating in the name", rows.Single(r => r.Key.StartsWith("_Broken", StringComparison.Ordinal)).Value[4]);
+        Assert.DoesNotContain("_Not.Processed.2001", rows.Keys);
+        Assert.Equal(before, Directory.GetDirectories(Library));
+    }
+
     // ----------------------------------------------------------------------- //
     // Reports
     // ----------------------------------------------------------------------- //

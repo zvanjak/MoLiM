@@ -21,6 +21,7 @@ import make_golden as mg  # also puts the repository on sys.path and fixes "toda
 import fileOperations as fo
 import movieStatistics
 import RootFolder
+import underscoreOperations
 
 DEFAULT_OUTPUT = mg.ROOT / "dotnet" / "Molim.Core.Tests" / "Golden" / "reports.json"
 FOLDERS = ["__Ana Anić", "____Drama & Žanr", "_1980's", "_Series", "Empty"]
@@ -57,6 +58,16 @@ def output_of(function, *args):
     with contextlib.redirect_stdout(text):
         function(*args)
     return text.getvalue()
+
+
+def wrong_prefixes():
+    """Each prefix with each rating band: does folderUnderscoreStatistics report the folder?"""
+    names = [f"{p}Film {r}  (2000) IMDB-{r} Drama,  CAST - A," for p in ("____", "___", "__", "_", "", "zzz_") for r in ("10.0", "9.0", "8.9", "8.0", "7.0", "6.9", "6.0", "5.9")]
+    with tempfile.TemporaryDirectory() as temporary:
+        for name in names:
+            (Path(temporary) / name).mkdir()
+        lines = output_of(underscoreOperations.folderUnderscoreStatistics, temporary).splitlines()
+    return {name: any(line in (f"ERRROR -  {name}", f"ERROR - SHOULD BE HIGHER {name}") for line in lines) for name in names}
 
 
 def best(titles):
@@ -96,6 +107,7 @@ def main():
             "genres": {g: sorted(m.name.strip() for m in library.getMoviesWithRatingHigherThanWithGivenGenre(7.0, g)) for g in GENRES + ["Dra"]},
             "sizes": {p.relative_to(root).as_posix(): fo.getFolderSize(str(p)) for p in sorted(root.glob("*/*")) if "IMDB" in p.name},
         }
+        golden["wrong_prefixes"] = wrong_prefixes()
     options.output.write_text(json.dumps(golden, indent=1, ensure_ascii=True) + "\n", encoding="ascii", newline="\n")
     print(len(golden["files"]), "files", golden["folders"][FOLDERS[1]], options.output.stat().st_size, "bytes")
 
