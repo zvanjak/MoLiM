@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Molim.Core\Molim.Core.csproj" />
+    <ProjectReference Include="..\Molim.Cli\Molim.Cli.csproj" />
     <ProjectReference Include="..\Molim.Store\Molim.Store.csproj" />
     <ProjectReference Include="..\Molim.Processing\Molim.Processing.csproj" />
   </ItemGroup>

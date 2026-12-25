@@ -12,6 +12,7 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Processing`: plans the new names of the folders in a library folder, and
   applies a plan. `LibraryPlanner` is the preview and only reads; `PlanApplier` is the
   only code that renames or moves anything in a library.
+- `Molim.Cli`: the program `molim`, with the commands `movies`, `series` and `import`.
 - `Molim.Core.Tests`: compares them with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
 - `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py` and
@@ -38,6 +39,28 @@ $env:MOLIM_GOLDEN = "$env:TEMP\golden2.json"; dotnet test dotnet\Molim.slnx; $en
 The same for lookups: `make_lookup_golden.py --damaged 1500 --seed 2 --output ...`
 and `MOLIM_LOOKUP_GOLDEN`; for text files `make_library_golden.py` with the same
 options and `MOLIM_LIBRARY_GOLDEN`.
+
+## The commands
+
+Run them in the MoLiM folder, where `.env` is. A preview is the default:
+
+```powershell
+dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder"
+dotnet run --project dotnet\Molim.Cli -- series "D:\Some folder"
+dotnet run --project dotnet\Molim.Cli -- import --db "D:\molim.db" "D:\Some folder"
+```
+
+With `--apply`, `movies` and `series` look the titles up, show the plan and then do that
+plan. To look at a preview first and then do exactly that, without new lookups, save it:
+
+```powershell
+dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder" --plan plan.json
+dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder" --plan plan.json --apply
+```
+
+`--help` shows everything. Exit codes: 0 all done, 1 done but something needs a look,
+2 nothing was done. The cache of lookups and the logs of applies are in
+`%LOCALAPPDATA%\MoLiM`, never in a library; a preview writes to that cache too.
 
 ## The log of an apply
 
@@ -105,3 +128,12 @@ In processing:
   file in use, does not stop the others, and the folder is put back as it was.
 - Links to other folders are reported and not processed.
 - The root of a network share is refused too, not only the root of a drive.
+
+In the commands:
+
+- `import` needs `--db`; the Python script takes `molim.db` in the current folder when
+  none is given. A database inside an imported folder is refused.
+- The lookups are cached in `%LOCALAPPDATA%\MoLiM\cache`, not in the `cache` folder of
+  the project. The files have the same format.
+- A preview gives exit code 1 when a title was not found or a folder cannot be renamed;
+  the Python version always gives 0.
