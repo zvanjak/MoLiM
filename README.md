@@ -71,6 +71,18 @@ Every folder directly inside the one you give is looked up as a movie or as a
 series, so point it at the folder that holds the new titles. The root of a
 drive is refused. Folders that already have `IMDB` in their name are skipped.
 
+## Library Database
+
+To collect the saved movie and series text files into one SQLite database:
+
+```bash
+python scripts/migrate_to_db.py --db molim.db "Z:\Movies\FILMOVI"
+```
+
+This only reads the library folders, and can be repeated without creating
+duplicates. See [docs/DATABASE.md](docs/DATABASE.md) for the tables and
+example queries.
+
 ## Caching
 
 OMDb + TMDb responses are cached as JSON files under `cache/` in the project folder, keyed
