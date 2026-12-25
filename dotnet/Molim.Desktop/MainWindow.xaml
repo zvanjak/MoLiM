@@ -15,11 +15,11 @@
 
   <Grid Margin="12">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="230" MinWidth="170" />
+      <ColumnDefinition Width="19*" MinWidth="160" />
       <ColumnDefinition Width="Auto" />
-      <ColumnDefinition Width="*" MinWidth="340" />
+      <ColumnDefinition Width="58*" MinWidth="340" />
       <ColumnDefinition Width="Auto" />
-      <ColumnDefinition Width="310" MinWidth="220" />
+      <ColumnDefinition Width="25*" MinWidth="200" />
     </Grid.ColumnDefinitions>
 
     <!-- Sources. -->
@@ -72,7 +72,7 @@
           <CheckBox DockPanel.Dock="Top" Content="Show _only those without a title" IsChecked="{Binding OnlyUntitled}" HorizontalAlignment="Left" Margin="0,0,0,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource WarnBanner}" Content="{Binding Notice}" Margin="0,0,8,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,8,8" />
-          <ContentControl DockPanel.Dock="Top" Style="{StaticResource DoneBanner}" Content="{Binding Done}" Margin="0,0,8,8" />
+          <ContentControl DockPanel.Dock="Top" Style="{StaticResource DoneBanner}" Content="{Binding Done}" ToolTip="{Binding DoneLog}" Margin="0,0,8,8" />
           <ProgressBar DockPanel.Dock="Top" IsIndeterminate="{Binding IsReading}" Visibility="{Binding IsReading, Converter={StaticResource Show}}" Margin="0,0,8,4" AutomationProperties.Name="Reading the folder" />
           <Grid>
             <DataGrid x:Name="ItemList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" AutomationProperties.Name="Contents of the folder"
@@ -85,7 +85,7 @@
                 </ContextMenu>
               </DataGrid.ContextMenu>
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Title" SortMemberPath="Title" Binding="{Binding Title}" Width="3*" MinWidth="130" SortDirection="Ascending">
+                <DataGridTextColumn Header="Title" SortMemberPath="Title" Binding="{Binding Title}" Width="3*" MinWidth="110" SortDirection="Ascending">
                   <DataGridTextColumn.ElementStyle>
                     <Style TargetType="TextBlock">
                       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -93,7 +93,7 @@
                     </Style>
                   </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTemplateColumn Header="Status" SortMemberPath="Status" Width="112">
+                <DataGridTemplateColumn Header="Status" SortMemberPath="Status" Width="110">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                       <Border x:Name="Pill" CornerRadius="9" Padding="8,2" HorizontalAlignment="Left" Background="{DynamicResource LinkTint}" Visibility="{Binding Status, Converter={StaticResource Show}}">
@@ -108,9 +108,9 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Year" SortMemberPath="Year" Binding="{Binding Year}" Width="62" />
-                <DataGridTextColumn Header="Rating" SortMemberPath="Rating" Binding="{Binding Rating}" Width="68" />
-                <DataGridTextColumn Header="Genres" SortMemberPath="Genres" Binding="{Binding Genres}" Width="2*" MinWidth="60">
+                <DataGridTextColumn Header="Year" SortMemberPath="Year" Binding="{Binding Year}" Width="58" />
+                <DataGridTextColumn Header="Rating" SortMemberPath="Rating" Binding="{Binding Rating}" Width="66" />
+                <DataGridTextColumn Header="Genres" SortMemberPath="Genres" Binding="{Binding Genres}" Width="2*" MinWidth="62">
                   <DataGridTextColumn.ElementStyle>
                     <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="ToolTip" Value="{Binding Genres}" /></Style>
                   </DataGridTextColumn.ElementStyle>

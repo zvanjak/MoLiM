@@ -69,7 +69,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnSelectedSourceChanged(SourceRow? value)
     {
         Save();
-        (_all, Status) = ([], "");
+        (_all, Status, Done) = ([], "", null);
         Show(select: null);
         Pending = ReadAsync(select: null);
     }
@@ -149,6 +149,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>What the last OK did.</summary>
     [ObservableProperty]
     public partial string? Done { get; private set; }
+
+    /// <summary>Where that is recorded.</summary>
+    [ObservableProperty]
+    public partial string? DoneLog { get; private set; }
 
     public SortColumn SortColumn { get; private set; } = SortColumn.Title;
 
@@ -248,7 +252,8 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         Pending = ReadAsync(analyze.NewName);
         await Pending;
-        Done = $"Done: \"{analyze.FoundTitle}\" has its title now. The changes are recorded in {analyze.LogPath}";
+        DoneLog = analyze.LogPath;
+        Done = $"\"{analyze.FoundTitle}\" has its title now.";
     }
 
     [RelayCommand(CanExecute = nameof(HasSource))]

@@ -16,6 +16,11 @@ reference: folder names and text files must stay the same, byte for byte.
   table, JSON or CSV. It only reads the database and lists files.
 - `Molim.Cli`: the program `molim`, with the commands `movies`, `series`, `import`,
   `stats`, `search` and `unprocessed`.
+- `Molim.ViewModels`: what the window does, without any user interface code, so that it
+  can be tested.
+- `Molim.Desktop`: the window (WPF, Windows only), with LiMetA's colours.
+- `Molim.Screenshots`: opens the real window on a made-up library with made-up lookups and
+  saves the pictures in `docs/screenshots`.
 - `Molim.Core.Tests`: compares them with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
 - `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py`,
@@ -45,6 +50,31 @@ The same for lookups: `make_lookup_golden.py --damaged 1500 --seed 2 --output ..
 and `MOLIM_LOOKUP_GOLDEN`; for text files `make_library_golden.py` with the same
 options and `MOLIM_LIBRARY_GOLDEN`; for reports `make_reports_golden.py --titles 500
 --seed 2 --output ...` and `MOLIM_REPORTS_GOLDEN`.
+
+## The window
+
+Run it in the MoLiM folder, where `.env` is:
+
+```powershell
+dotnet run --project dotnet\Molim.Desktop
+```
+
+Add the folders that hold movies or series, and select one to see what is in it. "Needs a
+title" marks what has no proper name yet. Right-click it and choose Analyze (or F2, Enter
+or a double-click): it looks the title up, shows what it found with the new name, and asks.
+Only OK changes anything, and only that one title. A wrong match can be corrected there:
+change the title or the year, or switch between movie and series, and look again.
+
+A whole drive or share can be shown, but nothing in it is renamed: add the folder inside it.
+Removing a source only takes it off the list. The list is in `%LOCALAPPDATA%\MoLiM\window.json`,
+next to the cache and the logs of changes; `--data FOLDER` uses another folder, for a trial.
+`.env` can also be in that folder.
+
+To make the pictures again:
+
+```powershell
+dotnet run --project dotnet\Molim.Screenshots -- docs\screenshots
+```
 
 ## The commands
 
