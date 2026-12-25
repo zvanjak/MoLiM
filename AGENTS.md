@@ -53,6 +53,12 @@ Use labels for organization:
 - `refactoring` - Code improvement
 - `documentation` - Docs updates
 
+### Git Workflow
+
+- Work happens directly on `master`, in small commits with clear messages, pushed when the tests pass. No pull requests.
+- Every change is tracked in Beads: create or claim the issue first, close it with the work, and commit `.beads/beads.jsonl` together with the code.
+- Beads never commits, pushes or pulls in the background (`daemon.auto-sync: false` in `.beads/config.yaml`). Do not set `sync.branch`: pointing it at `master` turns automatic pushing back on.
+
 ### Session End Protocol
 
 Before ending any work session:
