@@ -21,6 +21,8 @@ internal sealed class DesktopServices(Window owner) : IDesktop
     public void UseTheme(bool dark) => Theme.Use(dark);
 
     public void ShowAnalyze(AnalyzeViewModel analyze) => new AnalyzeWindow { DataContext = analyze, Owner = owner }.ShowDialog();
+
+    public void ShowUndo(UndoViewModel undo) => new UndoWindow { DataContext = undo, Owner = owner }.ShowDialog();
 }
 
 /// <summary>Light or dark, also while the window is open.</summary>

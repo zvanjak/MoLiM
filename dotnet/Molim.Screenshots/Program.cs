@@ -137,6 +137,32 @@ internal static class Program
             await Settle();
             Expect(main.SelectedItem?.Title == "Zvjezdani brod" && main.SelectedItem.Kind == "Movie", "after-ok", "the renamed title is not selected");
             Save(window, "after-ok-" + theme);
+            await main.PendingChanges;
+
+            // Undo: a video that is open stands in the way, and then it does not.
+            var video = Directory.GetFiles(Path.Combine(films, main.SelectedItem!.Item.Name), "*.mkv")[0];
+            desktop.Undo = async dialog =>
+            {
+                var undo = (UndoViewModel)dialog.DataContext;
+                await undo.Pending;
+                await Settle();
+                Save(dialog, "undo-" + theme);
+                Expect(dialog.FindName("CancelButton") is Button { IsDefault: true }, "undo", "Cancel is not the default button");
+                using (File.Open(video, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    await undo.ApplyCommand.ExecuteAsync(null);
+                    await Settle();
+                    if (!dark)
+                        Save(dialog, "undo-in-use-light");
+                }
+                await undo.LookAgainCommand.ExecuteAsync(null);
+                await undo.ApplyCommand.ExecuteAsync(null);
+            };
+            await main.UndoCommand.ExecuteAsync(null);
+            await Settle();
+            Expect(main.SelectedItem?.Item.Name.StartsWith("Zvjezdani.brod", StringComparison.Ordinal) == true && main.LastChange is null, "undone", "the old name is not back or not selected");
+            if (!dark)
+                Save(window, "after-undo-light");
 
             main.OnlyUntitled = true;
             await Settle();
@@ -242,14 +268,24 @@ internal static class Program
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) => Theme.Use(dark);
 
+        public Func<UndoWindow, Task> Undo { get; set; } = _ => Task.CompletedTask;
+
+        public void ShowUndo(UndoViewModel undo) => ShowHidden(new UndoWindow { DataContext = undo }, Undo, () => undo.Problem);
+
         public void ShowAnalyze(AnalyzeViewModel analyze)
         {
-            var dialog = new AnalyzeWindow { DataContext = analyze, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, ShowActivated = false };
+            ShowHidden(new AnalyzeWindow { DataContext = analyze }, Show, () => analyze.Problem);
+            Closed.TrySetResult();
+        }
+
+        private static void ShowHidden<T>(T dialog, Func<T, Task> show, Func<string?> problem) where T : Window
+        {
+            (dialog.WindowStartupLocation, dialog.Left, dialog.Top, dialog.ShowActivated) = (WindowStartupLocation.Manual, -20000, 0, false);
             dialog.Loaded += async (_, _) =>
             {
                 try
                 {
-                    await Show(dialog);
+                    await show(dialog);
                 }
                 catch (Exception e)
                 {
@@ -257,12 +293,11 @@ internal static class Program
                 }
                 if (dialog.IsVisible)
                 {
-                    Problems.TryAdd("dialog", $"it did not close after OK: {analyze.Problem}");
+                    Problems.TryAdd("dialog", $"it did not close after OK: {problem()}");
                     dialog.Close();
                 }
             };
             dialog.ShowDialog();
-            Closed.TrySetResult();
         }
     }
 }

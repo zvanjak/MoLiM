@@ -65,6 +65,12 @@ or a double-click): it looks the title up, shows what it found with the new name
 Only OK changes anything, and only that one title. A wrong match can be corrected there:
 change the title or the year, or switch between movie and series, and look again.
 
+Undo (Ctrl+Z) puts the last change back, also after a restart: it first shows what it will
+do, and the other recent changes to choose from. It deletes a text file only if it is still
+as MoLiM wrote it, never overwrites anything, and changes nothing when something is in the
+way. Changes from before MoLiM had Undo get their old names back too, but keep their text
+files: the older logs do not say what was in them.
+
 A whole drive or share can be shown, but nothing in it is renamed: add the folder inside it.
 Removing a source only takes it off the list. The list is in `%LOCALAPPDATA%\MoLiM\window.json`,
 next to the cache and the logs of changes; `--data FOLDER` uses another folder, for a trial.

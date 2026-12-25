@@ -10,6 +10,7 @@
   <Window.InputBindings>
     <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
     <KeyBinding Key="F2" Command="{Binding AnalyzeCommand}" />
+    <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
     <KeyBinding Key="O" Modifiers="Control" Command="{Binding AddSourceCommand}" />
   </Window.InputBindings>
 
@@ -69,6 +70,13 @@
               <TextBlock Text="{Binding Status}" Style="{StaticResource Subtle}" />
             </StackPanel>
           </DockPanel>
+          <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,4" Margin="0,4,8,0"
+                  Visibility="{Binding LastChange, Converter={StaticResource Show}}">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="_Undo…" Command="{Binding UndoCommand}" ToolTip="Shows what undoing this change would do, and other recent changes (Ctrl+Z)" />
+              <TextBlock Text="{Binding LastChangeText}" ToolTip="{Binding LastChangeText}" Style="{StaticResource Subtle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" />
+            </DockPanel>
+          </Border>
           <CheckBox DockPanel.Dock="Top" Content="Show _only those without a title" IsChecked="{Binding OnlyUntitled}" HorizontalAlignment="Left" Margin="0,0,0,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource WarnBanner}" Content="{Binding Notice}" Margin="0,0,8,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,8,8" />

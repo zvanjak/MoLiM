@@ -14,6 +14,9 @@ public interface IDesktop
 
     /// <summary>Shows the dialog and returns when it is closed.</summary>
     void ShowAnalyze(AnalyzeViewModel analyze);
+
+    /// <summary>The same for undo.</summary>
+    void ShowUndo(UndoViewModel undo);
 }
 
 /// <summary>Makes the lookups for the window.</summary>

@@ -43,7 +43,10 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedSource = Sources.FirstOrDefault(s => s.Path == settings.SelectedSource) ?? Sources.FirstOrDefault();
         _starting = false;
         _desktop.UseTheme(IsDark);
+        PendingChanges = ReadChangesAsync();
     }
+
+    internal Task PendingChanges { get; private set; }
 
     /// <summary>The reading that runs now, for tests and the screenshots.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
@@ -252,9 +255,50 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         Pending = ReadAsync(analyze.NewName);
         await Pending;
+        await (PendingChanges = ReadChangesAsync());
         DoneLog = analyze.LogPath;
         Done = $"\"{analyze.FoundTitle}\" has its title now.";
     }
+
+    // ----------------------------------------------------------------------- //
+    // Undo
+
+    /// <summary>The last change that can still be undone, also from before a restart, or null.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(LastChangeText)), NotifyCanExecuteChangedFor(nameof(UndoCommand))]
+    public partial ChangeRow? LastChange { get; private set; }
+
+    public string? LastChangeText => LastChange is { } last ? $"Last change: {last.Title}, {last.Time}" : null;
+
+    private IReadOnlyList<ChangeRow> _changes = [];
+
+    private async Task ReadChangesAsync()
+    {
+        _changes = await Task.Run(() => ChangeHistory.Read(_logFolder).Select(c => new ChangeRow(c)).ToList());
+        LastChange = _changes.FirstOrDefault(c => !c.Change.IsUndone);
+    }
+
+    private bool CanUndo => LastChange is not null;
+
+    /// <summary>Shows what undoing the last change would do, with the other recent changes to choose from, and asks.</summary>
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private async Task UndoAsync()
+    {
+        var undo = new UndoViewModel(_changes, LastChange!, _time);
+        _desktop.ShowUndo(undo);
+        await (PendingChanges = ReadChangesAsync());
+        if (undo.Undone is not { } plan)
+            return;
+        var source = Sources.FirstOrDefault(s => string.Equals(s.Path, plan.Change.Root, StringComparison.OrdinalIgnoreCase));
+        if (source is not null)
+        {
+            SelectedSource = source;
+            await (Pending = ReadAsync(plan.Change.OldName));
+        }
+        DoneLog = plan.Change.LogPath;
+        Done = $"Undone: \"{plan.Change.OldName}\" has its old name again{(source is null ? $", in {plan.Change.Root}" : "")}.{string.Concat(plan.Notes.Select(n => "\n" + n))}";
+    }
+
+    // ----------------------------------------------------------------------- //
 
     [RelayCommand(CanExecute = nameof(HasSource))]
     private void OpenFolder()

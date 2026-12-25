@@ -79,7 +79,7 @@ public static class LibraryContents
         }
     }
 
-    private static LibraryItem Titled(string name)
+    internal static LibraryItem Titled(string name)
     {
         var (saved, year) = FolderNames.ParseSaved(name);
         var title = saved.Trim();

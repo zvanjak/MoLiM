@@ -399,6 +399,7 @@ public sealed class WindowTests : IDisposable
         public void OpenFolder(string path) => Assert.True(Directory.Exists(path));
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Dialog(analyze);
+        public void ShowUndo(UndoViewModel undo) => Assert.Fail("no undo was expected");
     }
 
     private sealed class FakeLookupSource : ILookupSource, ITitleLookup

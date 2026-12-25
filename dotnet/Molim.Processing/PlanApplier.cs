@@ -137,7 +137,8 @@ public static class PlanApplier
             foreach (var file in files)
             {
                 var filePath = Path.Combine(path, file.Name);
-                written.Push((log.WriteFile(filePath, () => Write(filePath, TitleFiles.Encode(file.Text))), filePath));
+                var content = TitleFiles.Encode(file.Text);
+                written.Push((log.WriteFile(filePath, content, () => Write(filePath, content)), filePath));
             }
             log.Rename(path, newPath, () => Rename(path, newPath));
         }
@@ -149,7 +150,7 @@ public static class PlanApplier
     }
 
     /// <summary>Writes a new file: the whole of it or, when that fails, none.</summary>
-    private static void Write(string path, byte[] content)
+    internal static void Write(string path, byte[] content)
     {
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
         try
@@ -166,7 +167,7 @@ public static class PlanApplier
         }
     }
 
-    private static void Rename(string path, string newPath)
+    internal static void Rename(string path, string newPath)
     {
         for (var attempt = 1; ; attempt++)
         {

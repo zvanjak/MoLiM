@@ -1,0 +1,167 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace Molim.Processing;
+
+/// <summary>One line of a <see cref="ChangeLog"/> that says what was done.</summary>
+internal sealed record LogStep(int Id, DateTimeOffset Time, string Action, string Path, string From, string To, string? Sha256, int? Undoes);
+
+/// <summary>What an earlier run did with one title, from its log.</summary>
+public sealed record RecordedChange
+{
+    public required string LogPath { get; init; }
+    public required DateTimeOffset Time { get; init; }
+
+    /// <summary>The library folder.</summary>
+    public required string Root { get; init; }
+
+    /// <summary>The name before; for loose files the one of the folder that they got.</summary>
+    public required string OldName { get; init; }
+
+    /// <summary>The name that the change gave.</summary>
+    public required string NewName { get; init; }
+
+    public required string Title { get; init; }
+
+    public required bool IsUndone { get; init; }
+
+    /// <summary>What is still to be put back, in the order in which it was done.</summary>
+    internal IReadOnlyList<LogStep> Steps { get; init; } = [];
+}
+
+/// <summary>Reads the logs of the changes. It never writes.</summary>
+public static class ChangeHistory
+{
+    /// <summary>The recent changes, the newest first. A log that cannot be read is left out.</summary>
+    public static IReadOnlyList<RecordedChange> Read(string logFolder, int most = 50)
+    {
+        var changes = new List<RecordedChange>();
+        try
+        {
+            if (!Directory.Exists(logFolder))
+                return [];
+            // The names have the time after the kind: "movies-20261225-181000-000.jsonl".
+            foreach (var path in Directory.GetFiles(logFolder, "*.jsonl").OrderByDescending(p => Path.GetFileName(p)[(Path.GetFileName(p).IndexOf('-', StringComparison.Ordinal) + 1)..], StringComparer.Ordinal))
+            {
+                try
+                {
+                    changes.AddRange(ReadLog(path));
+                }
+                catch (ProcessingException)
+                {
+                    // Something else, or damaged: nothing may be undone with it.
+                }
+                if (changes.Count >= most)
+                    break;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return [.. changes.OrderByDescending(c => c.Time).Take(most)];
+    }
+
+    /// <summary>The changes in one log, without what failed or what the run itself has put back.</summary>
+    /// <exception cref="ProcessingException">It cannot be read or is no log.</exception>
+    internal static IReadOnlyList<RecordedChange> ReadLog(string path)
+    {
+        string text;
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(file, Encoding.UTF8);
+            text = reader.ReadToEnd();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new ProcessingException($"The log of the change cannot be read: {e.Message}");
+        }
+
+        var steps = Parse(text, path).Steps;
+        var undone = steps.Where(s => s.Undoes is not null).Select(s => s.Undoes!.Value).ToHashSet();
+        var changes = new List<RecordedChange>();
+        foreach (var group in steps.Where(s => s.Undoes is null).GroupBy(FolderOf, StringComparer.Ordinal))
+        {
+            var all = group.ToList();
+            // A text file or an empty folder alone is no change of a title.
+            if (!all.Any(IsMain))
+                continue;
+            Check(group.Key, all, path);
+            var name = Path.GetFileName(group.Key);
+            var newName = all.Find(s => s.Action == "rename") is { } rename ? Path.GetFileName(rename.To) : name;
+            var left = all.Where(s => !undone.Contains(s.Id)).ToList();
+            changes.Add(new RecordedChange
+            {
+                LogPath = path, Time = all[0].Time, Root = Path.GetDirectoryName(group.Key)!, OldName = name, NewName = newName,
+                Title = LibraryPlanner.IsProcessed(newName) ? LibraryContents.Titled(newName).Title : newName,
+                IsUndone = !left.Any(IsMain), Steps = left,
+            });
+        }
+        return changes;
+    }
+
+    internal static int LastId(string text) => Parse(text, "").LastId;
+
+    private static bool IsMain(LogStep step) => step.Action is "rename" or "move";
+
+    /// <summary>The folder of the title, with the name that it had before it was renamed.</summary>
+    private static string FolderOf(LogStep step) => step.Action switch
+    {
+        "create" => step.Path,
+        "write" => Path.GetDirectoryName(step.Path) ?? "",
+        "move" => Path.GetDirectoryName(step.To) ?? "",
+        _ => step.From,
+    };
+
+    private static (List<LogStep> Steps, int LastId) Parse(string text, string path)
+    {
+        var steps = new List<LogStep>();
+        var dropped = new HashSet<int>();
+        var last = 0;
+        try
+        {
+            // What follows the last line end is half a line, of a change that never started.
+            foreach (var line in text.Split('\n')[..^1].Where(l => l.Trim().Length > 0))
+            {
+                using var json = JsonDocument.Parse(line);
+                var root = json.RootElement;
+                var id = root.GetProperty("id").GetInt32();
+                last = Math.Max(last, id);
+                if (root.TryGetProperty("failed", out _) || root.TryGetProperty("undone", out _))
+                {
+                    dropped.Add(id);
+                    continue;
+                }
+                string Text(string name) => root.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
+                steps.Add(new LogStep(
+                    id, DateTimeOffset.Parse(Text("time"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), Text("action"), Text("path"), Text("from"), Text("to"),
+                    Text("sha256") is { Length: > 0 } hash ? hash : null, root.TryGetProperty("undoes", out var undoes) ? undoes.GetInt32() : null));
+            }
+        }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
+        {
+            throw new ProcessingException($"The log is damaged: {path}");
+        }
+        return ([.. steps.Where(s => !dropped.Contains(s.Id))], last);
+    }
+
+    /// <summary>A log is a file that anybody can edit, so nothing in it may lead out of the title's folder and its library.</summary>
+    private static void Check(string folder, List<LogStep> steps, string log)
+    {
+        var root = Path.GetDirectoryName(folder);
+        bool In(string path, string? parent) => WindowsNames.IsPlain(Path.GetFileName(path)) && Path.GetDirectoryName(path) == parent;
+        var fits = root is not null && Path.IsPathFullyQualified(folder) && Path.GetFullPath(folder) == folder && In(folder, root)
+            && steps.Count(s => s.Action == "rename") <= 1 && steps.Count(s => s.Action == "create") <= 1
+            && steps.All(s => s.Action switch
+            {
+                "create" => s.Path == folder,
+                "write" => In(s.Path, folder),
+                "move" => In(s.From, root) && In(s.To, folder) && Path.GetFileName(s.From) == Path.GetFileName(s.To),
+                "rename" => In(s.To, root),
+                _ => false,
+            });
+        if (!fits)
+            throw new ProcessingException($"The log is damaged: {log}");
+    }
+}
