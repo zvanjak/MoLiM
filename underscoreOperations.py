@@ -1,36 +1,34 @@
 ﻿
 # Underscore functionality
 
+import os
+import re
+
+
 # UNDERSCORE RATING
 def setFolderNameUnderscoreRating(folderName, movieFolderName, imdbRating):
-  m1 = movieFolderName.strip("zzz")
-  realMovieName = m1.strip("_")
+  # Drop only the rating prefix. str.strip would also eat a z or an underscore
+  # that belongs to the title or to the last name in the cast.
+  realMovieName = re.sub(r"^(zzz)?_+", "", movieFolderName)
 
-  # strip sve underscore na poečtku
   if imdbRating >= 9.0:
-    origDir = folderName + "\\" + movieFolderName
-    destDir = folderName + "\\" + "___" + realMovieName
-    print("RENAMING - ", origDir, destDir)
-    os.rename(origDir, destDir)
+    prefix = "___"
   elif imdbRating >= 8.0:
-    origDir = folderName + "\\" + movieFolderName
-    destDir = folderName + "\\" + "__" + realMovieName
-    print("RENAMING - ", origDir, " -> ", destDir)
-    os.rename(origDir, destDir)
+    prefix = "__"
   elif imdbRating >= 7.0:
-    origDir = folderName + "\\" + movieFolderName
-    destDir = folderName + "\\" + "_" + realMovieName
-    print("RENAMING - ", origDir, destDir)
-    os.rename(origDir, destDir)
+    prefix = "_"
   elif imdbRating >= 6.0:
-    origDir = folderName + "\\" + movieFolderName
-    destDir = folderName + "\\" + realMovieName
-    print("RENAMING - ", origDir, destDir)
-    os.rename(origDir, destDir)
-  elif imdbRating < 6.0:
-    origDir = folderName + "\\" + movieFolderName
-    destDir = folderName + "\\" + "zzz_" + realMovieName
-    print("RENAMING - ", origDir, destDir)
+    prefix = ""
+  else:
+    prefix = "zzz_"
+
+  origDir = os.path.join(folderName, movieFolderName)
+  destDir = os.path.join(folderName, prefix + realMovieName)
+
+  if os.path.isdir(destDir):
+    print("DESTINATION DIR ALREADY EXISTS - ", destDir)
+  else:
+    print("RENAMING - ", origDir, " -> ", destDir)
     os.rename(origDir, destDir)
 
 def folderReapplyUnderscoreRating(folderName):

@@ -5,22 +5,55 @@ import random
 import os
 
 import fileOperations
+import FolderWithMovies
 import IMDBMovieData
 import imdbAccess
+import myFolders
 
 
-def processSeriesFolder(folderName):
+def _printFolderHeader(folderName):
   print("------------------------------------------")
   print("------", folderName, "------")
   print("------------------------------------------")
 
-  promoted = fileOperations.promoteLooseVideoFilesToFolders(folderName)
-  if promoted:
-    print(f"Promoted {promoted} loose video file(s) into folders.")
 
-  seriesSubFolders = [ f.name for f in os.scandir(folderName) if f.is_dir() ]
+def _listSubFolders(folderName, dry_run):
+  """Put loose videos into folders of their own, then list all subfolders.
 
-  for seriesFolderName in seriesSubFolders:
+  In a dry run nothing is moved; the folders that would be created are
+  included in the list, so the preview covers them too.
+  """
+  if dry_run:
+    newFolders = fileOperations.previewLooseVideoPromotion(folderName)
+  else:
+    newFolders = []
+    promoted = fileOperations.promoteLooseVideoFilesToFolders(folderName)
+    if promoted:
+      print(f"Promoted {promoted} loose video file(s) into folders.")
+
+  return [ f.name for f in os.scandir(folderName) if f.is_dir() ] + newFolders
+
+
+def _previewRename(folderName, origName, newName, plannedNames):
+  """Print one rename a real run would do. plannedNames collects the new
+  names, to catch two folders that would end up with the same one."""
+  print("  FROM: ", origName)
+  print("  TO:   ", newName)
+  if newName in plannedNames or os.path.isdir(os.path.join(folderName, newName)):
+    print("  WOULD NOT RENAME: a folder with the new name already exists")
+  else:
+    plannedNames.append(newName)
+  print()
+
+
+def processSeriesFolder(folderName, dry_run=False):
+  """Fetch data for every series folder in folderName, save it and rename the
+  folder. With dry_run=True only print the renames; nothing is changed in
+  folderName. Returns the list of new names planned by a dry run."""
+  _printFolderHeader(folderName)
+  plannedNames = []
+
+  for seriesFolderName in _listSubFolders(folderName, dry_run):
     if seriesFolderName.find("IMDB") == -1:
       print(seriesFolderName)
 
@@ -34,21 +67,22 @@ def processSeriesFolder(folderName):
     
       if series_data.name != "":
         print("Found series")
-        fileOperations.saveSeriesDataAndRenameFolder(series_data,folderName,seriesFolderName)
+        if dry_run:
+          _previewRename(folderName, seriesFolderName, fileOperations.getSeriesFolderNameFromMovieData(series_data), plannedNames)
+        else:
+          fileOperations.saveSeriesDataAndRenameFolder(series_data,folderName,seriesFolderName)
+
+  return plannedNames
 
 
-def processFolder(folderName):
-  print("------------------------------------------")
-  print("------", folderName, "------")
-  print("------------------------------------------")
+def processFolder(folderName, dry_run=False):
+  """Fetch data for every movie folder in folderName, save it and rename the
+  folder. With dry_run=True only print the renames; nothing is changed in
+  folderName. Returns the list of new names planned by a dry run."""
+  _printFolderHeader(folderName)
+  plannedNames = []
 
-  promoted = fileOperations.promoteLooseVideoFilesToFolders(folderName)
-  if promoted:
-    print(f"Promoted {promoted} loose video file(s) into folders.")
-
-  movieSubFolders = [ f.name for f in os.scandir(folderName) if f.is_dir() ]
-
-  for movieFolderName in movieSubFolders:
+  for movieFolderName in _listSubFolders(folderName, dry_run):
     if movieFolderName.find("IMDB") == -1:
       print(movieFolderName)
 
@@ -57,30 +91,17 @@ def processFolder(folderName):
       movie_data = imdbAccess.fetchMovieData(searchMovieName, year)
     
       if movie_data.name != "":
-        fileOperations.saveMovieDataAndRenameFolder(movie_data,folderName,movieFolderName)
-
-def processListOfFolders(foldersList):
-  for folderName in foldersList:
-    print("------------------------------------------")
-    print("------", folderName, "------")
-    print("------------------------------------------")
-
-    promoted = fileOperations.promoteLooseVideoFilesToFolders(folderName)
-    if promoted:
-      print(f"Promoted {promoted} loose video file(s) into folders.")
-
-    movieSubFolders = [ f.name for f in os.scandir(folderName) if f.is_dir() ]
-
-    for movieFolderName in movieSubFolders:
-      if movieFolderName.find("IMDB") == -1:
-        print(movieFolderName)
-
-        (searchMovieName, year) = fileOperations.getMovieNameFromFolder(movieFolderName)
-
-        movie_data = imdbAccess.fetchMovieData(searchMovieName, year)
-    
-        if movie_data.name != "":
+        if dry_run:
+          _previewRename(folderName, movieFolderName, fileOperations.getMovieFolderNameFromMovieData(movie_data), plannedNames)
+        else:
           fileOperations.saveMovieDataAndRenameFolder(movie_data,folderName,movieFolderName)
+
+  return plannedNames
+
+
+def processListOfFolders(foldersList, dry_run=False):
+  for folderName in foldersList:
+    processFolder(folderName, dry_run)
 
 # Rechecking folder IMDB data
 def folderRecheckDataWithIMDB(folderName):
@@ -91,6 +112,12 @@ def folderRecheckDataWithIMDB(folderName):
 
   for movieFolderName in movieSubFolders:
     if movieFolderName.find("IMDB") != -1:
+      # The recheck looks titles up as movies, so a series would be matched
+      # to (and renamed after) some unrelated film.
+      if fileOperations.isSeriesFolderName(movieFolderName):
+        print("SKIPPING SERIES - ", movieFolderName)
+        continue
+
       ind1 = movieFolderName.find("(")
       ind2 = movieFolderName.find(")")
       imdb_name_raw = movieFolderName[0:ind1-1]
@@ -127,8 +154,8 @@ def folderRecheckDataWithIMDB(folderName):
           fileOperations.saveTXTWithMovieData(movie_data, folderName, movieFolderName)
 
           # i sad idemo preimenovati direktorij
-          origDir = folderName + "\\" + movieFolderName
-          destDir = folderName + "\\" + newDirName
+          origDir = os.path.join(folderName, movieFolderName)
+          destDir = os.path.join(folderName, newDirName)
 
           # provjeriti da li već postoji dest dir
           if os.path.isdir(destDir):
@@ -152,9 +179,9 @@ def rootFolderRecheckDataWithIMDB(rootFolderName):
     folderRecheckDataWithIMDB(folderName)
 
 
+# Only lists each director's movies for now; it does not copy anything yet.
 def copyDirectors(foldersList):
-  root = RootFolder("Copy")
-  listDirectors = getMiscDirectorsList() + directorsList
+  listDirectors = myFolders.getMiscDirectorsList() + myFolders.directorsList
   listDirectors.sort()
   
   for folder in foldersList:
@@ -162,14 +189,14 @@ def copyDirectors(foldersList):
     print(folder)
     print("--------------------------------------------")
 
-    folderObj = FolderWithMovies(folder)
+    folderObj = FolderWithMovies.FolderWithMovies(folder)
     folderObj.loadData()
 
     for director in listDirectors:
       listMovies = folderObj.getMoviesWithRatingHigherThanWithGivenDirector(5.0, director)
       if len(listMovies) > 0:
         print(director)
-        printMoviesList(listMovies)
+        IMDBMovieData.printMoviesList(listMovies)
       #for movie in listMovies:
         # treba mi lista foldera za svakog directora
         #print("FROM - ")

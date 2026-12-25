@@ -14,6 +14,48 @@ VIDEO_EXTENSIONS = {
 }
 
 
+# "(2008)" for a movie, "(2008, 5 seasons)" for a series.
+_YEAR_RE = re.compile(r'\((\d+)(?:,\s*\d+\s+seasons?)?\)')
+# The same group where MoLiM itself writes it: right before the rating. Tried
+# first, so that a title with its own parentheses is not cut short.
+_YEAR_BEFORE_RATING_RE = re.compile(_YEAR_RE.pattern + r'(?=\s*IMDB-)')
+_SERIES_RE = re.compile(r'\(\d+,\s*\d+\s+seasons?\)')
+
+
+def _looseVideoStem(entry) -> str:
+  """Return the folder name a loose video file belongs in, or '' if the
+  directory entry is not a loose video file."""
+  if not entry.is_file():
+    return ""
+  stem, ext = os.path.splitext(entry.name)
+  if ext.lower() not in VIDEO_EXTENSIONS or not stem.strip():
+    return ""
+  return stem
+
+
+def previewLooseVideoPromotion(folderName: str) -> list:
+  """Print what promoteLooseVideoFilesToFolders would do, changing nothing.
+
+  Returns the names of the folders that would be created.
+  """
+  if not os.path.isdir(folderName):
+    return []
+
+  newFolders = []
+  for entry in list(os.scandir(folderName)):
+    stem = _looseVideoStem(entry)
+    if not stem or stem in newFolders:
+      continue
+    targetDir = os.path.join(folderName, stem)
+    if os.path.exists(os.path.join(targetDir, entry.name)):
+      print(f"  SKIP: {os.path.join(targetDir, entry.name)} already exists")
+      continue
+    print(f"  WOULD MOVE: {entry.name} -> {stem}/")
+    if not os.path.isdir(targetDir):
+      newFolders.append(stem)
+  return newFolders
+
+
 def promoteLooseVideoFilesToFolders(folderName: str) -> int:
   """Move loose video files at the top of *folderName* into per-movie folders.
 
@@ -30,12 +72,8 @@ def promoteLooseVideoFilesToFolders(folderName: str) -> int:
 
   promoted = 0
   for entry in list(os.scandir(folderName)):
-    if not entry.is_file():
-      continue
-    stem, ext = os.path.splitext(entry.name)
-    if ext.lower() not in VIDEO_EXTENSIONS:
-      continue
-    if not stem.strip():
+    stem = _looseVideoStem(entry)
+    if not stem:
       continue
 
     targetDir = os.path.join(folderName, stem)
@@ -77,9 +115,22 @@ def getFolderSize(start_path : str):
 
     return total_size
 
-def getNameYearFromNameWithIMDB(movieFolderName : str) :
+def isSeriesFolderName(folderName : str) -> bool:
+  """True for folders named by getSeriesFolderNameFromMovieData."""
+  return _SERIES_RE.search(folderName) is not None
+
+def _findYear(movieFolderName : str) :
+  """Return (index of the opening parenthesis, year as a string)."""
+  match = _YEAR_BEFORE_RATING_RE.search(movieFolderName) or _YEAR_RE.search(movieFolderName)
+  if match:
+    return (match.start(), match.group(1))
+
   ind1 = movieFolderName.find("(")
   ind2 = movieFolderName.find(")")
+  return (ind1, movieFolderName[ind1+1:ind2])
+
+def getNameYearFromNameWithIMDB(movieFolderName : str) :
+  (ind1, year_str) = _findYear(movieFolderName)
 
   imdb_name_raw = movieFolderName[0:ind1-1]
   if imdb_name_raw.startswith("zzz"):
@@ -88,20 +139,22 @@ def getNameYearFromNameWithIMDB(movieFolderName : str) :
     imdb_name1 = imdb_name_raw
 
   imdb_name = imdb_name1.strip("_") 
-  year_str  = movieFolderName[ind1+1:ind2]
 
   return (imdb_name, year_str)
 
 
 def getFilmDataFilePath(folderWhereItIs : str, movieFolderName : str, movieName : str, movieYear : int) -> str:
-  beba = movieName.strip()
-  filePath = folderWhereItIs + "\\" + movieFolderName + "\\" + "Film data - " + movieName.strip() + " (" + str(movieYear) + ")" + ".txt"
-  return filePath
+  return os.path.join(folderWhereItIs, movieFolderName, "Film data - " + movieName.strip() + " (" + str(movieYear) + ")" + ".txt")
 
 def getSeriesDataFilePath(folderWhereItIs : str, movieFolderName : str, movieName : str, movieYear : int) -> str:
-  beba = movieName.strip()
-  filePath = folderWhereItIs + "\\" + movieFolderName + "\\" + "Series data - " + movieName.strip() + " (" + str(movieYear) + ")" + ".txt"
-  return filePath
+  return os.path.join(folderWhereItIs, movieFolderName, "Series data - " + movieName.strip() + " (" + str(movieYear) + ")" + ".txt")
+
+def getSavedDataFilePath(folderWhereItIs : str, movieFolderName : str, movieName : str, movieYear : int) -> str:
+  """Path of the saved data file: "Series data - ..." for series folders,
+  "Film data - ..." for everything else."""
+  if isSeriesFolderName(movieFolderName):
+    return getSeriesDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
+  return getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
 def getMovieNameFromFolder(movieFolderName): # TODO  -> tuple(str,str):
   """Extract (title, year) from a release-style folder name.
@@ -162,11 +215,7 @@ def getMovieNameFromFolder(movieFolderName): # TODO  -> tuple(str,str):
   return (searchMovieName, year)
 
 def getYearFromIMDBFolderName(movieFolderName : str) -> int :
-  ind1 = movieFolderName.find("(")
-  ind2 = movieFolderName.find(")")
-  year_str  = movieFolderName[ind1+1:ind2]
-  
-  return int(year_str)
+  return int(_findYear(movieFolderName)[1])
 
 def getRatingFromIMDBFolderName(movieFolderName : str) -> float :
   ind = movieFolderName.find("IMDB-")
@@ -204,7 +253,7 @@ def getSeriesFolderNameFromMovieData(series_data : IMDBSeriesData) -> str:
   return newDirName
 
 def doesFilmDataHasMovieID(folderWhereItIs, movieFolderName, movieName, movieYear) -> bool:
-  filePath = getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
+  filePath = getSavedDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
   try:
     fileFilmData = open(filePath, 'r', encoding='utf-8')
@@ -250,8 +299,8 @@ def saveMovieDataAndRenameFolder(movie_data : IMDBMovieData, folderWhereItIs, mo
     saveTXTWithMovieData(movie_data, folderWhereItIs, movieFolderName)
 
     # i sad idemo preimenovati direktorij
-    origDir = folderWhereItIs + "\\" + movieFolderName
-    destDir = folderWhereItIs + "\\" + newDirName
+    origDir = os.path.join(folderWhereItIs, movieFolderName)
+    destDir = os.path.join(folderWhereItIs, newDirName)
 
     if os.path.isdir(destDir):
       print("\n\nDESTINATION DIR ALREADY EXISTS!!!!!!\n\n")
@@ -274,8 +323,8 @@ def saveSeriesDataAndRenameFolder(series_data : IMDBSeriesData, folderWhereItIs,
     saveTXTWithSeriesData(series_data, folderWhereItIs, movieFolderName)
 
     # i sad idemo preimenovati direktorij
-    origDir = folderWhereItIs + "\\" + movieFolderName
-    destDir = folderWhereItIs + "\\" + newDirName
+    origDir = os.path.join(folderWhereItIs, movieFolderName)
+    destDir = os.path.join(folderWhereItIs, newDirName)
 
     if os.path.isdir(destDir):
       print("\n\nDESTINATION DIR ALREADY EXISTS!!!!!!\n\n")
@@ -343,7 +392,7 @@ def saveTXTWithSeriesData(series_data : IMDBSeriesData, folderWhereItIs, movieFo
   fileFilmData.close()
 
   for season in series_data.seasons_list:
-    fileName = folderWhereItIs + "\\" + movieFolderName + "\\Season " + str(season.seasonID) + ".txt"
+    fileName = os.path.join(folderWhereItIs, movieFolderName, "Season " + str(season.seasonID) + ".txt")
     fileFilmData = open(fileName, 'w', encoding='utf-8')
     fileFilmData.write("SeasonID:    " + str(season.seasonID) + "\n")
     fileFilmData.write("Num episodes:" + str(season.num_episodes) + "\n")
@@ -362,7 +411,7 @@ def saveTXTWithSeriesData(series_data : IMDBSeriesData, folderWhereItIs, movieFo
 def loadIMDBMovieDataFromFilmData(folderWhereItIs, movieFolderName, movieName, movieYear) -> IMDBMovieData.IMDBMovieData:
   movie_data = IMDBMovieData.IMDBMovieData(movieName)
 
-  filePath = getFilmDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
+  filePath = getSavedDataFilePath(folderWhereItIs, movieFolderName, movieName, movieYear)
 
   try:
     fileFilmData = open(filePath, 'r', encoding='utf-8')
