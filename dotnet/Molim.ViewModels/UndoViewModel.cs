@@ -5,15 +5,33 @@ using Molim.Processing;
 
 namespace Molim.ViewModels;
 
-/// <summary>A change in the list of recent ones.</summary>
-public sealed record ChangeRow(RecordedChange Change)
+/// <summary>A change in the list of recent ones, or all changes of one run.</summary>
+/// <param name="Change">For a run its last one.</param>
+/// <param name="Run">All changes of the run; null for one change.</param>
+public sealed record ChangeRow(RecordedChange Change, IReadOnlyList<RecordedChange>? Run = null)
 {
-    public string Title => Change.Title;
+    /// <summary>The rows for the changes: before those of a run with several titles there is one for all of them.</summary>
+    internal static IReadOnlyList<ChangeRow> Of(IEnumerable<RecordedChange> changes) =>
+        [.. changes.GroupBy(c => c.LogPath).SelectMany(run => run.ToList() is { Count: > 1 } all ? all.Select(c => new ChangeRow(c)).Prepend(new(all[0], all)) : run.Select(c => new ChangeRow(c)))];
+
+    public string Title => Run is null ? Change.Title : $"All {UpdateViewModel.Titles(Run.Count)}";
+
+    /// <summary>What was done; the name of the log starts with it.</summary>
+    public string What => Path.GetFileName(Change.LogPath).Split('-')[0] switch
+    {
+        "movies" or "series" => "Analyzed",
+        "prefixes" => "Prefix fixed",
+        "ids" => "IMDb id found",
+        "refresh" => "Data refreshed",
+        _ => "",
+    };
+
+    public bool IsUndone => Run?.All(c => c.IsUndone) ?? Change.IsUndone;
     public string Time => Change.Time.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
     public string Folder => Change.Root;
-    public string Status => Change.IsUndone ? "Undone" : "";
+    public string Status => IsUndone ? "Undone" : "";
 
-    public override string ToString() => $"{Title}, {Time}{(Change.IsUndone ? ", undone" : "")}";
+    public override string ToString() => string.Join(", ", new[] { Title, What, Time, Status }.Where(t => t.Length > 0));
 }
 
 /// <summary>Shows exactly what undoing a change will do, and does that when the user says so.</summary>
@@ -21,6 +39,7 @@ public sealed partial class UndoViewModel : ObservableObject
 {
     private readonly TimeProvider _time;
     private UndoPlan? _plan;
+    private UndoBatchPlan? _run;
 
     public UndoViewModel(IReadOnlyList<ChangeRow> changes, ChangeRow selected, TimeProvider? time = null)
     {
@@ -70,6 +89,18 @@ public sealed partial class UndoViewModel : ObservableObject
     /// <summary>What was undone, or null.</summary>
     public UndoPlan? Undone { get; private set; }
 
+    /// <summary>What was tried, for all changes of a run, or null.</summary>
+    public IReadOnlyList<(UndoPlan Title, string? Problem)>? UndoneRun { get; private set; }
+
+    /// <summary>"Undo this change"</summary>
+    [ObservableProperty]
+    public partial string ApplyText { get; private set; } = OneText;
+
+    private const string OneText = "_Undo this change";
+
+    [ObservableProperty]
+    public partial string? Progress { get; private set; }
+
     partial void OnSelectedChanged(ChangeRow? value) => Pending = LookAsync(value);
 
     private async Task LookAsync(ChangeRow? row)
@@ -80,10 +111,14 @@ public sealed partial class UndoViewModel : ObservableObject
             return;
         IsLooking = true;
         UndoPlan? plan = null;
+        UndoBatchPlan? run = null;
         string? problem = null;
         try
         {
-            plan = await Task.Run(() => ChangeUndoer.Prepare(row.Change));
+            if (row.Run is null)
+                plan = await Task.Run(() => ChangeUndoer.Prepare(row.Change));
+            else
+                run = await Task.Run(() => ChangeUndoer.PrepareAll(row.Change.LogPath));
         }
         catch (ProcessingException e)
         {
@@ -93,6 +128,8 @@ public sealed partial class UndoViewModel : ObservableObject
             return; // Another one was selected meanwhile.
         IsLooking = false;
         Problem = problem;
+        if (run is not null)
+            Show(run);
         if (plan is null)
             return;
         _plan = plan;
@@ -101,8 +138,30 @@ public sealed partial class UndoViewModel : ObservableObject
         CanUndo = true;
     }
 
+    private void Show(UndoBatchPlan run)
+    {
+        const int shown = 12;
+        var notes = run.Problems.Select(p => $"{p.Change.Title} stays: {p.Reason}").Concat(run.Titles.SelectMany(t => t.Notes.Select(n => $"{t.Change.Title}: {n}"))).ToList();
+        if (run.Titles.Count == 0)
+        {
+            Problem = ProblemText.Of(notes);
+            return;
+        }
+        _run = run;
+        Steps =
+        [
+            $"Put back {UpdateViewModel.Titles(run.Titles.Count)}, each with its old name and its old text files:",
+            .. run.Titles.Take(shown).Select(t => t.Change.OldName),
+            .. run.Titles.Count > shown ? [string.Create(CultureInfo.CurrentCulture, $"and {run.Titles.Count - shown:N0} more")] : Array.Empty<string>(),
+        ];
+        Notes = ProblemText.Of(notes);
+        ApplyText = $"_Undo {UpdateViewModel.Titles(run.Titles.Count)}";
+        CanUndo = true;
+    }
+
     private void Clear()
     {
+        (_run, ApplyText) = (null, OneText);
         (_plan, CurrentName, OldName, Notes, CanUndo) = (null, null, null, null, false);
         Steps = [];
     }
@@ -116,13 +175,22 @@ public sealed partial class UndoViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
-        var plan = _plan!;
+        var (plan, run) = (_plan, _run);
         IsApplying = true;
         Problem = null;
         try
         {
-            await Task.Run(() => ChangeUndoer.Undo(plan, _time));
-            Undone = plan;
+            if (run is not null)
+            {
+                var progress = new Progress<int>(n => Progress = string.Create(CultureInfo.CurrentCulture, $"{n:N0} of {run.Titles.Count:N0} put back"));
+                var tried = 0;
+                UndoneRun = await Task.Run(() => ChangeUndoer.UndoAll(run, (_, _) => ((IProgress<int>)progress).Report(++tried), _time));
+            }
+            else
+            {
+                await Task.Run(() => ChangeUndoer.Undo(plan!, _time));
+                Undone = plan;
+            }
         }
         catch (ProcessingException e)
         {
@@ -134,7 +202,7 @@ public sealed partial class UndoViewModel : ObservableObject
         {
             IsApplying = false;
         }
-        if (Undone is not null)
+        if (Undone is not null || UndoneRun is not null)
             Closed?.Invoke(this, EventArgs.Empty);
     }
 

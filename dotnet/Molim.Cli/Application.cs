@@ -16,6 +16,9 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
+    /// <summary>The pause between two lookups of an update; null for the usual one.</summary>
+    internal TimeSpan? Pace { get; init; }
+
     public async Task<int> RunAsync(IReadOnlyList<string> args, CancellationToken cancel = default)
     {
         try
@@ -24,6 +27,8 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
             {
                 case ProcessCommand command:
                     return await ProcessAsync(command, cancel).ConfigureAwait(false);
+                case UpdateCommand command:
+                    return await UpdateAsync(command, cancel).ConfigureAwait(false);
                 case ImportCommand command:
                     return Import(command);
                 case ReportCommand command:
@@ -122,24 +127,8 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
             output.WriteLine("APPLYING");
             output.WriteLine($"Every change is recorded in {log}");
         }
-        var results = PlanApplier.Apply(plan, log, result =>
-        {
-            output.WriteLine(result.Outcome switch
-            {
-                ApplyOutcome.Done => $"  done     {result.Plan.Name}",
-                ApplyOutcome.Changed => $"  SKIPPED  {result.Plan.Name}: {result.Message}",
-                _ => $"  FAILED   {result.Plan.Name}: {result.Message}",
-            });
-        }, _time, cancel);
-
-        output.WriteLine();
-        int Count(ApplyOutcome outcome) => results.Count(r => r.Outcome == outcome);
-        output.WriteLine(todo == 0
-            ? "There was nothing to change."
-            : $"{Count(ApplyOutcome.Done)} done, {Count(ApplyOutcome.Changed)} skipped because they changed, {Count(ApplyOutcome.Failed)} failed.");
-        if (results.Count < todo)
-            output.WriteLine($"Stopped before the other {todo - results.Count}.");
-        return results.Count < todo || results.Any(r => r.Outcome != ApplyOutcome.Done) || plan.Folders.Any(NeedsAttention) ? NeedsALook : Done;
+        var results = PlanApplier.Apply(plan, log, result => Say(result.Outcome, result.Plan.Name, result.Message), _time, cancel);
+        return Finish([.. results.Select(r => r.Outcome)], todo, plan.Folders.Any(NeedsAttention));
     }
 
     private void Show(ProcessingPlan plan)
@@ -176,6 +165,127 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
 
     private static bool SamePath(string a, string b) => string.Equals(
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+
+    // ----------------------------------------------------------------------- //
+    // Prefixes, ids and refresh
+    // ----------------------------------------------------------------------- //
+
+    private async Task<int> UpdateAsync(UpdateCommand command, CancellationToken cancel)
+    {
+        UpdatePlan plan;
+        if (command is { Apply: true, PlanFile: { } saved })
+        {
+            plan = UpdatePlan.Load(saved);
+            if (plan.Kind != command.Kind || !SamePath(plan.Root, command.Folder))
+                throw new ProcessingException($"The plan is for {Name(plan.Kind)} in {plan.Root}, not for {Name(command.Kind)} in {command.Folder}.");
+        }
+        else
+        {
+            var request = UpdateScope.In(command.Kind, command.Folder, command.Titles, cancel) with { OlderThanMonths = command.OlderThanMonths };
+            RequireNew(command.PlanFile, request.Root, "plan");
+            RequireNew(command.LogFile, request.Root, "log");
+            var planner = new UpdatePlanner(failed => lookups.Create(errors.WriteLine, failed), _time) { Pace = Pace ?? UpdatePlanner.UsualPace };
+            plan = await planner.PlanAsync(request, p => errors.WriteLine($"Looking up {p.Done + 1} of {p.Total}: {p.Name}"), cancel).ConfigureAwait(false);
+            // Whoever stops an apply does not want the first half of it.
+            if (command.Apply)
+                cancel.ThrowIfCancellationRequested();
+            if (command.KeepNames)
+                plan = plan with { Titles = [.. plan.Titles.Select(t => t.KeepName())] };
+        }
+
+        Show(plan);
+        var ready = plan.Titles.Count(IsReady);
+        var needsALook = plan.Stopped is not null || plan.Titles.Any(t => !IsReady(t));
+        if (command.Apply)
+        {
+            var log = Path.GetFullPath(command.LogFile ?? Path.Combine(logFolder, PlanApplier.LogName(command.Kind, _time.GetLocalNow())));
+            if (ready > 0)
+            {
+                output.WriteLine("APPLYING");
+                output.WriteLine($"Every change is recorded in {log}");
+            }
+            var results = PlanApplier.Apply(plan, log, result => Say(result.Outcome, result.Plan.Folder, result.Message), _time, cancel);
+            return Finish([.. results.Select(r => r.Outcome)], ready, needsALook);
+        }
+
+        if (command.PlanFile is not null)
+            plan.Save(command.PlanFile);
+        output.WriteLine($"PREVIEW ONLY - nothing was changed. {ready} title(s) would be changed, {plan.Titles.Count(t => t.Status == UpdateStatus.Doubtful)} may be another title, "
+            + $"{plan.Titles.Count(t => t.Status == UpdateStatus.Skipped)} skipped, {plan.UpToDate} need nothing.");
+        if (command.PlanFile is not null)
+            output.WriteLine($"The plan is saved. To do exactly this: molim {Name(command.Kind)} FOLDER --apply --plan {command.PlanFile}");
+        else if (ready > 0)
+            output.WriteLine("Run the same command with --apply to do it. To apply exactly this preview, save it first with --plan FILE.");
+        return needsALook ? NeedsALook : Done;
+    }
+
+    private static bool IsReady(TitleUpdate title) => title.Status == UpdateStatus.Ready && title.ChangesSomething;
+
+    private void Show(UpdatePlan plan)
+    {
+        output.WriteLine($"{Name(plan.Kind)} in {plan.Root}");
+        output.WriteLine();
+        foreach (var title in plan.Titles)
+        {
+            output.WriteLine(title.Status switch
+            {
+                UpdateStatus.Skipped => $"  NO CHANGE: {title.Folder}: {title.Message}",
+                UpdateStatus.Doubtful => $"  LOOK AT:  {title.Folder}",
+                _ => $"  TITLE:    {title.Folder}",
+            });
+            if (title.Status != UpdateStatus.Skipped)
+            {
+                if (title.NewName is not null)
+                    output.WriteLine($"  TO:       {title.NewName}");
+                if (title.FoundTitle is not null)
+                    output.WriteLine($"  FOUND:    {title.FoundTitle} ({title.FoundYear?.ToString(CultureInfo.InvariantCulture) ?? "no year"}) {title.ImdbId}{(title.Doubt is null ? "" : $" - {title.Doubt}")}");
+                if (plan.Kind != UpdateKind.Prefixes)
+                    output.WriteLine($"  RATING:   {Change(title.OldRating, title.NewRating, "0.0")}, votes {Change(title.OldVotes, title.NewVotes, "#,0")}");
+                if (title.Files.Count > 0)
+                    output.WriteLine($"  WRITE:    {string.Join(", ", title.Files.Select(f => f.Name))}");
+                if (title.Message is not null)
+                    output.WriteLine($"  NOTE:     {title.Message}");
+            }
+            output.WriteLine();
+        }
+        if (plan.Stopped is not null)
+        {
+            output.WriteLine($"STOPPED: {plan.Stopped} {plan.NotLookedUp} title(s) were not looked up. Run it again later to go on.");
+            output.WriteLine();
+        }
+
+        static string Change<T>(T? before, T? after, string format) where T : struct, IFormattable
+        {
+            string Text(T? value) => value?.ToString(format, CultureInfo.InvariantCulture) ?? "unknown";
+            return Nullable.Equals(before, after) ? Text(after) : $"{Text(before)} -> {Text(after)}";
+        }
+    }
+
+    private static string Name(UpdateKind kind) => kind switch
+    {
+        UpdateKind.Prefixes => "fix-prefixes",
+        UpdateKind.Ids => "find-ids",
+        _ => "refresh",
+    };
+
+    private void Say(ApplyOutcome outcome, string name, string? message) => output.WriteLine(outcome switch
+    {
+        ApplyOutcome.Done => $"  done     {name}",
+        ApplyOutcome.Changed => $"  SKIPPED  {name}: {message}",
+        _ => $"  FAILED   {name}: {message}",
+    });
+
+    private int Finish(IReadOnlyList<ApplyOutcome> results, int todo, bool needsALook)
+    {
+        output.WriteLine();
+        int Count(ApplyOutcome outcome) => results.Count(r => r == outcome);
+        output.WriteLine(todo == 0
+            ? "There was nothing to change."
+            : $"{Count(ApplyOutcome.Done)} done, {Count(ApplyOutcome.Changed)} skipped because they changed, {Count(ApplyOutcome.Failed)} failed.");
+        if (results.Count < todo)
+            output.WriteLine($"Stopped before the other {todo - results.Count}.");
+        return results.Count < todo || results.Any(r => r != ApplyOutcome.Done) || needsALook ? NeedsALook : Done;
+    }
 
     // ----------------------------------------------------------------------- //
     // Import

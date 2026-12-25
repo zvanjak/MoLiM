@@ -15,7 +15,7 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Reports`: the statistics, the search, their settings file and the output as a
   table, JSON or CSV. It only reads the database and lists files.
 - `Molim.Cli`: the program `molim`, with the commands `movies`, `series`, `import`,
-  `stats`, `search`, `unprocessed` and `prefixes`.
+  `stats`, `search`, `unprocessed`, `prefixes`, `fix-prefixes`, `find-ids` and `refresh`.
 - `Molim.ViewModels`: what the window does, without any user interface code, so that it
   can be tested.
 - `Molim.Desktop`: the window (WPF, Windows only), with LiMetA's colours.
@@ -71,6 +71,23 @@ as MoLiM wrote it, never overwrites anything, and changes nothing when something
 way. Changes from before MoLiM had Undo get their old names back too, but keep their text
 files: the older logs do not say what was in them.
 
+"Update titles" changes many titles at once: all in the shown folder and its groups, or the
+selected ones (Ctrl or Shift and a click, then a right-click):
+
+- Fix prefixes: only the prefix changes, so that it fits the rating in the name.
+- Find missing IMDb ids: looks up titles whose text file is missing or has no id. A result with
+  another title or year is marked and not ticked; Analyze corrects it.
+- Refresh data: gets the data again by IMDb id, the oldest first, for titles last saved more
+  than so many months ago. A new rating changes the name too, which can be switched off.
+
+Each shows a list first. Only what is ticked changes, after a question that names the folder and
+the number, and without another lookup. A result without a rating, cast or seasons is not used,
+and a text file with lines that MoLiM does not know is left alone. Lookups pause a second between
+titles and can be stopped. When the daily limit of OMDb is reached (1,000 lookups for a free key)
+they stop by themselves, what was found can be applied, and the next run goes on with the rest.
+Undo offers the whole run as well as each title in it, and puts back the old text files exactly:
+they are kept next to the log of the changes.
+
 "Statistics" (Ctrl+2; Ctrl+1 goes back to the folders) counts the titles of all sources, or of
 one source or a folder in it, for movies, series or both:
 
@@ -80,7 +97,7 @@ one source or a folder in it, for movies, series or both:
   see the titles.
 - Sizes: the title folders and the files of 1 GB or more. Measured only when you press Measure.
 - To fix: what has no title or no data, what is missing in the text files, and prefixes that
-  do not fit the rating. MoLiM only lists them.
+  do not fit the rating. With one source chosen, a button opens the updates below for them.
 
 A double-click or Enter on a title opens it in Folders. "Save as CSV" saves a table as it is
 shown, for Excel, but never in a source folder.
@@ -117,6 +134,14 @@ plan. To look at a preview first and then do exactly that, without new lookups, 
 ```powershell
 dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder" --plan plan.json
 dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder" --plan plan.json --apply
+```
+
+The same for many titles that have a name already:
+
+```powershell
+dotnet run --project dotnet\Molim.Cli -- fix-prefixes "D:\Some folder"
+dotnet run --project dotnet\Molim.Cli -- find-ids "D:\Some folder"
+dotnet run --project dotnet\Molim.Cli -- refresh "D:\Some folder" --older-than 6
 ```
 
 `--help` shows everything. Exit codes: 0 all done, 1 done but something needs a look,
@@ -157,7 +182,8 @@ which Git ignores, and put in your own folders and names. No file is used unless
 Every change is a line of JSON in the log, written before the change starts. To undo
 a run, go from the last line to the first and leave out the ids that also have a line
 with `failed` or `undone`: move and rename back from `to` to `from`, and delete the
-file of each `write` and the empty folder of each `create`.
+file of each `write` and the empty folder of each `create`. A `replace` has the old file in
+the folder with the name of the log and `-old`: put it back under `from`.
 
 ## API keys
 
@@ -185,6 +211,19 @@ In the lookups:
   most. The Python version waits up to six hours.
 - A series without a title finds nothing, where the Python version stops with an
   error. The id "tt" finds nothing, where the Python version asks for `tt0000000`.
+
+- A result without the data of TMDb, because TMDb could not be asked, is not kept in the
+  cache. The Python version keeps it for 30 days.
+
+In the updates (`folderReapplyUnderscoreRating`, `folderRecheckDataWithIMDB` and
+`reprocessFolderIMDBData`):
+
+- There is a preview, and undo. The Python version changes the folders at once.
+- Titles in groups are included, and series are refreshed too.
+- A rating below 6 without `zzz_` is a wrong prefix.
+- An incomplete result never takes the place of a text file, and what somebody added after
+  "Saved on" stays.
+- A refresh also changes the rating and the prefix in the name, unless that is switched off.
 
 In the import:
 

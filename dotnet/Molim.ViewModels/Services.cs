@@ -21,6 +21,9 @@ public interface IDesktop
 
     /// <summary>The same for undo.</summary>
     void ShowUndo(UndoViewModel undo);
+
+    /// <summary>The same for changing many titles.</summary>
+    void ShowUpdate(UpdateViewModel update);
 }
 
 /// <summary>Makes the lookups for the window.</summary>

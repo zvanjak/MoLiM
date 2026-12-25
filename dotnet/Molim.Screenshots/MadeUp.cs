@@ -67,6 +67,34 @@ internal static class MadeUp
         return films;
     }
 
+    /// <summary>Titles for the three updates: wrong prefixes, missing ids, and old ratings.</summary>
+    public static string ToUpdate(string library, MadeUpLookups lookups)
+    {
+        Directory.CreateDirectory(library);
+        for (var i = 0; i < Movies.Length; i++)
+        {
+            var (title, year, rating, genres, director) = Movies[i];
+            var movie = Movie(title, year, rating, genres, director);
+            movie.ImdbId = $"tt{i + 1:0000000}";
+            var name = FolderNames.ForMovie(movie).TrimEnd();
+            if (i is 1 or 4 or 7 or 9)
+                name = (i == 4 ? "_" : "") + name.TrimStart('_', 'z');
+            var folder = i == 9 ? Directory.CreateDirectory(Path.Combine(library, "__Đurđa Primjer")).FullName : library;
+            Directory.CreateDirectory(Path.Combine(folder, name));
+            File.WriteAllText(Path.Combine(folder, name, "video.mkv"), "made up");
+            if (i is not (2 or 5 or 8 or 11))
+                TitleFiles.WriteMovie(movie, folder, name, Saved);
+            var now = Movie(title, year, Math.Round(rating + (i % 3 - 1) * 0.3, 1), genres, director);
+            (now.ImdbId, now.Votes) = (movie.ImdbId, 48_213 + 1_777 * i);
+            lookups.ById[movie.ImdbId] = now;
+            var found = Movie(i == 5 ? "Dva kišobrana i pas" : title, i == 8 ? 2006 : year, now.Rating, genres, director);
+            (found.ImdbId, found.Votes) = (now.ImdbId, now.Votes);
+            if (i != 11)
+                lookups.ByTitle[title] = found;
+        }
+        return library;
+    }
+
     private static readonly string[] First = ["Ana", "Ivo", "Žarko", "Đurđa", "Čedo", "Mia", "Šime", "Ćiril", "Jane", "Alex", "Luka", "Nives"];
     private static readonly string[] Last = ["Primjer", "Uzorak", "Izmišljeni", "Nitko", "Žarić", "Šimunić-Primjer", "Example", "Sample"];
     private static readonly string[] Words = ["Šuma", "Most", "Tišina", "Žaba", "Lighthouse", "Kiša", "Otok", "Čuvar", "Winter", "Vlak", "Đerdan", "Clock"];
@@ -134,6 +162,24 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
 {
     private Action<LookupException> _failed = _ => { };
 
+    public Dictionary<string, MovieData> ById { get; } = [];
+    public Dictionary<string, MovieData> ByTitle { get; } = [];
+
+    /// <summary>Answers until the daily limit is reached.</summary>
+    public int Left { get; set; } = int.MaxValue;
+
+    public async Task<MovieData?> RefreshMovieAsync(string imdbId, string name, CancellationToken cancel = default)
+    {
+        if (Slow && Left < 6)
+            await Task.Delay(Timeout.Infinite, cancel);
+        if (Left-- > 0)
+            return ById.GetValueOrDefault(imdbId);
+        _failed(new LookupLimitException("The daily limit of OMDb is reached. A free key has 1,000 lookups a day."));
+        return null;
+    }
+
+    public Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult<SeriesData?>(MadeUp.Series(name));
+
     public bool Offline { get; set; }
     public bool Slow { get; set; }
 
@@ -152,6 +198,8 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
             _failed(new LookupException("OMDb request failed: the name of the service cannot be resolved"));
             return null;
         }
+        if (ByTitle.Count > 0)
+            return ByTitle.GetValueOrDefault(title);
         return title.StartsWith("Nepoznat", StringComparison.Ordinal) ? null : MadeUp.Movie(title, year, 7.8, "Sci-Fi, Adventure, ", "Đurđa Primjer");
     }
 

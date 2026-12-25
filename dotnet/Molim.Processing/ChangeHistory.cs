@@ -5,7 +5,14 @@ using System.Text.Json;
 namespace Molim.Processing;
 
 /// <summary>One line of a <see cref="ChangeLog"/> that says what was done.</summary>
-internal sealed record LogStep(int Id, DateTimeOffset Time, string Action, string Path, string From, string To, string? Sha256, int? Undoes);
+internal sealed record LogStep(int Id, DateTimeOffset Time, string Action, string Path, string From, string To, string? Sha256, int? Undoes)
+{
+    /// <summary>The replaced file: its hash, when it was written, and the name of its copy beside the log.</summary>
+    public string? OldSha256 { get; init; }
+
+    public DateTime Written { get; init; }
+    public string Backup { get; init; } = "";
+}
 
 /// <summary>What an earlier run did with one title, from its log.</summary>
 public sealed record RecordedChange
@@ -26,6 +33,9 @@ public sealed record RecordedChange
 
     public required bool IsUndone { get; init; }
 
+    /// <summary>It gave the folder another name, or moved files into it. Otherwise only text files changed.</summary>
+    public required bool IsRenamed { get; init; }
+
     /// <summary>What is still to be put back, in the order in which it was done.</summary>
     internal IReadOnlyList<LogStep> Steps { get; init; } = [];
 }
@@ -34,6 +44,7 @@ public sealed record RecordedChange
 public static class ChangeHistory
 {
     /// <summary>The recent changes, the newest first. A log that cannot be read is left out.</summary>
+    /// <param name="most">No further log is read after so many. The changes of one log always come together.</param>
     public static IReadOnlyList<RecordedChange> Read(string logFolder, int most = 50)
     {
         var changes = new List<RecordedChange>();
@@ -59,7 +70,7 @@ public static class ChangeHistory
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
         }
-        return [.. changes.OrderByDescending(c => c.Time).Take(most)];
+        return [.. changes.GroupBy(c => c.LogPath).OrderByDescending(l => l.Max(c => c.Time)).SelectMany(l => l.OrderByDescending(c => c.Time))];
     }
 
     /// <summary>The changes in one log, without what failed or what the run itself has put back.</summary>
@@ -84,8 +95,9 @@ public static class ChangeHistory
         foreach (var group in steps.Where(s => s.Undoes is null).GroupBy(FolderOf, StringComparer.Ordinal))
         {
             var all = group.ToList();
-            // A text file or an empty folder alone is no change of a title.
-            if (!all.Any(IsMain))
+            var isMain = MainOf(all);
+            // An empty folder alone is no change of a title.
+            if (!all.Any(isMain))
                 continue;
             Check(group.Key, all, path);
             var name = Path.GetFileName(group.Key);
@@ -95,7 +107,7 @@ public static class ChangeHistory
             {
                 LogPath = path, Time = all[0].Time, Root = Path.GetDirectoryName(group.Key)!, OldName = name, NewName = newName,
                 Title = LibraryPlanner.IsProcessed(newName) ? LibraryContents.Titled(newName).Title : newName,
-                IsUndone = !left.Any(IsMain), Steps = left,
+                IsRenamed = all.Any(s => s.Action is "rename" or "move"), IsUndone = !left.Any(isMain), Steps = left,
             });
         }
         return changes;
@@ -103,13 +115,18 @@ public static class ChangeHistory
 
     internal static int LastId(string text) => Parse(text, "").LastId;
 
-    private static bool IsMain(LogStep step) => step.Action is "rename" or "move";
+    /// <summary>The steps without which there is no change any more: new text files count only when there is nothing else.</summary>
+    private static Func<LogStep, bool> MainOf(List<LogStep> steps)
+    {
+        Func<LogStep, bool> main = s => s.Action is "rename" or "move" or "replace";
+        return steps.Any(main) ? main : s => s.Action == "write";
+    }
 
     /// <summary>The folder of the title, with the name that it had before it was renamed.</summary>
     private static string FolderOf(LogStep step) => step.Action switch
     {
         "create" => step.Path,
-        "write" => Path.GetDirectoryName(step.Path) ?? "",
+        "write" or "replace" => Path.GetDirectoryName(step.Path) ?? "",
         "move" => Path.GetDirectoryName(step.To) ?? "",
         _ => step.From,
     };
@@ -136,7 +153,11 @@ public static class ChangeHistory
                 string Text(string name) => root.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
                 steps.Add(new LogStep(
                     id, DateTimeOffset.Parse(Text("time"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), Text("action"), Text("path"), Text("from"), Text("to"),
-                    Text("sha256") is { Length: > 0 } hash ? hash : null, root.TryGetProperty("undoes", out var undoes) ? undoes.GetInt32() : null));
+                    Text("sha256") is { Length: > 0 } hash ? hash : null, root.TryGetProperty("undoes", out var undoes) ? undoes.GetInt32() : null)
+                {
+                    OldSha256 = Text("old") is { Length: > 0 } old ? old : null, Backup = Text("backup"),
+                    Written = Text("written") is { Length: > 0 } written ? DateTime.Parse(written, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) : default,
+                });
             }
         }
         catch (Exception e) when (e is JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
@@ -157,6 +178,7 @@ public static class ChangeHistory
             {
                 "create" => s.Path == folder,
                 "write" => In(s.Path, folder),
+                "replace" => In(s.Path, folder) && In(s.From, folder) && WindowsNames.IsPlain(s.Backup) && s is { Sha256: not null, OldSha256: not null },
                 "move" => In(s.From, root) && In(s.To, folder) && Path.GetFileName(s.From) == Path.GetFileName(s.To),
                 "rename" => In(s.To, root),
                 _ => false,

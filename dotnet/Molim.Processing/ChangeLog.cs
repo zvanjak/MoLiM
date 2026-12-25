@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -12,15 +13,19 @@ namespace Molim.Processing;
 /// {"id":2,"time":"...","action":"move","from":"D:\\Films\\Heat.1995.mkv","to":"D:\\Films\\Heat.1995\\Heat.1995.mkv"}
 /// {"id":3,"time":"...","action":"write","path":"D:\\Films\\Heat.1995\\Film data - Heat (1995).txt","sha256":"..."}
 /// {"id":4,"time":"...","action":"rename","from":"D:\\Films\\Heat.1995","to":"D:\\Films\\__Heat  (1995) ..."}
+/// {"id":5,"time":"...","action":"replace","from":"...\\old.txt","path":"...\\new.txt","sha256":"...","old":"...","written":"...","backup":"5.txt"}
 /// {"id":4,"failed":"..."}
 /// {"id":3,"undone":true}
-/// {"id":5,"time":"...","action":"rename","from":"D:\\Films\\__Heat  (1995) ...","to":"D:\\Films\\Heat.1995","undoes":4}
+/// {"id":6,"time":"...","action":"rename","from":"D:\\Films\\__Heat  (1995) ...","to":"D:\\Films\\Heat.1995","undoes":4}
 /// </code>
 /// A line is on the disk before its change starts, so that no change can be missing. To undo, go from the last
 /// line to the first, without the ids that failed or that the run itself has undone: move and rename back, and
 /// delete the file of each "write" and the empty folder of each "create". <see cref="ChangeUndoer"/> does that, and
 /// adds lines with "undoes", the id of what they put back; its actions "delete" and "remove" are for a file and for
-/// an empty folder. Older logs have no "sha256", the hash of the file as it was written.
+/// an empty folder. "replace" gives a text file new content and perhaps another name; "sha256" is of the new content,
+/// "old" of the old one, "written" is when the old one was written, and "backup" is its copy in the folder beside the
+/// log that has the name of the log with "-old". "restore" puts it back, and "keep" says that an undo left the new one,
+/// because somebody changed it. Older logs have no "sha256", the hash of the file as it was written.
 /// </summary>
 internal sealed class ChangeLog : IDisposable
 {
@@ -29,6 +34,10 @@ internal sealed class ChangeLog : IDisposable
     private readonly FileStream _file;
     private readonly TimeProvider _time;
     private int _id;
+
+    /// <summary>Where the old versions of replaced files are, for the log with this path.</summary>
+    public static string BackupFolder(string logPath) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(logPath))!, Path.GetFileNameWithoutExtension(logPath) + "-old");
 
     /// <summary>Opens an existing log to add to it. Nobody else can write to it meanwhile.</summary>
     /// <exception cref="ProcessingException">It cannot be opened.</exception>
@@ -83,6 +92,20 @@ internal sealed class ChangeLog : IDisposable
 
     public int WriteFile(string path, byte[] content, Action change) =>
         Run(id => new { id, time = Now(), action = "write", path, sha256 = HashOf(content) }, change);
+
+    /// <summary>First keeps a copy of the old file, and then makes the change.</summary>
+    public int Replace(string from, string path, byte[] old, DateTime written, byte[] content, Action change)
+    {
+        var folder = BackupFolder(_file.Name);
+        var backup = string.Create(CultureInfo.InvariantCulture, $"{_id + 1}.txt");
+        Directory.CreateDirectory(folder);
+        using (var file = new FileStream(Path.Combine(folder, backup), FileMode.Create, FileAccess.Write))
+        {
+            file.Write(old);
+            file.Flush(flushToDisk: true);
+        }
+        return Run(id => new { id, time = Now(), action = "replace", from, path, sha256 = HashOf(content), old = HashOf(old), written = written.ToString("O", CultureInfo.InvariantCulture), backup }, change);
+    }
 
     public static string HashOf(byte[] content) => Convert.ToHexStringLower(SHA256.HashData(content));
 

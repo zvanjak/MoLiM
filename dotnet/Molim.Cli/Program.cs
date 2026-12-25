@@ -13,7 +13,7 @@ if (!Console.IsOutputRedirected)
 
 using var stop = new CancellationTokenSource();
 // An import can be stopped at once: the database then stays as it was. Processing ends the current folder first.
-if (args is ["movies" or "series", ..])
+if (args is ["movies" or "series" or "fix-prefixes" or "find-ids" or "refresh", ..])
 {
     Console.CancelKeyPress += (_, e) =>
     {

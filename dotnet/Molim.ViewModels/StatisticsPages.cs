@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Molim.Processing;
 using Molim.Reports;
 using Molim.Store;
 
@@ -292,8 +293,11 @@ public sealed partial class SizesViewModel : StatisticsPage
 /// <summary>What needs a look. MoLiM only lists it here and changes nothing.</summary>
 public sealed partial class ToFixViewModel : StatisticsPage
 {
-    internal ToFixViewModel(Func<string, Task> open) : base("To fix")
+    private readonly Func<UpdateKind, string, IReadOnlyList<string>, Task>? _fix;
+
+    internal ToFixViewModel(Func<string, Task> open, Func<UpdateKind, string, IReadOnlyList<string>, Task>? fix = null) : base("To fix")
     {
+        _fix = fix;
         ShownColumn folder = new("folder", "In", 0.7, IsShare: true, Part: PathPart.Parent);
         Lists =
         [
@@ -306,8 +310,32 @@ public sealed partial class ToFixViewModel : StatisticsPage
 
     public IReadOnlyList<TableViewModel> Lists { get; }
 
-    [ObservableProperty]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FixText), nameof(FixHint), nameof(OffersFix)), NotifyCanExecuteChangedFor(nameof(FixCommand))]
     public partial TableViewModel List { get; set; }
+
+    /// <summary>The one folder that the lists are about, or null for several sources.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FixHint)), NotifyCanExecuteChangedFor(nameof(FixCommand))]
+    public partial string? Root { get; internal set; }
+
+    private UpdateKind Fixes => List == Lists[2] ? UpdateKind.Prefixes : UpdateKind.Ids;
+
+    /// <summary>"Fix the prefixes…"</summary>
+    public string FixText => Fixes == UpdateKind.Prefixes ? "_Fix the prefixes…" : "_Find the IMDb ids…";
+
+    /// <summary>Not for folders that still need a title.</summary>
+    public bool OffersFix => Fixable.Count > 0;
+
+    public string FixHint => !OffersFix ? "Double-click a line to open it in Folders."
+        : Root is null ? "Choose one source folder at the top to fix what is in it. Double-click a line to open it in Folders."
+        : "First shows what would change. Double-click a line to open it in Folders.";
+
+    // What needs a title is for Analyze, one by one.
+    private List<string> Fixable => [.. List.Rows.Select(r => r.Folder).OfType<string>().Where(f => LibraryPlanner.IsProcessed(Path.GetFileName(f)))];
+
+    private bool CanFix => OffersFix && _fix is not null && Root is not null;
+
+    [RelayCommand(CanExecute = nameof(CanFix))]
+    private Task FixAsync() => _fix!(Fixes, Root!, Fixable);
 
     partial void OnListChanged(TableViewModel oldValue, TableViewModel newValue)
     {
@@ -323,6 +351,9 @@ public sealed partial class ToFixViewModel : StatisticsPage
         {
             foreach (var (i, list) in Lists.Index())
                 list.Load(tables[i], rows[i]);
+            OnPropertyChanged(nameof(OffersFix));
+            OnPropertyChanged(nameof(FixHint));
+            FixCommand.NotifyCanExecuteChanged();
         };
     }
 }

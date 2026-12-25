@@ -185,6 +185,7 @@ internal static class Program
             window.Close();
             MadeUp.Undo(films);
             await StatisticsAsync(root, theme, dark);
+            await UpdatesAsync(root, theme, dark);
         }
 
         // Many titles: the list must stay quick.
@@ -230,6 +231,111 @@ internal static class Program
         await Settle(0);
         Console.WriteLine($"5000 titles: the statistics open after a restart in {clock.ElapsedMilliseconds} ms");
         big.Close();
+    }
+
+    /// <summary>The three updates, with their question, the daily limit and the undo of a whole run.</summary>
+    private static async Task UpdatesAsync(string root, string theme, bool dark)
+    {
+        var lookups = new MadeUpLookups();
+        var library = MadeUp.ToUpdate(Path.Combine(root, theme, "Films"), lookups);
+        var data = Path.Combine(root, "updates-" + theme);
+        new SettingsStore(data).Save(new AppSettings { Sources = [library], DarkTheme = dark });
+        var (window, main, desktop) = Open(data, lookups, dark, 1240, 760);
+        await main.Pending;
+        await Settle();
+        var button = (Button)window.FindName("UpdateButton");
+        button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        await Settle();
+        var menu = button.ContextMenu!;
+        Expect(menu.Items.OfType<MenuItem>().All(i => i.IsEnabled), "update menu", "a command is not enabled");
+        Save(window, "update-menu-" + theme, menu, button.TransformToAncestor(window).Transform(new Point(0, button.ActualHeight)));
+        menu.IsOpen = false;
+
+        desktop.Update = async dialog =>
+        {
+            var update = (UpdateViewModel)dialog.DataContext;
+            await update.Pending;
+            await Settle();
+            Save(dialog, "fix-prefixes-" + theme);
+            update.AskCommand.Execute(null);
+            await Settle();
+            Expect(dialog.FindName("BackButton") is Button { IsDefault: true, IsVisible: true } && dialog.FindName("ApplyButton") is Button { IsDefault: false }, "question", "the answer that changes nothing is not the default");
+            Save(dialog, "fix-prefixes-question-" + theme);
+            await update.ApplyCommand.ExecuteAsync(null);
+            await Settle();
+            Expect(update.Changed == 4, "prefixes", $"{update.Changed} changed");
+            update.CloseCommand.Execute(null);
+        };
+        await main.UpdateFolderCommand.ExecuteAsync(Processing.UpdateKind.Prefixes);
+        await Settle();
+        if (!dark)
+            Save(window, "after-prefixes-light");
+
+        desktop.Show = async dialog =>
+        {
+            await Settle(700);
+            if (!dark)
+                Save(dialog, "find-ids-analyze-light");
+            ((AnalyzeViewModel)dialog.DataContext).CloseCommand.Execute(null);
+        };
+        desktop.Update = async dialog =>
+        {
+            var update = (UpdateViewModel)dialog.DataContext;
+            await update.LookUpCommand.ExecuteAsync(null);
+            update.SelectedRow = update.Rows[0];
+            await Settle();
+            Save(dialog, "find-ids-" + theme);
+            update.AnalyzeCommand.Execute(null);
+            update.CloseCommand.Execute(null);
+        };
+        await main.UpdateFolderCommand.ExecuteAsync(Processing.UpdateKind.Ids);
+
+        desktop.Update = async dialog =>
+        {
+            var update = (UpdateViewModel)dialog.DataContext;
+            update.Age = update.Ages[^1];
+            await Settle();
+            if (!dark)
+                Save(dialog, "refresh-start-light");
+            (lookups.Slow, lookups.Left) = (true, 8);
+            var running = update.LookUpCommand.ExecuteAsync(null);
+            await Settle(500);
+            if (!dark)
+                Save(dialog, "refresh-running-light");
+            update.StopCommand.Execute(null);
+            await running;
+            (lookups.Slow, lookups.Left) = (false, 6);
+            await update.LookUpCommand.ExecuteAsync(null);
+            await Settle();
+            Save(dialog, "refresh-limit-" + theme);
+            update.SelectedRow = update.Rows.Last(r => r.IsTicked);
+            update.AskCommand.Execute(null);
+            var last = Path.Combine(update.Rows.Last(r => r.IsTicked).Path, "video.mkv");
+            using (File.Open(last, FileMode.Open, FileAccess.Read, FileShare.Read))
+                await update.ApplyCommand.ExecuteAsync(null);
+            await Settle();
+            Save(dialog, "refresh-done-" + theme);
+            (dialog.Width, dialog.Height) = (720, 560);
+            await Settle();
+            if (!dark)
+                Save(dialog, "refresh-small-light");
+            update.CloseCommand.Execute(null);
+        };
+        await main.UpdateFolderCommand.ExecuteAsync(Processing.UpdateKind.Refresh);
+
+        desktop.Undo = async dialog =>
+        {
+            var undo = (UndoViewModel)dialog.DataContext;
+            await undo.Pending;
+            await Settle();
+            Save(dialog, "undo-all-" + theme);
+            await undo.ApplyCommand.ExecuteAsync(null);
+        };
+        await main.UndoCommand.ExecuteAsync(null);
+        await Settle();
+        if (!dark)
+            Save(window, "after-undo-all-light");
+        window.Close();
     }
 
     /// <summary>Each view of the statistics, with some 240 titles in groups and in two sources.</summary>
@@ -295,8 +401,11 @@ internal static class Program
 
         statistics.Page = statistics.ToFix;
         await Picture("statistics-to-fix");
+        statistics.Scope = statistics.Scopes[1];
         statistics.ToFix.List = statistics.ToFix.Lists[2];
         await Picture("statistics-wrong-prefix", always: false);
+        statistics.Scope = statistics.Scopes[0];
+        await statistics.Pending;
 
         // Small, and with a notice.
         (window.Width, window.Height) = (960, 540);
@@ -342,7 +451,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { IsDark = dark };
+        var main = new MainViewModel(data, desktop, lookups) { IsDark = dark, Pace = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);
@@ -400,6 +509,10 @@ internal static class Program
         public string? PickNewFile(string title, string name) => Saved;
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) => Theme.Use(dark);
+
+        public Func<UpdateWindow, Task> Update { get; set; } = _ => Task.CompletedTask;
+
+        public void ShowUpdate(UpdateViewModel update) => ShowHidden(new UpdateWindow { DataContext = update }, Update, () => update.Problem);
 
         public Func<UndoWindow, Task> Undo { get; set; } = _ => Task.CompletedTask;
 

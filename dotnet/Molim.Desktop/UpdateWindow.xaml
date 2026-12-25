@@ -1,0 +1,124 @@
+<Window x:Class="Molim.Desktop.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Molim.Desktop"
+        Title="{Binding Heading, StringFormat={}{0} - MoLiM}" Width="1120" Height="680" MinWidth="720" MinHeight="560" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{StaticResource MolimWindow}">
+  <Window.Resources>
+    <local:ShowConverter x:Key="Show" />
+    <Style x:Key="Trimmed" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+  </Window.Resources>
+  <DockPanel>
+    <!-- What to do, and with what. -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,14,20,12">
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" FontSize="17" TextTrimming="CharacterEllipsis" ToolTip="{Binding Root}" />
+        <TextBlock Text="{Binding Explanation}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,3,0,0" />
+        <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsLookup, Converter={StaticResource Show}}">
+          <StackPanel Orientation="Horizontal" Margin="0,0,18,0" Visibility="{Binding IsRefresh, Converter={StaticResource Show}}">
+            <Label Target="{Binding ElementName=AgeList}" VerticalAlignment="Center" Padding="0,0,8,0" Foreground="{DynamicResource InkBrush}">Last _saved</Label>
+            <ComboBox x:Name="AgeList" ItemsSource="{Binding Ages}" SelectedItem="{Binding Age}" DisplayMemberPath="Name" IsEnabled="{Binding CanChoose}" MinWidth="190" AutomationProperties.Name="When the data was last saved" />
+          </StackPanel>
+          <Button x:Name="LookUpButton" Content="_Look up" Command="{Binding LookUpCommand}" MinWidth="90" Margin="0,0,18,0" ToolTip="Only looks. Nothing in your folders changes." />
+          <CheckBox Content="Also _rename the folders" IsChecked="{Binding RenameToo}" IsEnabled="{Binding CanChoose}" VerticalAlignment="Center"
+                    ToolTip="When the rating or its prefix in the name no longer fits. Without it only the text files change." />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- The question. -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+      <Grid>
+        <DockPanel Visibility="{Binding IsAsking, Converter={StaticResource Show}, ConverterParameter=not}">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="StopButton" Content="_Stop" Command="{Binding StopCommand}" MinWidth="90" Visibility="{Binding IsBusy, Converter={StaticResource Show}}"
+                    ToolTip="Ends after the title that it is at" />
+            <Button x:Name="CloseButton" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" MinWidth="90" Margin="10,0,0,0" />
+            <Button x:Name="AskButton" Content="{Binding AskText}" Command="{Binding AskCommand}" Style="{StaticResource AccentButton}" MinWidth="150" Margin="10,0,0,0" Visibility="{Binding HasPreview, Converter={StaticResource Show}}" />
+          </StackPanel>
+          <TextBlock Text="Nothing changes until you say so." Style="{StaticResource Subtle}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+        </DockPanel>
+        <DockPanel Visibility="{Binding IsAsking, Converter={StaticResource Show}}">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="BackButton" Content="_No, go back" Command="{Binding BackCommand}" IsCancel="True" IsDefault="True" MinWidth="110" Margin="0,0,10,0" />
+            <Button x:Name="ApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource AccentButton}" MinWidth="150" />
+          </StackPanel>
+          <TextBlock Text="{Binding Question}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+        </DockPanel>
+      </Grid>
+    </Border>
+
+    <DockPanel Margin="20,10,14,6">
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,6,8" Visibility="{Binding IsBusy, Converter={StaticResource Show}}">
+        <ProgressBar IsIndeterminate="{Binding IsCounting}" Maximum="{Binding ProgressTotal}" Value="{Binding ProgressDone, Mode=OneWay}" AutomationProperties.Name="Progress" />
+        <TextBlock Text="{Binding Progress}" Style="{StaticResource Subtle}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+      </StackPanel>
+      <ContentControl DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,6,8" />
+      <ContentControl DockPanel.Dock="Top" Style="{StaticResource DoneBanner}" Content="{Binding Done}" ToolTip="{Binding LogPath}" Margin="0,0,6,8" />
+      <ContentControl DockPanel.Dock="Top" Style="{StaticResource WarnBanner}" Content="{Binding Notice}" Margin="0,0,6,8" />
+
+      <!-- The preview. -->
+      <DockPanel Visibility="{Binding HasPreview, Converter={StaticResource Show}}">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,6,6">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Content="Analy_ze…" Command="{Binding AnalyzeCommand}" Margin="0,0,8,0" Visibility="{Binding IsIds, Converter={StaticResource Show}}"
+                    ToolTip="Look at the selected title, and correct its title or year (F2, or double-click)" ToolTipService.ShowOnDisabled="True" />
+            <Button Content="Tick _all" Command="{Binding TickAllCommand}" Margin="0,0,8,0" ToolTip="Not those that may be the wrong title" />
+            <Button Content="Tick n_one" Command="{Binding TickNoneCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+        <!-- The selected line in full. -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,6,0" Visibility="{Binding SelectedRow, Converter={StaticResource Show}}">
+          <TextBlock TextWrapping="Wrap"><Run Text="Now:" Foreground="{DynamicResource MutedInkBrush}" /> <Run Text="{Binding SelectedRow.Name, Mode=OneWay}" /></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding SelectedRow.NewName, Converter={StaticResource Show}}"><Run Text="New:" Foreground="{DynamicResource MutedInkBrush}" /> <Run Text="{Binding SelectedRow.NewName, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding SelectedRow.Note}" Visibility="{Binding SelectedRow.Note, Converter={StaticResource Show}}" />
+        </StackPanel>
+        <Grid>
+          <DataGrid x:Name="RowList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" CanUserSortColumns="False" AutomationProperties.Name="Titles" PreviewKeyDown="OnListKey" MouseDoubleClick="OnListDoubleClick">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Width="38" MinWidth="38" CanUserResize="False">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <CheckBox IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanTick}" Focusable="False" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}"
+                              Visibility="{Binding HasTick, Converter={StaticResource Show}}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Name now" Binding="{Binding Name, Mode=OneWay}" Width="4*" MinWidth="110">
+                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Trimmed}"><Setter Property="ToolTip" Value="{Binding Path}" /></Style></DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="FoundColumn" Header="Found" Binding="{Binding Found, Mode=OneWay}" Width="2.4*" MinWidth="90">
+                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Trimmed}"><Setter Property="ToolTip" Value="{Binding Update.ImdbId}" /><Setter Property="FontWeight" Value="SemiBold" /></Style></DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn x:Name="RatingColumn" Header="Rating" Binding="{Binding Rating, Mode=OneWay}" Width="92" />
+              <DataGridTextColumn x:Name="VotesColumn" Header="Votes" Binding="{Binding Votes, Mode=OneWay}" Width="156" />
+              <DataGridTextColumn Header="New name" Binding="{Binding NewName, Mode=OneWay}" Width="4*" MinWidth="110">
+                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Trimmed}"><Setter Property="ToolTip" Value="{Binding NewName}" /></Style></DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTemplateColumn Header="Status" Width="98">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border x:Name="Pill" CornerRadius="9" Padding="8,2" HorizontalAlignment="Left" Background="{DynamicResource LinkTint}" Visibility="{Binding Status, Converter={StaticResource Show}}">
+                      <TextBlock x:Name="Text" Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource LinkInkBrush}" />
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarnTint}" />
+                        <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource WarnInkBrush}" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn x:Name="NoteColumn" Header="Note" Binding="{Binding Note, Mode=OneWay}" Width="3*" MinWidth="90">
+                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Trimmed}"><Setter Property="ToolTip" Value="{Binding Note}" /></Style></DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Subtle}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        </Grid>
+      </DockPanel>
+    </DockPanel>
+  </DockPanel>
+</Window>

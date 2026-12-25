@@ -18,6 +18,9 @@ public sealed class LookupGoldenTests : IDisposable
     /// </summary>
     private static readonly HashSet<string> KnownDifferences = ["series, no title", "id 'tt'"];
 
+    // Python keeps a result without the data of TMDb for 30 days when TMDb could not be asked. Here the next lookup asks again.
+    private static readonly HashSet<string> NotKept = ["TMDb 401", "TMDb 500", "TMDb not JSON", "series, TMDb down"];
+
     private static readonly JsonNode Golden = JsonNode.Parse(File.ReadAllBytes(
         Environment.GetEnvironmentVariable("MOLIM_LOOKUP_GOLDEN") is { Length: > 0 } path
             ? path
@@ -69,6 +72,13 @@ public sealed class LookupGoldenTests : IDisposable
             }
             Check("requests", lookup["requests"], Requests(http.Requests.Take(count)));
             Check("result", lookup["result"], first);
+            if (NotKept.Contains(name))
+            {
+                Check("result again", lookup["result"], second);
+                Check("requests again", Requests(http.Requests.Take(count)), Requests(http.Requests.Skip(count)));
+                Assert.False(Directory.Exists(cache) && Directory.EnumerateFiles(cache).Any());
+                continue;
+            }
             Check("requests again", lookup["requestsAgain"], Requests(http.Requests.Skip(count)));
             Check("result again", lookup["resultAgain"], second);
             CheckCache(lookup["cache"]!.AsObject(), cache, Check);

@@ -401,6 +401,7 @@ public sealed class WindowTests : IDisposable
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Dialog(analyze);
         public void ShowUndo(UndoViewModel undo) => Assert.Fail("no undo was expected");
+        public void ShowUpdate(UpdateViewModel update) => Assert.Fail("no update was expected");
     }
 
     private sealed class FakeLookupSource : ILookupSource, ITitleLookup
@@ -428,6 +429,8 @@ public sealed class WindowTests : IDisposable
         }
 
         public Task<SeriesData?> FindSeriesAsync(string title, CancellationToken cancel = default) => Fake.FindSeriesAsync(title, cancel);
+        public Task<MovieData?> RefreshMovieAsync(string imdbId, string name, CancellationToken cancel = default) => Fake.RefreshMovieAsync(imdbId, name, cancel);
+        public Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default) => Fake.RefreshSeriesAsync(imdbId, name, cancel);
         public string Redact(string text) => text;
         public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(null);
     }

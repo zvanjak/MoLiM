@@ -37,7 +37,7 @@ public sealed partial class MainViewModel : ObservableObject
         _logFolder = Path.Combine(dataFolder, "logs");
         _read = read ?? LibraryContents.Read;
 
-        Statistics = new StatisticsViewModel(dataFolder, desktop, () => [.. Sources?.Select(s => s.Path) ?? []], OpenTitleAsync, time);
+        Statistics = new StatisticsViewModel(dataFolder, desktop, () => [.. Sources?.Select(s => s.Path) ?? []], OpenTitleAsync, FixListedAsync, time);
 
         var settings = _settings.Load(out var problem);
         Problem = problem;
@@ -100,12 +100,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool HasNoSources => Sources.Count == 0;
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(UpdateFolderCommand))]
     [NotifyPropertyChangedFor(nameof(Notice), nameof(FolderName), nameof(Folder))]
     public partial SourceRow? SelectedSource { get; set; }
 
     /// <summary>A folder inside the source that is shown in its place, because a title in it was opened; otherwise null.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderName), nameof(Folder))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderName), nameof(Folder), nameof(Notice)), NotifyCanExecuteChangedFor(nameof(UpdateFolderCommand))]
     public partial string? Group { get; private set; }
 
     /// <summary>The folder whose contents are shown.</summary>
@@ -204,7 +204,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<ItemRow> Items { get; private set; } = [];
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand), nameof(UpdateSelectedCommand))]
     public partial ItemRow? SelectedItem { get; set; }
 
     [ObservableProperty]
@@ -213,7 +213,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool OnlyUntitled { get; set; }
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(UpdateFolderCommand), nameof(UpdateSelectedCommand))]
     public partial bool IsReading { get; private set; }
 
     /// <summary>"120 titles, 3 need a title"</summary>
@@ -340,20 +340,77 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // ----------------------------------------------------------------------- //
+    // Many titles at once
+
+    /// <summary>The pause between two lookups; the tests need none.</summary>
+    internal TimeSpan Pace { get; init; } = UpdatePlanner.UsualPace;
+
+    /// <summary>All selected lines. The list in the window tells them, because a view model cannot be bound to them.</summary>
+    public IReadOnlyList<ItemRow> SelectedItems
+    {
+        get;
+        set
+        {
+            field = value;
+            UpdateSelectedCommand.NotifyCanExecuteChanged();
+        }
+    } = [];
+
+    private bool CanUpdateFolder => HasSource && !IsReading && !IsRoot;
+
+    /// <summary>For all titles in the shown folder, also those in its groups.</summary>
+    [RelayCommand(CanExecute = nameof(CanUpdateFolder))]
+    private Task UpdateFolderAsync(UpdateKind kind) => UpdateIn(kind, Folder!, FolderName!);
+
+    private Task UpdateIn(UpdateKind kind, string folder, string name) => UpdateAsync(kind, folder, $"All titles in {name}", cancel => UpdateScope.In(kind, folder, cancel: cancel));
+
+    private IReadOnlyList<ItemRow> Selection => SelectedItems.Count > 1 ? SelectedItems : SelectedItem is { } one ? [one] : [];
+
+    private bool CanUpdateSelected => !IsReading && !IsRoot && (IsGroup || (Selection.Count > 0 && Selection.All(r => r.Item.State == ItemState.Titled)));
+
+    /// <summary>For the selected titles, or for all titles in the selected group.</summary>
+    [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
+    private Task UpdateSelectedAsync(UpdateKind kind)
+    {
+        var (root, items) = (Folder!, Selection);
+        if (items is [{ Item.State: ItemState.Group } group])
+            return UpdateIn(kind, Path.Combine(root, group.Item.Name), $"{FolderName} › {group.Item.Name}");
+        var titles = items.Select(i => Path.Combine(root, i.Item.Name)).ToList();
+        return UpdateAsync(kind, root, $"{(titles.Count == 1 ? items[0].Title : $"{UpdateViewModel.Titles(titles.Count)} that you selected")} in {FolderName}", _ => new UpdateRequest(kind, root, titles));
+    }
+
+    /// <summary>For the titles in a list of the statistics.</summary>
+    private Task FixListedAsync(UpdateKind kind, string root, IReadOnlyList<string> titles) =>
+        UpdateAsync(kind, root, $"{UpdateViewModel.Titles(titles.Count)} from the list, in {Path.GetFileName(root)}", _ => new UpdateRequest(kind, root, titles));
+
+    private async Task UpdateAsync(UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope)
+    {
+        var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time) { Pace = Pace };
+        _desktop.ShowUpdate(update);
+        if (!update.HasChanged)
+            return;
+        await (Pending = ReadAsync(SelectedItem?.Item.Name));
+        await (PendingChanges = ReadChangesAsync());
+        DoneLog = update.LogPath;
+        Done = $"{UpdateViewModel.NameOf(kind)}: {UpdateViewModel.Titles(update.Changed)} changed.";
+        await Statistics.TitlesChangedAsync();
+    }
+
+    // ----------------------------------------------------------------------- //
     // Undo
 
     /// <summary>The last change that can still be undone, also from before a restart, or null.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(LastChangeText)), NotifyCanExecuteChangedFor(nameof(UndoCommand))]
     public partial ChangeRow? LastChange { get; private set; }
 
-    public string? LastChangeText => LastChange is { } last ? $"Last change: {last.Title}, {last.Time}" : null;
+    public string? LastChangeText => LastChange is { } last ? $"Last change: {last.Title}{(last.Run is null || last.What.Length == 0 ? "" : $" ({last.What})")}, {last.Time}" : null;
 
     private IReadOnlyList<ChangeRow> _changes = [];
 
     private async Task ReadChangesAsync()
     {
-        _changes = await Task.Run(() => ChangeHistory.Read(_logFolder).Select(c => new ChangeRow(c)).ToList());
-        LastChange = _changes.FirstOrDefault(c => !c.Change.IsUndone);
+        _changes = await Task.Run(() => ChangeRow.Of(ChangeHistory.Read(_logFolder)));
+        LastChange = _changes.FirstOrDefault(c => !c.IsUndone);
     }
 
     private bool CanUndo => LastChange is not null;
@@ -365,11 +422,20 @@ public sealed partial class MainViewModel : ObservableObject
         var undo = new UndoViewModel(_changes, LastChange!, _time);
         _desktop.ShowUndo(undo);
         await (PendingChanges = ReadChangesAsync());
+        if (undo.UndoneRun is { } run)
+        {
+            await (Pending = ReadAsync(SelectedItem?.Item.Name));
+            DoneLog = run.Count > 0 ? run[0].Title.Change.LogPath : null;
+            var problems = run.Where(t => t.Problem is not null).Select(t => $"{t.Title.Change.Title}: {t.Problem}").ToList();
+            Done = $"Undone: {UpdateViewModel.Titles(run.Count - problems.Count)} are as before.{(problems.Count > 0 ? $"\nNot undone:\n{ProblemText.Of(problems)}" : "")}";
+            await Statistics.TitlesChangedAsync();
+            return;
+        }
         if (undo.Undone is not { } plan)
             return;
         var isShown = await GoToAsync(plan.Change.Root, plan.Change.OldName);
         DoneLog = plan.Change.LogPath;
-        Done = $"Undone: \"{plan.Change.OldName}\" has its old name again{(isShown ? "" : $", in {plan.Change.Root}")}.{string.Concat(plan.Notes.Select(n => "\n" + n))}";
+        Done = $"Undone: \"{plan.Change.OldName}\" has its old {(plan.Change.IsRenamed ? "name" : "text file")} again{(isShown ? "" : $", in {plan.Change.Root}")}.{string.Concat(plan.Notes.Select(n => "\n" + n))}";
         await Statistics.TitlesChangedAsync();
     }
 

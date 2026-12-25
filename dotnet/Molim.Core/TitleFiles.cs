@@ -10,6 +10,8 @@ namespace Molim.Core;
 /// </summary>
 public static class TitleFiles
 {
+    private static readonly Encoding Cp1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+
     // Fails on bytes that are not UTF-8 instead of replacing them.
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
@@ -158,6 +160,24 @@ public static class TitleFiles
 
     // Python turns every \n into \r\n, also one that already follows a \r in a plot.
     private static string WithLineEndings(StringBuilder text) => text.Replace("\n", "\r\n").ToString();
+
+    /// <summary>The text of a file, also of one from before MoLiM wrote UTF-8; null when it is neither.</summary>
+    internal static string? Decode(byte[] bytes)
+    {
+        string text;
+        try
+        {
+            text = Utf8.GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            // .NET reads the five bytes that cp1252 does not define too.
+            if (bytes.Any(b => b is 0x81 or 0x8d or 0x8f or 0x90 or 0x9d))
+                return null;
+            text = Cp1252.GetString(bytes);
+        }
+        return text.StartsWith('\ufeff') ? text[1..] : text;
+    }
 
     /// <summary>The bytes of a file.</summary>
     /// <exception cref="EncoderFallbackException">The text holds half of a surrogate pair.</exception>

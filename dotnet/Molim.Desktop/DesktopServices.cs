@@ -26,9 +26,14 @@ internal sealed class DesktopServices(Window owner) : IDesktop
 
     public void UseTheme(bool dark) => Theme.Use(dark);
 
-    public void ShowAnalyze(AnalyzeViewModel analyze) => new AnalyzeWindow { DataContext = analyze, Owner = owner }.ShowDialog();
+    public void ShowAnalyze(AnalyzeViewModel analyze) => new AnalyzeWindow { DataContext = analyze, Owner = Front }.ShowDialog();
 
     public void ShowUndo(UndoViewModel undo) => new UndoWindow { DataContext = undo, Owner = owner }.ShowDialog();
+
+    public void ShowUpdate(UpdateViewModel update) => new UpdateWindow { DataContext = update, Owner = owner }.ShowDialog();
+
+    /// <summary>The dialog from which another one is opened, or the main window.</summary>
+    private Window Front => owner.OwnedWindows.OfType<UpdateWindow>().FirstOrDefault() ?? owner;
 }
 
 /// <summary>Light or dark, also while the window is open.</summary>

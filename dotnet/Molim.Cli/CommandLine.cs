@@ -1,3 +1,4 @@
+using System.Globalization;
 using Molim.Processing;
 
 namespace Molim.Cli;
@@ -22,6 +23,23 @@ internal abstract record Command
                             their own, and write the text files.
               --log FILE    A new file for the record of the changes, enough to undo them.
                             Without it, one is made in the logs folder of MoLiM.
+
+          molim fix-prefixes FOLDER [CHOICE]
+              Titles whose prefix (___, __, _, none or zzz_) does not fit the rating in their
+              name get the right one. Nothing is looked up.
+          molim find-ids FOLDER [--keep-names] [CHOICE]
+              Looks up the titles whose text file is missing or has no IMDb id, and writes it.
+              What may be another title is only shown. The window can correct those.
+          molim refresh FOLDER --older-than MONTHS|--all [--keep-names] [CHOICE]
+              Gets the data again, by IMDb id, of the titles that were saved at least so many
+              months ago, the oldest first. When the daily limit of OMDb is reached it stops,
+              and the same command goes on another day.
+
+              These three look at all titles in FOLDER and in the folders in it that hold
+              titles, and change nothing without --apply. MoLiM's window can undo it.
+              --keep-names  Change only the text files, and not the names of the folders.
+              CHOICE:       [--title NAME] only the title folder with this name (can be
+                            repeated), and [--plan FILE] [--apply] [--log FILE] as above
 
           molim import --db FILE FOLDER [FOLDER ...]
               Reads the text files in the folders, with subfolders, into the database FILE.
@@ -75,6 +93,9 @@ internal abstract record Command
         {
             "movies" => ProcessCommand.From(LibraryKind.Movies, args),
             "series" => ProcessCommand.From(LibraryKind.Series, args),
+            "fix-prefixes" => UpdateCommand.From(UpdateKind.Prefixes, args),
+            "find-ids" => UpdateCommand.From(UpdateKind.Ids, args),
+            "refresh" => UpdateCommand.From(UpdateKind.Refresh, args),
             "import" => ImportCommand.From(args),
             "stats" or "search" or "unprocessed" or "prefixes" => ReportCommand.From(args),
             _ => throw new UsageException($"Unknown command: {args[0]}"),
@@ -136,6 +157,38 @@ internal sealed record ProcessCommand(LibraryKind Kind, string Folder, bool Appl
         var command = new ProcessCommand(
             kind, folders[0], options.ContainsKey("--apply"), options.GetValueOrDefault("--plan")?[0], options.GetValueOrDefault("--log")?[0]);
         return command.LogFile is not null && !command.Apply ? throw new UsageException("--log is only for --apply.") : command;
+    }
+}
+
+internal sealed record UpdateCommand(
+    UpdateKind Kind, string Folder, bool Apply, string? PlanFile, string? LogFile, bool KeepNames, int? OlderThanMonths, IReadOnlyList<string>? Titles) : Command
+{
+    public static UpdateCommand From(UpdateKind kind, IReadOnlyList<string> args)
+    {
+        string[] flags = ["--apply", .. kind == UpdateKind.Prefixes ? Array.Empty<string>() : ["--keep-names"], .. kind == UpdateKind.Refresh ? ["--all"] : Array.Empty<string>()];
+        string[] withValue = ["--plan", "--log", "--title", .. kind == UpdateKind.Refresh ? ["--older-than"] : Array.Empty<string>()];
+        var (folders, options) = Split(args, flags, withValue, ["--title"]);
+        if (folders.Count != 1)
+            throw new UsageException(folders.Count == 0 ? "No folder was given." : $"Only one folder at a time: {string.Join(", ", folders)}");
+        var apply = options.ContainsKey("--apply");
+        if (options.ContainsKey("--log") && !apply)
+            throw new UsageException("--log is only for --apply.");
+        int? months = null;
+        if (apply && options.ContainsKey("--plan"))
+        {
+            // The saved plan already says all of this.
+            if (options.Keys.FirstOrDefault(o => o is not ("--apply" or "--plan" or "--log")) is { } extra)
+                throw new UsageException($"{extra} is for the preview. A saved plan is applied as it is.");
+        }
+        else if (kind == UpdateKind.Refresh)
+        {
+            if (options.ContainsKey("--all") == options.ContainsKey("--older-than"))
+                throw new UsageException("Say which titles to refresh: --older-than MONTHS, or --all.");
+            if (options.TryGetValue("--older-than", out var value))
+                months = int.TryParse(value[0], NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number is > 0 and <= 1200 ? number : throw new UsageException($"--older-than needs a number of months: {value[0]}");
+        }
+        return new UpdateCommand(
+            kind, folders[0], apply, options.GetValueOrDefault("--plan")?[0], options.GetValueOrDefault("--log")?[0], options.ContainsKey("--keep-names"), months, options.GetValueOrDefault("--title"));
     }
 }
 

@@ -45,7 +45,7 @@ public sealed class CommandLineTests : IDisposable
     private async Task<int> RunAsync(params string[] args)
     {
         using var lookups = new Lookups(() => _keys, Path.Combine(_root, "cache"), _http, new ApiOptions { Throttle = TimeSpan.Zero, Delay = (_, _) => Task.CompletedTask });
-        return await new Application(_output, _errors, lookups, Logs).RunAsync(args);
+        return await new Application(_output, _errors, lookups, Logs) { Pace = TimeSpan.Zero }.RunAsync(args);
     }
 
     private void Put(string path, string content = "x")
@@ -58,6 +58,68 @@ public sealed class CommandLineTests : IDisposable
     private List<string> Snapshot() =>
         [.. Directory.EnumerateFileSystemEntries(Library, "*", SearchOption.AllDirectories).Append(Library).Order(StringComparer.Ordinal)
             .Select(p => $"{p} {File.GetLastWriteTimeUtc(p).Ticks} {(File.Exists(p) ? File.ReadAllText(p) : "")}")];
+
+    // ----------------------------------------------------------------------- //
+    // Many titles at once
+
+    [Fact]
+    public async Task Prefixes_are_previewed_then_fixed()
+    {
+        Put("Heat  (1995) IMDB-8.3 Crime/a.mkv");
+        Put("Ronin  (1998) IMDB-7.2 Drama/a.mkv");
+        var before = Snapshot();
+        Assert.Equal(0, await RunAsync("fix-prefixes", Library));
+        Assert.Equal(before, Snapshot());
+        Assert.False(Directory.Exists(Logs));
+        Assert.Contains("PREVIEW ONLY - nothing was changed. 2 title(s) would be changed", _output.ToString());
+        Assert.Equal(0, await RunAsync("fix-prefixes", Library, "--title", "Heat  (1995) IMDB-8.3 Crime", "--apply"));
+        Assert.Equal(["Ronin  (1998) IMDB-7.2 Drama", "__Heat  (1995) IMDB-8.3 Crime"], Directory.GetDirectories(Library).Select(d => Path.GetFileName(d)).Order(StringComparer.Ordinal));
+        Assert.StartsWith("prefixes-", Path.GetFileName(Assert.Single(Directory.GetFiles(Logs))));
+        Assert.Empty(_http.Requests);
+    }
+
+    [Fact]
+    public async Task Missing_ids_from_a_saved_plan()
+    {
+        Put("The Matrix  (1999) IMDB-8.0 Action/a.mkv");
+        Put("Heat  (1995) IMDB-8.3 Crime/a.mkv"); // Found for another year.
+        var plan = Path.Combine(_root, "plan.json");
+        // TMDb knows nothing here, so there is no cast, and nothing may be written.
+        Assert.Equal(1, await RunAsync("find-ids", Library, "--plan", plan));
+        Assert.Contains("NO CHANGE", _output.ToString());
+        Assert.Equal(2, await RunAsync("refresh", Library, "--apply", "--plan", plan));
+        Assert.Contains("The plan is for find-ids", _errors.ToString());
+        Assert.False(Directory.Exists(Logs));
+    }
+
+    [Theory]
+    [InlineData("fix-prefixes")]
+    [InlineData("fix-prefixes", "F", "--keep-names")]
+    [InlineData("find-ids", "F", "--all")]
+    [InlineData("find-ids", "F", "G")]
+    [InlineData("refresh", "F")]
+    [InlineData("refresh", "F", "--all", "--older-than", "3")]
+    [InlineData("refresh", "F", "--older-than", "0")]
+    [InlineData("refresh", "F", "--older-than", "x")]
+    [InlineData("refresh", "F", "--all", "--log", "x")]
+    [InlineData("refresh", "F", "--apply", "--plan", "x", "--all")]
+    public async Task Unclear_updates_are_refused(params string[] args)
+    {
+        Assert.Equal(2, await RunAsync(args));
+        Assert.Empty(_http.Requests);
+    }
+
+    [Fact]
+    public async Task The_daily_limit_is_reported()
+    {
+        _http = new(_ => FakeHttp.Json("""{"Response":"False","Error":"Request limit reached!"}""", HttpStatusCode.Unauthorized));
+        Put("Heat  (1995) IMDB-8.3 Crime/a.mkv");
+        Put("Ronin  (1998) IMDB-7.2 Drama/a.mkv");
+        Assert.Equal(1, await RunAsync("find-ids", Library, "--apply"));
+        Assert.Single(_http.Requests);
+        Assert.Contains("1,000 lookups a day. 2 title(s) were not looked up", _output.ToString());
+        Assert.False(Directory.Exists(Logs));
+    }
 
     // ----------------------------------------------------------------------- //
 

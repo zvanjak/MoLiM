@@ -33,9 +33,6 @@ public static partial class TitleFileReader
     private static readonly string[] EpisodeLabels = ["Episode   :", "Rating    :", "Votes     :", "Air date  :", "Year      :", "Plot      :"];
     private static readonly string[] Months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
-    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-    private static readonly Encoding Cp1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
-
     [GeneratedRegex(@"^Season (\d+)\.txt\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonFile();
 
@@ -266,26 +263,10 @@ public static partial class TitleFileReader
             file.CopyTo(buffer);
             bytes = buffer.ToArray();
         }
-        var text = Decode(bytes);
+        var text = TitleFiles.Decode(bytes) ?? throw new TextFileException("not UTF-8 or cp1252 text");
         if (text.Contains('\0'))
             throw new TextFileException("contains binary data");
         return text.Replace("\r\n", "\n").Split('\n');
-    }
-
-    private static string Decode(byte[] bytes)
-    {
-        try
-        {
-            var text = Utf8.GetString(bytes);
-            return text.StartsWith('\ufeff') ? text[1..] : text;
-        }
-        catch (DecoderFallbackException)
-        {
-            // From before MoLiM wrote UTF-8. .NET reads the five bytes that cp1252 does not define too.
-            if (bytes.Any(b => b is 0x81 or 0x8d or 0x8f or 0x90 or 0x9d))
-                throw new TextFileException("not UTF-8 or cp1252 text");
-            return Cp1252.GetString(bytes);
-        }
     }
 
     private static Dictionary<string, string> ReadFields(ReadOnlySpan<string> lines, string[] labels)

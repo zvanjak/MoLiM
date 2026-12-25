@@ -74,6 +74,12 @@ public sealed class OmdbClient
         var asked = query[0].Value;
         if (status == HttpStatusCode.Unauthorized)
         {
+            // The same status is for a wrong key and for a key that has used up its day.
+            if (IsLimit(ErrorIn(body)))
+            {
+                _api.Log("OMDb: the daily limit is reached");
+                throw new LookupLimitException(LimitReached);
+            }
             _api.Log($"OMDb returned 401 for {asked}");
             throw new LookupAuthException("OMDb rejected the API key (401).");
         }
@@ -90,11 +96,30 @@ public sealed class OmdbClient
         var error = data.Text("Error") ?? "OMDb error";
         var message = _api.Redact(error);
         bool Says(string text) => error.Contains(text, StringComparison.OrdinalIgnoreCase);
+        if (IsLimit(error))
+            throw new LookupLimitException(LimitReached);
         if (Says("invalid api key") || Says("no api key"))
             throw new LookupAuthException(message);
         if (Says("not found") || Says("incorrect imdb"))
             throw new LookupNotFoundException(message);
         throw new LookupException(message);
+    }
+
+    private const string LimitReached = "The daily limit of OMDb is reached. A free key has 1,000 lookups a day.";
+
+    private static bool IsLimit(string? error) => error?.Contains("limit", StringComparison.OrdinalIgnoreCase) == true;
+
+    private static string? ErrorIn(byte[] body)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            return json.RootElement.Text("Error");
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     internal static OmdbTitle Parse(JsonElement data) => new()

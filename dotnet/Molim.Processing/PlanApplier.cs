@@ -15,6 +15,8 @@ public enum ApplyOutcome
     Failed,
 }
 
+public sealed record AppliedUpdate(TitleUpdate Plan, ApplyOutcome Outcome, string? Message = null);
+
 public sealed record AppliedFolder(PlannedFolder Plan, ApplyOutcome Outcome, string? Message = null);
 
 /// <summary>
@@ -30,6 +32,73 @@ public static class PlanApplier
     /// <summary>A name for the log that no other run has.</summary>
     public static string LogName(LibraryKind kind, DateTimeOffset now) =>
         string.Create(CultureInfo.InvariantCulture, $"{(kind == LibraryKind.Movies ? "movies" : "series")}-{now:yyyyMMdd-HHmmss-fff}.jsonl");
+
+    /// <summary>The same for an update of titles.</summary>
+    public static string LogName(UpdateKind kind, DateTimeOffset now) =>
+        string.Create(CultureInfo.InvariantCulture, $"{kind.ToString().ToLowerInvariant()}-{now:yyyyMMdd-HHmmss-fff}.jsonl");
+
+    /// <summary>Does what is ready in the plan. What is doubtful is left alone.</summary>
+    /// <inheritdoc cref="Apply(ProcessingPlan, string, Action{AppliedFolder}?, TimeProvider?, CancellationToken)"/>
+    public static IReadOnlyList<AppliedUpdate> Apply(
+        UpdatePlan plan, string logPath, Action<AppliedUpdate>? report = null, TimeProvider? time = null, CancellationToken cancel = default)
+    {
+        plan.Check();
+        var root = LibraryFolder.Require(plan.Root);
+        LibraryFolder.RequireOutside(logPath, root, "log");
+        var results = new List<AppliedUpdate>();
+        var todo = plan.Titles.Where(t => t.Status == UpdateStatus.Ready && t.ChangesSomething).ToList();
+        if (todo.Count == 0)
+            return results;
+
+        using var log = new ChangeLog(logPath, time ?? TimeProvider.System);
+        foreach (var title in todo)
+        {
+            if (cancel.IsCancellationRequested)
+                break;
+            var result = Apply(root, title, log);
+            results.Add(result);
+            report?.Invoke(result);
+        }
+        return results;
+    }
+
+    private static AppliedUpdate Apply(string root, TitleUpdate title, ChangeLog log)
+    {
+        var path = Path.Combine(root, title.Folder);
+        var newPath = title.NewName is { } newName ? Path.Combine(Path.GetDirectoryName(path)!, newName) : null;
+        try
+        {
+            if (!Directory.Exists(path))
+                return new(title, ApplyOutcome.Changed, "the folder is gone");
+            for (var part = path; part.Length > root.Length; part = Path.GetDirectoryName(part)!)
+            {
+                if (LibraryFolder.IsLink(new DirectoryInfo(part)))
+                    return new(title, ApplyOutcome.Changed, "it is now behind a link to another folder");
+            }
+            if (LibraryFolder.ContentsOf(path) != title.Contents)
+                return new(title, ApplyOutcome.Changed, "its contents changed since the preview");
+            if (newPath is not null && LibraryFolder.Exists(newPath))
+                return new(title, ApplyOutcome.Changed, $"there is now a folder '{title.NewName}'");
+            SaveAndRename(path, newPath, title.Files, log);
+            return new(title, ApplyOutcome.Done);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new(title, ApplyOutcome.Failed, UsedFile(path) is { } used ? $"a file is in use: {used}. Close the program that has it open, and try again" : e.Message);
+        }
+    }
+
+    private static string? UsedFile(string folder)
+    {
+        try
+        {
+            return ChangeUndoer.FileInUse(folder);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     /// <param name="logPath">A new file, outside the library, for the record of every change; see <see cref="ChangeLog"/>.</param>
     /// <param name="report">Receives each result at once, so that nothing is lost when the run is stopped.</param>
@@ -72,7 +141,7 @@ public static class PlanApplier
                 moved = true;
             }
             if (folder.NewName is { } newName)
-                SaveAndRename(path, Path.Combine(root, newName), folder.DataFiles, log);
+                SaveAndRename(path, Path.Combine(root, newName), [.. folder.DataFiles.Select(f => new FileChange(f.Name, f.Text))], log);
             return new(folder, ApplyOutcome.Done);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -126,25 +195,39 @@ public static class PlanApplier
     }
 
     /// <summary>
-    /// Writes the data files and renames the folder. When the rename fails, the new files are removed again:
-    /// without its new name, the folder is found and looked up again in the next run.
+    /// Writes the data files and renames the folder. When a step fails, the files are again as they were: a new title
+    /// without its new name is found and looked up again in the next run.
     /// </summary>
-    private static void SaveAndRename(string path, string newPath, IReadOnlyList<DataFile> files, ChangeLog log)
+    private static void SaveAndRename(string path, string? newPath, IReadOnlyList<FileChange> files, ChangeLog log)
     {
-        var written = new Stack<(int Id, string Path)>();
+        var undo = new Stack<Action>();
         try
         {
             foreach (var file in files)
             {
                 var filePath = Path.Combine(path, file.Name);
                 var content = TitleFiles.Encode(file.Text);
-                written.Push((log.WriteFile(filePath, content, () => Write(filePath, content)), filePath));
+                if (file.Replaces is null)
+                {
+                    var id = log.WriteFile(filePath, content, () => Write(filePath, content));
+                    undo.Push(() => log.Undo(id, () => File.Delete(filePath)));
+                }
+                else
+                {
+                    var oldPath = Path.Combine(path, file.Replaces);
+                    var (old, time) = (File.ReadAllBytes(oldPath), File.GetLastWriteTimeUtc(oldPath));
+                    if (ChangeLog.HashOf(old) != file.OldSha256)
+                        throw new IOException($"The file changed since the preview: {file.Replaces}");
+                    var id = log.Replace(oldPath, filePath, old, time, content, () => Replace(oldPath, filePath, content));
+                    undo.Push(() => log.Undo(id, () => Replace(filePath, oldPath, old, time)));
+                }
             }
-            log.Rename(path, newPath, () => Rename(path, newPath));
+            if (newPath is not null)
+                log.Rename(path, newPath, () => Rename(path, newPath));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            UndoAll(e, written.Select(w => (Action)(() => log.Undo(w.Id, () => File.Delete(w.Path)))));
+            UndoAll(e, undo);
             throw;
         }
     }
@@ -163,6 +246,39 @@ public static class PlanApplier
             // From the disk being full, for example. The file is new, so nothing is lost.
             stream.Dispose();
             File.Delete(path);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Puts new content in the place of a file, also under another name. The file is never half written: at every moment
+    /// the old one or the new one is there.
+    /// </summary>
+    /// <param name="time">When the content was written, for one that is put back.</param>
+    internal static void Replace(string oldPath, string newPath, byte[] content, DateTime? time = null)
+    {
+        var temporary = $"{newPath}.{Path.GetRandomFileName()[..8]}.molim-new";
+        Write(temporary, content);
+        try
+        {
+            if (time is { } written)
+                File.SetLastWriteTimeUtc(temporary, written);
+            File.Move(temporary, newPath, overwrite: oldPath == newPath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            File.Delete(temporary);
+            throw;
+        }
+        if (oldPath == newPath)
+            return;
+        try
+        {
+            File.Delete(oldPath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            File.Delete(newPath);
             throw;
         }
     }

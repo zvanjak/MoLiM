@@ -474,6 +474,13 @@ internal sealed class FakeLookup : ITitleLookup
         (SeriesData?)Known?.Keys.FirstOrDefault(k => k.Name == title)
         ?? (Knows(title) ? new SeriesData { Name = title, Year = 2008, SeasonCount = 5, Rating = 9.5, Genres = "Crime, ", CastLeads = Leads } : null));
 
+    /// <summary>What a refresh finds, by IMDb id.</summary>
+    public Dictionary<string, TitleData> ById { get; } = [];
+
+    public Task<MovieData?> RefreshMovieAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult(ById.GetValueOrDefault(imdbId) as MovieData);
+
+    public Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult(ById.GetValueOrDefault(imdbId) as SeriesData);
+
     private MovieData? Find(string title, int year) => (MovieData?)Known?.FirstOrDefault(k => k.Key.Name == title && k.Value == year).Key;
 
     private bool Knows(string title)

@@ -116,11 +116,21 @@ public partial class MainWindow : Window
     /// <summary>The menu is about the line under the mouse.</summary>
     private void OnListRightClick(object sender, MouseButtonEventArgs e)
     {
-        if (RowOf(e.OriginalSource) is { } row)
+        if (RowOf(e.OriginalSource) is { IsSelected: false } row)
         {
-            row.IsSelected = true;
+            // Only this one, and not the others that were selected before.
+            ItemList.SelectedItem = row.Item;
             FocusSelected();
         }
+    }
+
+    private void OnListSelection(object sender, SelectionChangedEventArgs e) => Main.SelectedItems = [.. ItemList.SelectedItems.OfType<ItemRow>()];
+
+    private void OnUpdateMenu(object sender, RoutedEventArgs e)
+    {
+        var menu = UpdateButton.ContextMenu!;
+        (menu.PlacementTarget, menu.Placement, menu.DataContext) = (UpdateButton, System.Windows.Controls.Primitives.PlacementMode.Bottom, Main);
+        menu.IsOpen = true;
     }
 
     internal static DataGridRow? RowOf(object source)

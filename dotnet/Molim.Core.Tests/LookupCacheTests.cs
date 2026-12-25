@@ -53,6 +53,23 @@ public sealed class LookupCacheTests : IDisposable
         Assert.True(await AsksTmdb());
     }
 
+    [Fact]
+    public async Task A_refresh_asks_by_id_only_and_not_the_cache()
+    {
+        Assert.True(await AsksTmdb());
+        var before = _http.Requests.Count;
+        var movie = await Service().RefreshMovieAsync(Id, "My name");
+        Assert.Equal(("My name", 8.0), (movie!.Name, movie.Rating));
+        var asked = _http.Requests.Skip(before).ToList();
+        Assert.True(asked.Count > 1);
+        Assert.All(asked, r => Assert.DoesNotContain("search", r.AbsolutePath));
+        Assert.All(asked, r => Assert.False(FakeHttp.Query(r).ContainsKey("t")));
+        Assert.Equal(Id, FakeHttp.Query(asked[0])["i"]);
+
+        // An id of a movie is not a series.
+        Assert.Null(await Service().RefreshSeriesAsync(Id, "My name"));
+    }
+
     [Theory]
     [InlineData(""), InlineData("{"), InlineData("[]"), InlineData("{}"), InlineData("""{"_v":2,"kind":"movie"}""")]
     [InlineData("""{"_v":1,"kind":"movie","fields":{}}""")]

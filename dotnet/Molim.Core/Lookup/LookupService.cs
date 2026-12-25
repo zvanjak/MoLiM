@@ -42,7 +42,7 @@ public sealed class LookupService : ITitleLookup
         {
             omdb = await _omdb.FindMovieAsync(title, knownYear, cancel).ConfigureAwait(false);
         }
-        catch (LookupAuthException e)
+        catch (LookupException e) when (e is LookupAuthException or LookupLimitException)
         {
             return Fail<MovieData>(title, e);
         }
@@ -72,7 +72,7 @@ public sealed class LookupService : ITitleLookup
         {
             omdb = await _omdb.FindSeriesAsync(title, cancel: cancel).ConfigureAwait(false);
         }
-        catch (LookupAuthException e)
+        catch (LookupException e) when (e is LookupAuthException or LookupLimitException)
         {
             return Fail<SeriesData>(title, e);
         }
@@ -116,9 +116,11 @@ public sealed class LookupService : ITitleLookup
 
         var movie = new MovieData { Name = name, BoxOffice = omdb.BoxOffice ?? "" };
         Apply(movie, omdb);
-        if (await AtTmdbAsync(omdb.ImdbId, false, _tmdb.GetMovieAsync, c => _tmdb.FindMovieAsync(name, omdb.Year, c), cancel).ConfigureAwait(false) is { } tmdb)
+        var (tmdb, failed) = await AtTmdbAsync(omdb.ImdbId, false, _tmdb.GetMovieAsync, c => _tmdb.FindMovieAsync(name, omdb.Year, c), cancel).ConfigureAwait(false);
+        if (tmdb is not null)
             Apply(movie, tmdb);
-        _cache.Store(omdb.ImdbId, movie);
+        if (!failed)
+            _cache.Store(omdb.ImdbId, movie);
         return movie;
     }
 
@@ -129,9 +131,11 @@ public sealed class LookupService : ITitleLookup
 
         var series = new SeriesData { Name = name };
         Apply(series, omdb);
-        if (await AtTmdbAsync(omdb.ImdbId, true, _tmdb.GetSeriesAsync, c => _tmdb.FindSeriesAsync(name, c), cancel).ConfigureAwait(false) is { } tmdb)
+        var (tmdb, failed) = await AtTmdbAsync(omdb.ImdbId, true, _tmdb.GetSeriesAsync, c => _tmdb.FindSeriesAsync(name, c), cancel).ConfigureAwait(false);
+        if (tmdb is not null)
             await ApplyAsync(series, tmdb, cancel).ConfigureAwait(false);
-        _cache.Store(omdb.ImdbId, series);
+        if (!failed)
+            _cache.Store(omdb.ImdbId, series);
         return series;
     }
 
@@ -165,9 +169,54 @@ public sealed class LookupService : ITitleLookup
         }
     }
 
+    public async Task<MovieData?> RefreshMovieAsync(string imdbId, string name, CancellationToken cancel = default)
+    {
+        if (await GetByIdAsync(imdbId, cancel).ConfigureAwait(false) is not { } found || !IsA(found.Omdb, series: false))
+            return null;
+        var movie = new MovieData { Name = name, BoxOffice = found.Omdb.BoxOffice ?? "" };
+        Apply(movie, found.Omdb);
+        var (tmdb, _) = await AtTmdbAsync(found.Id, false, _tmdb.GetMovieAsync, null, cancel).ConfigureAwait(false);
+        if (tmdb is null)
+            return movie;
+        Apply(movie, tmdb);
+        OnlyFromImdb(movie, found.Omdb);
+        if (movie.Rating > 0)
+            _cache.Store(found.Id, movie);
+        return movie;
+    }
+
+    public async Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default)
+    {
+        if (await GetByIdAsync(imdbId, cancel).ConfigureAwait(false) is not { } found || !IsA(found.Omdb, series: true))
+            return null;
+        var series = new SeriesData { Name = name };
+        Apply(series, found.Omdb);
+        var (tmdb, _) = await AtTmdbAsync(found.Id, true, _tmdb.GetSeriesAsync, null, cancel).ConfigureAwait(false);
+        if (tmdb is null)
+            return series;
+        await ApplyAsync(series, tmdb, cancel).ConfigureAwait(false);
+        OnlyFromImdb(series, found.Omdb);
+        if (series.Rating > 0 && series.Seasons.Count == series.SeasonCount)
+            _cache.Store(found.Id, series);
+        return series;
+    }
+
+    /// <summary>The rating of TMDb is good for a new title, but must not take the place of one from IMDb.</summary>
+    private static void OnlyFromImdb(TitleData data, OmdbTitle omdb) => (data.Rating, data.Votes) = (omdb.Rating ?? 0, omdb.Votes ?? 0);
+
+    private bool IsA(OmdbTitle omdb, bool series)
+    {
+        if (series ? omdb.Type == "series" : omdb.Type is not ("series" or "episode"))
+            return true;
+        Log(omdb.ImdbId, new LookupNotFoundException($"the id {omdb.ImdbId} is of a{(omdb.Type.StartsWith('e') ? "n" : "")} {(omdb.Type.Length > 0 ? omdb.Type : "title of an unknown kind")}: {omdb.Title}"));
+        return false;
+    }
+
     /// <summary>The title at TMDb by its IMDb id, or else by its name; null when TMDb fails.</summary>
-    private async Task<TmdbTitle?> AtTmdbAsync(
-        string imdbId, bool series, Func<int, CancellationToken, Task<TmdbTitle>> get, Func<CancellationToken, Task<TmdbTitle>> search, CancellationToken cancel)
+    /// <param name="search">Null for by the id only.</param>
+    /// <returns>Failed is for no answer; that TMDb does not know the title is an answer.</returns>
+    private async Task<(TmdbTitle? Title, bool Failed)> AtTmdbAsync(
+        string imdbId, bool series, Func<int, CancellationToken, Task<TmdbTitle>> get, Func<CancellationToken, Task<TmdbTitle>>? search, CancellationToken cancel)
     {
         try
         {
@@ -177,19 +226,21 @@ public sealed class LookupService : ITitleLookup
                 {
                     var found = await _tmdb.FindAsync(imdbId, cancel).ConfigureAwait(false);
                     if (found.IsSeries == series)
-                        return await get(found.Id, cancel).ConfigureAwait(false);
+                        return (await get(found.Id, cancel).ConfigureAwait(false), false);
                 }
                 catch (Exception e) when (e is LookupNotFoundException or ArgumentException)
                 {
                     // Search by name instead.
                 }
             }
-            return await search(cancel).ConfigureAwait(false);
+            return search is null
+                ? throw new LookupNotFoundException($"TMDb has no {(series ? "series" : "movie")} with the id {imdbId}")
+                : (await search(cancel).ConfigureAwait(false), false);
         }
         catch (LookupException e)
         {
             Log(imdbId, e);
-            return null;
+            return (null, e is not LookupNotFoundException);
         }
     }
 

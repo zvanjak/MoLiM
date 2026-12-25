@@ -365,6 +365,7 @@ public sealed class StatisticsTests : IDisposable
         Assert.Equal(["1|Ivo Ivić|8.00|3", "2|Đurđa Anić|8.00|11"], Lines());
 
         directors.Average = directors.Averages[1];
+        await statistics.Pending; // The test has no window thread that keeps two counts apart.
         directors.Least = directors.Leasts[0];
         await statistics.Pending;
         Assert.Equal(["1|Rare Person|9.50|1", "2|Ivo Ivić|8.00|3", "3|Đurđa Anić|7.73|11"], Lines());
@@ -560,6 +561,8 @@ public sealed class StatisticsTests : IDisposable
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Analyze(analyze);
         public void ShowUndo(UndoViewModel undo) => Undo(undo);
+        public Action<UpdateViewModel> Update { get; set; } = _ => Assert.Fail("no update was expected");
+        public void ShowUpdate(UpdateViewModel update) => Update(update);
     }
 
     private sealed class NoLookups : ILookupSource, ITitleLookup
@@ -567,6 +570,8 @@ public sealed class StatisticsTests : IDisposable
         public ITitleLookup Create(Action<LookupException> failed) => this;
         public string Redact(string text) => text;
         public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(null);
+        public Task<MovieData?> RefreshMovieAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult<MovieData?>(null);
+        public Task<SeriesData?> RefreshSeriesAsync(string imdbId, string name, CancellationToken cancel = default) => Task.FromResult<SeriesData?>(null);
         public Task<SeriesData?> FindSeriesAsync(string title, CancellationToken cancel = default) => Task.FromResult<SeriesData?>(null);
         public Task<MovieData?> FindMovieAsync(string title, int year, CancellationToken cancel = default) => Task.FromResult<MovieData?>(
             new MovieData { Name = "Novi", Year = 2001, Rating = 7.5, Genres = "Drama, ", CastLeads = "Mia, ", CastComplete = "Mia, ", Directors = "Ana", ImdbId = "tt7654321" });

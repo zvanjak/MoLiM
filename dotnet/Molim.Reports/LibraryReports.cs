@@ -69,7 +69,7 @@ public static class LibraryReports
     /// </summary>
     internal static Table Prefixes(IEnumerable<string> titleFolders)
     {
-        var wrong = titleFolders.Select(f => (Folder: f, Name: Path.GetFileName(f))).Select(f => (f.Folder, f.Name, Rating: RatingIn(f.Name), Prefix: FolderNames.SavedPrefix(f.Name)))
+        var wrong = titleFolders.Select(f => (Folder: f, Name: Path.GetFileName(f))).Select(f => (f.Folder, f.Name, Rating: FolderNames.RatingOf(f.Name), Prefix: FolderNames.SavedPrefix(f.Name)))
             .Where(f => HasWrongPrefix(f.Name)).ToList();
         return new("Title folders whose prefix does not fit the rating", [new("folder"), new("title folder", 80), new("rating"), new("prefix"), new("should be")],
             [.. wrong.Select(f => new object?[] { ParentOf(f.Folder), f.Name, f.Rating, Shown(f.Prefix), f.Rating is { } r ? Shown(FolderNames.RatingPrefix(r)) : "no rating in the name" })])
@@ -79,19 +79,7 @@ public static class LibraryReports
         static string Shown(string prefix) => prefix.Length > 0 ? prefix : "none";
     }
 
-    internal static bool HasWrongPrefix(string name) => RatingIn(name) is not { } rating || FolderNames.SavedPrefix(name) != FolderNames.RatingPrefix(rating);
-
-    private static double? RatingIn(string name)
-    {
-        try
-        {
-            return name.Contains("IMDB-", StringComparison.Ordinal) && FolderNames.SavedRating(name) is var rating && rating is >= 0 and <= 10 ? rating : null;
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
-    }
+    internal static bool HasWrongPrefix(string name) => FolderNames.HasWrongPrefix(name);
 
     /// <summary>How many titles are from each decade, also from those between with none.</summary>
     public static Table Decades(IReadOnlyList<LibraryTitle> titles)

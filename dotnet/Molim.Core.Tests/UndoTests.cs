@@ -363,6 +363,7 @@ public sealed class UndoTests : IDisposable
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Assert.Fail("no lookup was expected");
         public void ShowUndo(UndoViewModel undo) => Undo(undo);
+        public void ShowUpdate(UpdateViewModel update) => Assert.Fail("no update was expected");
     }
 
     private sealed class NoLookups : ILookupSource

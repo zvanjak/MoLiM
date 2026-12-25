@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Molim.Processing;
 using Molim.Reports;
 using Molim.Store;
 
@@ -36,7 +37,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
 
     /// <param name="sources">The source folders now.</param>
     /// <param name="open">Shows a title folder in the Folders view.</param>
-    internal StatisticsViewModel(string dataFolder, IDesktop desktop, Func<IReadOnlyList<string>> sources, Func<string, Task> open, TimeProvider? time = null)
+    internal StatisticsViewModel(string dataFolder, IDesktop desktop, Func<IReadOnlyList<string>> sources, Func<string, Task> open, Func<UpdateKind, string, IReadOnlyList<string>, Task>? fix = null, TimeProvider? time = null)
     {
         _data = new LibraryData(dataFolder, time);
         (_desktop, _sources) = (desktop, sources);
@@ -45,7 +46,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
         Directors = new(false, Again, open);
         Actors = new(true, Again, open);
         Sizes = new(open);
-        ToFix = new(open);
+        ToFix = new(open, fix);
         Pages = [Overview, Directors, Actors, Sizes, ToFix];
         Page = Overview;
         Kind = Kinds[0];
@@ -255,6 +256,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
             return;
         }
         IReadOnlyList<string> folders = Scope.Folder is { } folder ? [folder] : _sources();
+        ToFix.Root = folders.Count == 1 ? folders[0] : null;
         IsCounting = true;
         var show = await Task.Run(() => page.Count(new Selection(
             LibraryReports.Select(titles, kind, folders),

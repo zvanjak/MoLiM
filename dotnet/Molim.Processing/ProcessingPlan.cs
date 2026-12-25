@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Molim.Processing;
@@ -61,14 +60,6 @@ public sealed record ProcessingPlan
 {
     private const int CurrentVersion = 1;
 
-    private static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        RespectNullableAnnotations = true,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
     public int Version { get; init; } = CurrentVersion;
     public required LibraryKind Kind { get; init; }
 
@@ -84,41 +75,15 @@ public sealed record ProcessingPlan
 
     /// <summary>Saves the plan to a new file outside the library.</summary>
     /// <exception cref="ProcessingException">The file exists, or cannot be written.</exception>
-    public void Save(string path)
-    {
-        LibraryFolder.RequireOutside(path, Root, "plan");
-        try
-        {
-            using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
-            JsonSerializer.Serialize(file, this, Json);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            throw new ProcessingException($"The plan cannot be saved: {e.Message}");
-        }
-    }
+    public void Save(string path) => PlanFile.Save(path, Root, this);
 
     /// <summary>Reads a saved plan.</summary>
     /// <exception cref="ProcessingException">The file cannot be read or is no plan of this version.</exception>
     public static ProcessingPlan Load(string path)
     {
-        try
-        {
-            using var file = File.OpenRead(path);
-            var plan = JsonSerializer.Deserialize<ProcessingPlan>(file, Json);
-            if (plan is not { Version: CurrentVersion })
-                throw new ProcessingException($"Not a plan that this version can apply: {path}");
-            plan.Check();
-            return plan;
-        }
-        catch (JsonException)
-        {
-            throw new ProcessingException($"Not a saved plan: {path}");
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            throw new ProcessingException($"The plan cannot be read: {e.Message}");
-        }
+        var plan = PlanFile.Load<ProcessingPlan>(path, p => p.Version == CurrentVersion);
+        plan.Check();
+        return plan;
     }
 
     /// <summary>A plan can come from a file, so no name in it may lead out of the library folder.</summary>

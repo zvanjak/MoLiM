@@ -156,8 +156,9 @@
       <DockPanel>
         <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Lists}" SelectedItem="{Binding List}" ItemTemplate="{StaticResource ListName}" Style="{StaticResource Segments}" Margin="0,0,0,8" AutomationProperties.Name="What to list" />
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,4">
+          <Button DockPanel.Dock="Right" Content="{Binding FixText}" Command="{Binding FixCommand}" Visibility="{Binding OffersFix, Converter={StaticResource Show}}" Style="{StaticResource AccentButton}" Margin="10,0,0,0" />
           <Button DockPanel.Dock="Right" Style="{StaticResource SaveButton}" CommandParameter="{Binding List}" />
-          <TextBlock Text="Double-click a line to open it in Folders. Nothing is changed from here." Style="{StaticResource Subtle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding FixHint}" Style="{StaticResource Subtle}" VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>
         <local:TableView DataContext="{Binding List}" />
       </DockPanel>

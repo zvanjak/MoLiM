@@ -99,6 +99,36 @@ public static partial class FolderNames
         return PythonText.ParseFloat(PythonText.Slice(folderName, start + 5, start + 8));
     }
 
+    /// <summary>The same; null when there is none or it is not from 0 to 10.</summary>
+    internal static double? RatingOf(string folderName)
+    {
+        try
+        {
+            return folderName.Contains("IMDB-", StringComparison.Ordinal) && SavedRating(folderName) is var rating && rating is >= 0 and <= 10 ? rating : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    // Only the prefix: a z or an underscore can also belong to the title.
+    [GeneratedRegex("^(zzz)?_+", RegexOptions.CultureInvariant)]
+    private static partial Regex AnyPrefix();
+
+    [GeneratedRegex(@"(?<=IMDB-)\d+(\.\d+)?", RegexOptions.CultureInvariant)]
+    private static partial Regex RatingInName();
+
+    /// <summary>True when the prefix does not fit the rating in the name, and when the name has no rating.</summary>
+    internal static bool HasWrongPrefix(string folderName) => RatingOf(folderName) is not { } rating || SavedPrefix(folderName) != RatingPrefix(rating);
+
+    /// <summary>The name with the prefix for its rating.</summary>
+    internal static string WithPrefix(string folderName, double rating) => RatingPrefix(rating) + AnyPrefix().Replace(folderName, "");
+
+    /// <summary>The name with another rating and the prefix for it, and otherwise as it is; null when it has no rating.</summary>
+    internal static string? WithRating(string folderName, double rating) =>
+        RatingInName().IsMatch(folderName) ? WithPrefix(RatingInName().Replace(folderName, PythonText.Format(rating), 1), rating) : null;
+
     /// <summary>The genres in a name that MoLiM gave, "Crime, Drama"; empty when there are none.</summary>
     public static string SavedGenres(string folderName)
     {

@@ -19,16 +19,21 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     private readonly string _source;
     private readonly LibraryItem _item;
     private CancellationTokenSource? _stop;
-    private TitleAnalysis? _analysis;
+    // Does what is shown, with its record in the file given.
+    private Func<string, (ApplyOutcome Outcome, string? Message)>? _apply;
+    private Func<DateTimeOffset, string> _logName = _ => "";
     // What the shown result was looked up with.
     private (string Title, string Year, bool Series) _shown;
 
     public AnalyzeViewModel(string source, LibraryItem item, ILookupSource lookups, string logFolder, TimeProvider? time = null)
     {
         (_source, _item, _lookups, _logFolder, _time) = (source, item, lookups, logFolder, time ?? TimeProvider.System);
-        var (title, year) = FolderNames.GuessTitle(item.Name, _time.GetLocalNow().Year + 1);
+        var (title, year) = IsTitled ? (item.Title, item.Year ?? 0) : FolderNames.GuessTitle(item.Name, _time.GetLocalNow().Year + 1);
         (Title, Year, IsSeries) = (title, year == 0 ? "" : year.ToString(CultureInfo.InvariantCulture), item.IsSeries);
     }
+
+    /// <summary>The folder has a name from MoLiM already, and it is to be corrected.</summary>
+    private bool IsTitled => _item.State == ItemState.Titled;
 
     /// <summary>The dialog should close; the new name is in <see cref="NewName"/> when <see cref="IsApplied"/>.</summary>
     public event EventHandler? Closed;
@@ -136,11 +141,27 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         {
             var kind = series ? LibraryKind.Series : LibraryKind.Movies;
             // Away from the window: a large folder takes a while to read before the first request.
-            var analysis = await Task.Run(() =>
-                new LibraryPlanner(_lookups.Create(failure => { lock (failures) failures.Add(failure); }), _time).PlanOneAsync(kind, _source, _item.Name, title, year, stop.Token), stop.Token);
-            _shown = (title, yearText, series);
-            Show(analysis, failures, title, yearText, series);
-            if (analysis.Found is { CoverUrl.Length: > 0 } found)
+            ITitleLookup Lookup(Action<LookupException>? also = null) => _lookups.Create(failure =>
+            {
+                lock (failures)
+                    failures.Add(failure);
+                also?.Invoke(failure);
+            });
+            TitleData? data;
+            if (IsTitled)
+            {
+                (var plan, data) = await Task.Run(() => new UpdatePlanner(Lookup, _time).PlanOneAsync(_source, _item.Name, title, year, series, stop.Token), stop.Token);
+                _shown = (title, yearText, series);
+                Show(plan, data, failures);
+            }
+            else
+            {
+                var analysis = await Task.Run(() => new LibraryPlanner(Lookup(), _time).PlanOneAsync(kind, _source, _item.Name, title, year, stop.Token), stop.Token);
+                _shown = (title, yearText, series);
+                Show(analysis, failures, title, yearText, series);
+                data = analysis.Found;
+            }
+            if (data is { CoverUrl.Length: > 0 } found)
             {
                 Progress = "Loading the poster…";
                 Poster = await _lookups.LoadPosterAsync(found.CoverUrl, stop.Token);
@@ -170,32 +191,40 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         }
     }
 
+    private void Show(TitleData found)
+    {
+        HasResult = true;
+        FoundTitle = found.ImdbName.Length > 0 ? found.ImdbName : found.Name;
+        string[] summary =
+        [
+            found.Year > 0 ? found.Year.ToString(CultureInfo.InvariantCulture) : "",
+            found is SeriesData s ? $"{s.SeasonCount.ToString(CultureInfo.InvariantCulture)} seasons" : "",
+            found.Rating > 0 ? $"rating {found.Rating.ToString("0.0", CultureInfo.InvariantCulture)}" : "no rating yet",
+            found.Genres.Trim(' ', ','),
+        ];
+        FoundSummary = string.Join("  ·  ", summary.Where(t => t.Length > 0));
+        Plot = found.Plot;
+        Fact[] facts = [new(found is MovieData ? "Director" : "Writers", found is MovieData m ? m.Directors : found.Writers), new("Cast", found.CastComplete.Trim(' ', ',')), new("IMDb id", found.ImdbId == "0" ? "" : found.ImdbId)];
+        Facts = [.. facts.Where(f => f.Value.Length > 0)];
+    }
+
     private void Show(TitleAnalysis analysis, List<LookupException> failures, string title, string year, bool series)
     {
         var folder = analysis.Folder;
         // "Not found" at one service is normal; that a service could not be asked is not.
         var failure = failures.Find(f => f is not LookupNotFoundException);
         if (analysis.Found is { } found)
-        {
-            HasResult = true;
-            FoundTitle = found.ImdbName.Length > 0 ? found.ImdbName : found.Name;
-            string[] summary =
-            [
-                found.Year > 0 ? found.Year.ToString(CultureInfo.InvariantCulture) : "",
-                found is SeriesData s ? $"{s.SeasonCount.ToString(CultureInfo.InvariantCulture)} seasons" : "",
-                found.Rating > 0 ? $"rating {found.Rating.ToString("0.0", CultureInfo.InvariantCulture)}" : "no rating yet",
-                found.Genres.Trim(' ', ','),
-            ];
-            FoundSummary = string.Join("  ·  ", summary.Where(t => t.Length > 0));
-            Plot = found.Plot;
-            Fact[] facts = [new(found is MovieData ? "Director" : "Writers", found is MovieData m ? m.Directors : found.Writers), new("Cast", found.CastComplete.Trim(' ', ',')), new("IMDb id", found.ImdbId == "0" ? "" : found.ImdbId)];
-            Facts = [.. facts.Where(f => f.Value.Length > 0)];
-        }
+            Show(found);
 
         switch (folder.Status)
         {
             case PlanStatus.Rename:
-                _analysis = analysis;
+                _logName = now => PlanApplier.LogName(analysis.Plan.Kind, now);
+                _apply = log =>
+                {
+                    var result = PlanApplier.Apply(analysis.Plan, log, time: _time).Single();
+                    return (result.Outcome, result.Message);
+                };
                 NewName = folder.NewName;
                 Steps =
                 [
@@ -229,9 +258,36 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         }
     }
 
+    /// <summary>For a folder that has a title already.</summary>
+    private void Show(UpdatePlan plan, TitleData? found, List<LookupException> failures)
+    {
+        if (found is not null)
+            Show(found);
+        var title = plan.Titles[0];
+        if (title.Status != UpdateStatus.Ready || !title.ChangesSomething)
+        {
+            Problem = failures.OfType<LookupAuthException>().FirstOrDefault() is { } auth ? $"The API key was not accepted: {_lookups.Redact(auth.Message)}"
+                : $"Nothing can be changed: {_lookups.Redact(title.Message ?? "everything fits already")}.";
+            return;
+        }
+        _logName = now => PlanApplier.LogName(plan.Kind, now);
+        _apply = log =>
+        {
+            var result = PlanApplier.Apply(plan, log, time: _time).Single();
+            return (result.Outcome, result.Message);
+        };
+        NewName = title.NewName ?? title.Name;
+        Steps =
+        [
+            .. title.Files.Select(f => f.Replaces is null ? $"Write {f.Name}" : f.Replaces == f.Name ? $"Write {f.Name} again, and keep the old one for Undo" : $"Write {f.Name} in place of {f.Replaces}, and keep the old one for Undo"),
+            .. title.NewName is null ? Array.Empty<string>() : ["Rename the folder"],
+        ];
+        Note = title.Message is null ? null : $"Note: {title.Message}.";
+    }
+
     private void Clear()
     {
-        _analysis = null;
+        _apply = null;
         HasResult = false;
         (Problem, Note, Plot, NewName, Poster) = (null, null, null, null, null);
         (FoundTitle, FoundSummary, Progress) = ("", "", "");
@@ -242,19 +298,19 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     private void CancelLookUp() => _stop?.Cancel();
 
     // The poster may still be loading; it changes nothing.
-    private bool CanApply => _analysis is not null && !IsApplying && !IsStale && HasResult;
+    private bool CanApply => _apply is not null && !IsApplying && !IsStale && HasResult;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
-        var plan = _analysis!.Plan;
+        var apply = _apply!;
         _stop?.Cancel();
         IsApplying = true;
         (Problem, Progress) = (null, "Renaming…");
         try
         {
-            var log = Path.Combine(_logFolder, PlanApplier.LogName(plan.Kind, _time.GetLocalNow()));
-            var result = (await Task.Run(() => PlanApplier.Apply(plan, log, time: _time))).Single();
+            var log = Path.Combine(_logFolder, _logName(_time.GetLocalNow()));
+            var result = await Task.Run(() => apply(log));
             LogPath = log;
             if (result.Outcome == ApplyOutcome.Done)
             {
@@ -264,12 +320,12 @@ public sealed partial class AnalyzeViewModel : ObservableObject
             Problem = result.Outcome == ApplyOutcome.Changed
                 ? $"Nothing was changed, because the folder is not as it was: {result.Message}. Look again."
                 : $"It did not work: {result.Message}";
-            _analysis = null; // The plan no longer fits; it takes a new lookup.
+            _apply = null; // The plan no longer fits; it takes a new lookup.
         }
         catch (Exception e) when (e is ProcessingException or ChangeLogException)
         {
             Problem = e.Message;
-            _analysis = null;
+            _apply = null;
         }
         finally
         {
