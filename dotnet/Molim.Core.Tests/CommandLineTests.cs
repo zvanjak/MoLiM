@@ -145,14 +145,14 @@ public sealed class CommandLineTests : IDisposable
         Assert.Empty(_http.Requests);
     }
 
-    [Theory]
-    [InlineData(@"C:\"), InlineData("C:"), InlineData(@"\\server\share"), InlineData(@"\\?\C:\")]
-    public async Task Roots_are_refused(string folder)
+    [Fact]
+    public async Task A_root_is_refused()
     {
         if (!OperatingSystem.IsWindows())
             return;
-        Assert.Equal(2, await RunAsync("movies", folder));
-        Assert.Equal(2, await RunAsync("series", folder, "--apply"));
+        // A share that cannot exist, and never a real drive.
+        Assert.Equal(2, await RunAsync("movies", @"\\molim.invalid\share"));
+        Assert.Contains("Refusing to process the root", _errors.ToString());
         Assert.Empty(_http.Requests);
     }
 

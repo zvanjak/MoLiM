@@ -62,7 +62,8 @@ public sealed class LibraryPlanner(ITitleLookup lookup, TimeProvider? time = nul
         return new ProcessingPlan { Kind = kind, Root = root, CreatedAt = _time.GetLocalNow(), AlreadyProcessed = processed, Folders = planned };
     }
 
-    private static bool IsProcessed(string name) => name.Contains("IMDB", StringComparison.Ordinal);
+    /// <summary>True for a name that MoLiM gave.</summary>
+    internal static bool IsProcessed(string name) => name.Contains("IMDB", StringComparison.Ordinal);
 
     /// <summary>A new folder for each video at the top of the library, with the files that share its name, such as subtitles.</summary>
     private static IEnumerable<PlannedFolder> LooseVideos(List<FileSystemInfo> entries, HashSet<string> taken)

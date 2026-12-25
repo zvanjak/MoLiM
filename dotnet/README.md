@@ -12,12 +12,16 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Processing`: plans the new names of the folders in a library folder, and
   applies a plan. `LibraryPlanner` is the preview and only reads; `PlanApplier` is the
   only code that renames or moves anything in a library.
-- `Molim.Cli`: the program `molim`, with the commands `movies`, `series` and `import`.
+- `Molim.Reports`: the statistics, the search, their settings file and the output as a
+  table, JSON or CSV. It only reads the database and lists files.
+- `Molim.Cli`: the program `molim`, with the commands `movies`, `series`, `import`,
+  `stats`, `search` and `unprocessed`.
 - `Molim.Core.Tests`: compares them with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
-- `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py` and
-  `make_processing_golden.py`: make those files by calling the Python functions on made-up examples. They never touch a real
-  library, the network or the real cache.
+- `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py`,
+  `make_processing_golden.py` and `make_reports_golden.py`: make those files by calling
+  the Python functions on made-up examples. They never touch a real library, the network
+  or the real cache.
 - `golden/check_database.py`: a test uses it to open a database made by C# with the
   Python version. The test is skipped where the repository has no `.venv`.
 
@@ -27,6 +31,7 @@ dotnet test dotnet\Molim.slnx
 .venv\Scripts\python dotnet\golden\make_lookup_golden.py
 .venv\Scripts\python dotnet\golden\make_library_golden.py
 .venv\Scripts\python dotnet\golden\make_processing_golden.py
+.venv\Scripts\python dotnet\golden\make_reports_golden.py
 ```
 
 To compare many more random folder names, write to another file and test with it:
@@ -38,7 +43,8 @@ $env:MOLIM_GOLDEN = "$env:TEMP\golden2.json"; dotnet test dotnet\Molim.slnx; $en
 
 The same for lookups: `make_lookup_golden.py --damaged 1500 --seed 2 --output ...`
 and `MOLIM_LOOKUP_GOLDEN`; for text files `make_library_golden.py` with the same
-options and `MOLIM_LIBRARY_GOLDEN`.
+options and `MOLIM_LIBRARY_GOLDEN`; for reports `make_reports_golden.py --titles 500
+--seed 2 --output ...` and `MOLIM_REPORTS_GOLDEN`.
 
 ## The commands
 
@@ -61,6 +67,33 @@ dotnet run --project dotnet\Molim.Cli -- movies "D:\Some folder" --plan plan.jso
 `--help` shows everything. Exit codes: 0 all done, 1 done but something needs a look,
 2 nothing was done. The cache of lookups and the logs of applies are in
 `%LOCALAPPDATA%\MoLiM`, never in a library; a preview writes to that cache too.
+
+## Statistics and search
+
+These commands never change the library or the database. Import first, then:
+
+```powershell
+dotnet run --project dotnet\Molim.Cli -- stats ratings --db "D:\molim.db"
+dotnet run --project dotnet\Molim.Cli -- stats directors --db "D:\molim.db" --settings molim.settings.json
+dotnet run --project dotnet\Molim.Cli -- search --db "D:\molim.db" --actor "Uzorak" --genre Drama --min-rating 7.5 --year 1990-1999
+dotnet run --project dotnet\Molim.Cli -- search --db "D:\molim.db" --format csv --out result.csv
+```
+
+| Command | Shows | Reads |
+|---|---|---|
+| `stats ratings` | titles by rating in each folder | database |
+| `stats decades` | titles by decade | database |
+| `stats directors`, `stats actors` | people by the average of their best 10 titles | database |
+| `stats missing` | titles without an IMDb id, rating, year, genres, cast or directors | database |
+| `stats sizes` | size of each title folder, and its files of 1 GB or more | database and file sizes |
+| `unprocessed` | title folders without data | the given folders |
+| `search` | titles by director, actor, genre, title, rating and year | database |
+
+`--folder`, `--group` and `--kind` narrow a report down. The settings file replaces the
+lists in `myFolders.py`: copy `molim.settings.example.json` to `molim.settings.json`,
+which Git ignores, and put in your own folders and names. No file is used unless
+`--settings` names it. Output to a file or a pipe is UTF-8; for Excel use
+`--format csv --out FILE`, which marks the file so that Excel reads the letters right.
 
 ## The log of an apply
 
@@ -137,3 +170,25 @@ In the commands:
   the project. The files have the same format.
 - A preview gives exit code 1 when a title was not found or a folder cannot be renamed;
   the Python version always gives 0.
+
+In the reports:
+
+- They read the database, so they show the library as it was at the last import. The
+  Python version reads the folders and text files each time. Only `stats sizes` and
+  `unprocessed` look at the disk.
+- The rating and the year come from the text file, not from the folder name.
+- A title in several folders counts once in `stats decades` and in the totals of
+  `stats ratings`. The Python version counts every copy.
+- Two movies with one name, such as a remake, are two titles for a director or an
+  actor. The Python version drops the second.
+- Titles with the same rating are in the order of their names, so the lists are always
+  the same.
+- Without names in the settings, everybody with at least three titles is compared. The
+  Python version has only its lists.
+- Series have no directors in their text files, so they count only for actors, as in
+  the Python version.
+- `search --actor` looks in the whole cast and ignores letter case. `stats actors`
+  looks in the first 300 characters and minds the case, as the Python version does.
+- Decades have no limits. The Python version stops with an error from 2030, and counts
+  years before 1920 in wrong decades.
+- A folder that cannot be read is reported with exit code 1, and the rest is shown.

@@ -27,6 +27,31 @@ internal abstract record Command
               Reads the text files in the folders, with subfolders, into the database FILE.
               The folders are only read.
 
+          molim stats ratings|decades|directors|actors|missing --db FILE [FILTERS] [OUTPUT]
+              Counts by rating and by decade, the best directors and actors, and the titles
+              with missing data. Reads only the database.
+              --titles      (directors, actors) Show the titles that count.
+              --best N|all  (directors, actors) How many of the best titles count: 10.
+              --least N     (directors, actors) Leave out people with fewer titles: 1 with
+                            names in the settings, otherwise 3.
+          molim stats sizes --db FILE [FILTERS] [OUTPUT]
+              The size of each title's folder. Reads the sizes of the files.
+          molim unprocessed FOLDER [FOLDER ...] [OUTPUT]
+          molim unprocessed --settings FILE [--group NAME] [OUTPUT]
+              The title folders directly in these folders that have no data yet.
+          molim search --db FILE [--director NAME] [--actor NAME] [--genre NAME]
+                       [--title TEXT] [--min-rating N] [--year 1995|1990-1999|1990-]
+                       [--limit N] [FILTERS] [OUTPUT]
+              The titles that match everything given. A part of a name is enough, and
+              --director, --actor and --genre can be repeated.
+
+          FILTERS: --folder FOLDER (can be repeated), --kind movies|series,
+                   --settings FILE --group NAME (can be repeated),
+                   --removed (also titles that are no longer on the disk; not for sizes)
+          OUTPUT:  --format table|json|csv, --out FILE (a new file)
+
+          The settings file is described in dotnet\molim.settings.example.json.
+
         The lookups need OMDB_API_KEY and TMDB_API_KEY, as environment variables or in a
         file named .env in the current folder.
 
@@ -47,15 +72,18 @@ internal abstract record Command
             "movies" => ProcessCommand.From(LibraryKind.Movies, args),
             "series" => ProcessCommand.From(LibraryKind.Series, args),
             "import" => ImportCommand.From(args),
+            "stats" or "search" or "unprocessed" => ReportCommand.From(args),
             _ => throw new UsageException($"Unknown command: {args[0]}"),
         };
     }
 
     /// <summary>Splits the arguments after the command into folders and options.</summary>
-    protected static (List<string> Folders, Dictionary<string, string> Options) Split(IReadOnlyList<string> args, string[] flags, string[] withValue)
+    /// <param name="repeatable">Options that may be given more than once.</param>
+    protected static (List<string> Folders, Dictionary<string, List<string>> Options) Split(
+        IReadOnlyList<string> args, string[] flags, string[] withValue, string[]? repeatable = null)
     {
         var folders = new List<string>();
-        var options = new Dictionary<string, string>(StringComparer.Ordinal);
+        var options = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         for (var i = 1; i < args.Count; i++)
         {
             var arg = args[i];
@@ -82,9 +110,13 @@ internal abstract record Command
             else
                 value = "";
             if (withValue.Contains(name) && string.IsNullOrWhiteSpace(value))
-                throw new UsageException($"{name} needs a file.");
-            if (!options.TryAdd(name, value))
-                throw new UsageException($"{name} was given twice.");
+                throw new UsageException($"{name} needs a value after it.");
+            if (!options.TryAdd(name, [value]))
+            {
+                if (repeatable?.Contains(name) != true)
+                    throw new UsageException($"{name} was given twice.");
+                options[name].Add(value);
+            }
         }
         return (folders, options);
     }
@@ -98,7 +130,7 @@ internal sealed record ProcessCommand(LibraryKind Kind, string Folder, bool Appl
         if (folders.Count != 1)
             throw new UsageException(folders.Count == 0 ? "No folder was given." : $"Only one folder at a time: {string.Join(", ", folders)}");
         var command = new ProcessCommand(
-            kind, folders[0], options.ContainsKey("--apply"), options.GetValueOrDefault("--plan"), options.GetValueOrDefault("--log"));
+            kind, folders[0], options.ContainsKey("--apply"), options.GetValueOrDefault("--plan")?[0], options.GetValueOrDefault("--log")?[0]);
         return command.LogFile is not null && !command.Apply ? throw new UsageException("--log is only for --apply.") : command;
     }
 }
@@ -110,6 +142,6 @@ internal sealed record ImportCommand(string Database, IReadOnlyList<string> Fold
         var (folders, options) = Split(args, [], ["--db"]);
         if (!options.TryGetValue("--db", out var database))
             throw new UsageException("No database was given. Add --db FILE.");
-        return folders.Count > 0 ? new ImportCommand(database, folders) : throw new UsageException("No folder was given.");
+        return folders.Count > 0 ? new ImportCommand(database[0], folders) : throw new UsageException("No folder was given.");
     }
 }

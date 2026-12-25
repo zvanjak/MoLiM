@@ -373,12 +373,11 @@ public sealed class ProcessingTests : IDisposable
     [InlineData(@"C:\"), InlineData("C:/"), InlineData("C:"), InlineData(@"C:\x\.."), InlineData(@"\\server\share"), InlineData(@"\\server\share\")]
     [InlineData("//server/share"), InlineData(@"\\server"), InlineData(@"\\server\share\x\.."), InlineData(@"\\?\C:\"), InlineData(@"\\?\UNC\server\share"), InlineData(@"\\.\C:\")]
     [InlineData(@"\"), InlineData(@"\Movies"), InlineData("C:Movies"), InlineData(""), InlineData(" ")]
-    public async Task Roots_and_unclear_paths_are_refused(string folder)
+    public void Roots_and_unclear_paths_are_refused(string folder)
     {
-        if (!OperatingSystem.IsWindows())
-            return;
-        await Assert.ThrowsAsync<ProcessingException>(() => new LibraryPlanner(_lookup).PlanAsync(LibraryKind.Movies, folder));
-        Assert.Equal(0, _lookup.Calls);
+        // Only the check of the text: if it ever fails, no test may reach a real drive.
+        if (OperatingSystem.IsWindows())
+            Assert.Throws<ProcessingException>(() => LibraryFolder.FullPath(folder));
     }
 
     [Theory]

@@ -1,0 +1,26 @@
+// Copy this file to molim.settings.json, put in your own folders and names, and give it to
+// the reports with --settings. Git ignores the copy. Write \\ for each \ in a path.
+{
+  // Folders that hold title folders, in groups with any names. --group picks one or more.
+  "groups": {
+    "genres": [
+      "X:\\Example library\\Comedy",
+      "X:\\Example library\\Drama"
+    ],
+    "decades": [
+      "X:\\Example library\\1980s",
+      "X:\\Example library\\1990s"
+    ],
+    "directors": [
+      "X:\\Example library\\Ana Primjer"
+    ]
+  },
+
+  // The people whom "stats directors" and "stats actors" compare. A part of a name is enough.
+  "directors": [ "Ana Primjer", "Primjerić" ],
+  "actors": [ "Ivo Uzorak", "Example Actor" ],
+
+  // Folders with one subfolder for each person: their names are added to the lists above.
+  "directorFolders": [ "X:\\Example library\\Other directors" ],
+  "actorFolders": [ "X:\\Example library\\Other actors" ]
+}

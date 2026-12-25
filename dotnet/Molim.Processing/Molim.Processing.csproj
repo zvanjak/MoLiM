@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Molim.Core\Molim.Core.csproj" />
     <InternalsVisibleTo Include="Molim.Core.Tests" />
+    <InternalsVisibleTo Include="Molim.Reports" />
     <InternalsVisibleTo Include="molim" />
   </ItemGroup>
 

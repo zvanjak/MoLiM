@@ -126,3 +126,6 @@ cache/
 # .NET build output
 bin/
 obj/
+
+# The folders and names of the user, for the reports; see dotnet/molim.settings.example.json
+molim.settings.json

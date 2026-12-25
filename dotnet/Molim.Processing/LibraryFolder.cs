@@ -17,16 +17,7 @@ internal static class LibraryFolder
     /// <exception cref="ProcessingException">It does not exist, or is the root of a drive or of a network share.</exception>
     public static string Require(string folder)
     {
-        if (string.IsNullOrWhiteSpace(folder))
-            throw new ProcessingException("No folder was given.");
-        // "\\?\Z:\" would get around the check for a root, and "Z:" and "\Movies" depend on the current drive.
-        if (folder.Replace('/', '\\') is var p && (p.StartsWith(@"\\?\", StringComparison.Ordinal) || p.StartsWith(@"\\.\", StringComparison.Ordinal)))
-            throw new ProcessingException($"Write the folder without the prefix: {folder}");
-        if (Path.IsPathRooted(folder) && !Path.IsPathFullyQualified(folder))
-            throw new ProcessingException($"Write the whole path of the folder: {folder}");
-
-        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        RefuseRoot(full);
+        var full = FullPath(folder);
         if (!Directory.Exists(full))
             throw new ProcessingException($"The folder does not exist: {full}");
         try
@@ -38,6 +29,23 @@ internal static class LibraryFolder
         {
             throw new ProcessingException($"The folder cannot be read: {e.Message}");
         }
+        return full;
+    }
+
+    /// <summary>The full path, without a look at the disk.</summary>
+    /// <exception cref="ProcessingException">It is unclear, or the root of a drive or of a network share.</exception>
+    internal static string FullPath(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+            throw new ProcessingException("No folder was given.");
+        // "\\?\Z:\" would get around the check for a root, and "Z:" and "\Movies" depend on the current drive.
+        if (folder.Replace('/', '\\') is var p && (p.StartsWith(@"\\?\", StringComparison.Ordinal) || p.StartsWith(@"\\.\", StringComparison.Ordinal)))
+            throw new ProcessingException($"Write the folder without the prefix: {folder}");
+        if (Path.IsPathRooted(folder) && !Path.IsPathFullyQualified(folder))
+            throw new ProcessingException($"Write the whole path of the folder: {folder}");
+
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        RefuseRoot(full);
         return full;
     }
 

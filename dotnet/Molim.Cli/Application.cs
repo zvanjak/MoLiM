@@ -1,5 +1,6 @@
 using System.Globalization;
 using Molim.Processing;
+using Molim.Reports;
 using Molim.Store;
 
 namespace Molim.Cli;
@@ -24,6 +25,8 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
                     return await ProcessAsync(command, cancel).ConfigureAwait(false);
                 case ImportCommand command:
                     return Import(command);
+                case ReportCommand command:
+                    return ReportRunner.Run(command, output, errors, cancel) ? Done : NeedsALook;
                 default:
                     output.WriteLine(Command.Help);
                     return Done;
@@ -35,7 +38,7 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
             errors.WriteLine("molim --help shows the commands.");
             return NothingDone;
         }
-        catch (Exception e) when (e is ProcessingException or StoreException or DirectoryNotFoundException)
+        catch (Exception e) when (e is ProcessingException or StoreException or ReportException or DirectoryNotFoundException)
         {
             errors.WriteLine($"ERROR: {e.Message}");
             return NothingDone;

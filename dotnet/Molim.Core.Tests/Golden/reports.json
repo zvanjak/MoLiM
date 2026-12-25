@@ -1,0 +1,1024 @@
+{
+ "directories": [
+  "Empty",
+  "_1980's",
+  "_1980's/Naslov 118 \u017daba  (1980) IMDB-6.7 Action, Drama,  CAST - A,",
+  "_1980's/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,",
+  "_1980's/Naslov 7 \u017daba  (1922) IMDB-6.0 Comedy, Drama,  CAST - A,",
+  "_1980's/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,",
+  "_1980's/Naslov 92 X  (1954) IMDB-6.8 Comedy, Drama,  CAST - A,",
+  "_1980's/_Naslov 30 (cut)  (1938) IMDB-7.9 Comedy, Crime,  CAST - A,",
+  "_1980's/_Naslov 4 (cut)  (1927) IMDB-7.1 Crime, Comedy,  CAST - A,",
+  "_1980's/__Naslov 106 \u017daba  (1930) IMDB-8.8 Crime, Comedy,  CAST - A,",
+  "_1980's/__Naslov 23 X  (1958) IMDB-8.0 Crime, Comedy,  CAST - A,",
+  "_1980's/__Naslov 3 (cut)  (2004) IMDB-8.0 Action, Drama,  CAST - A,",
+  "_1980's/__Naslov 89 \u017daba  (1996) IMDB-8.5 Action, Crime,  CAST - A,",
+  "_1980's/___Naslov 112 X  (2008) IMDB-9.5 Drama, Comedy,  CAST - A,",
+  "_1980's/___Naslov 22 (cut)  (1983) IMDB-9.7 Sci-Fi, Comedy,  CAST - A,",
+  "_1980's/___Naslov 47 \u017daba  (1952) IMDB-9.7 Comedy, Action,  CAST - A,",
+  "_1980's/___Naslov 69 \u017daba  (2024) IMDB-9.2 Comedy, Sci-Fi,  CAST - A,",
+  "_1980's/zzz_Naslov 100 \u017daba  (1980) IMDB-3.5 Crime, Action,  CAST - A,",
+  "_1980's/zzz_Naslov 105 (cut)  (2017) IMDB-3.4 Crime, Action,  CAST - A,",
+  "_1980's/zzz_Naslov 17 \u017daba  (1922) IMDB-4.1 Sci-Fi, Drama,  CAST - A,",
+  "_1980's/zzz_Naslov 34 X  (2008) IMDB-4.5 Action, Crime,  CAST - A,",
+  "_1980's/zzz_Naslov 39 \u017daba  (1971) IMDB-3.0 Comedy, Drama,  CAST - A,",
+  "_1980's/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,",
+  "_1980's/zzz_Naslov 53 X  (1974) IMDB-2.1 Drama, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 57 X  (2002) IMDB-2.1 Sci-Fi, Drama,  CAST - A,",
+  "_1980's/zzz_Naslov 58 \u017daba  (1936) IMDB-4.2 Comedy, Sci-Fi,  CAST - A,",
+  "_1980's/zzz_Naslov 60 \u017daba  (2019) IMDB-1.2 Crime, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 67 \u017daba  (2006) IMDB-3.7 Sci-Fi, Crime,  CAST - A,",
+  "_1980's/zzz_Naslov 74 (cut)  (1973) IMDB-5.8 Crime, Action,  CAST - A,",
+  "_1980's/zzz_Naslov 75 \u017daba  (1927) IMDB-5.3 Drama, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,",
+  "_1980's/zzz_Naslov 8 \u017daba  (1968) IMDB-3.5 Crime, Drama,  CAST - A,",
+  "_1980's/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,",
+  "_1980's/zzz_Naslov 85 X  (1970) IMDB-2.5 Comedy, Sci-Fi,  CAST - A,",
+  "_1980's/zzz_Naslov 86 \u017daba  (2001) IMDB-3.1 Action, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 87 \u017daba  (1978) IMDB-1.5 Action, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 95 (cut)  (1963) IMDB-1.9 Sci-Fi, Comedy,  CAST - A,",
+  "_1980's/zzz_Naslov 96 X  (1926) IMDB-4.9 Sci-Fi, Drama,  CAST - A,",
+  "_Series",
+  "_Series/_Naslov 0 (cut)  (1935, 2 seasons) IMDB-7.3 Sci-Fi, Action,  CAST - A,",
+  "_Series/_Naslov 108 X  (1943, 2 seasons) IMDB-7.1 Action, Drama,  CAST - A,",
+  "_Series/_Naslov 45 X  (1986, 2 seasons) IMDB-7.8 Drama, Crime,  CAST - A,",
+  "_Series/_Naslov 54 (cut)  (1939, 2 seasons) IMDB-7.1 Drama, Sci-Fi,  CAST - A,",
+  "_Series/__Naslov 117 \u017daba  (2023, 2 seasons) IMDB-8.9 Action, Crime,  CAST - A,",
+  "_Series/__Naslov 36 X  (2024, 2 seasons) IMDB-8.1 Crime, Action,  CAST - A,",
+  "_Series/___Naslov 18 \u017daba  (1922, 2 seasons) IMDB-9.1 Drama, Crime,  CAST - A,",
+  "_Series/___Naslov 63 (cut)  (1967, 2 seasons) IMDB-9.1 Comedy, Drama,  CAST - A,",
+  "_Series/zzz_Naslov 27 \u017daba  (2028, 2 seasons) IMDB-5.8 Sci-Fi, Action,  CAST - A,",
+  "_Series/zzz_Naslov 72 (cut)  (1990, 2 seasons) IMDB-4.4 Action, Crime,  CAST - A,",
+  "_Series/zzz_Naslov 81 (cut)  (1952, 2 seasons) IMDB-5.4 Sci-Fi, Crime,  CAST - A,",
+  "_Series/zzz_Naslov 9 (cut)  (2017, 2 seasons) IMDB-5.2 Action, Crime,  CAST - A,",
+  "_Series/zzz_Naslov 90 (cut)  (1963, 2 seasons) IMDB-5.7 Action, Drama,  CAST - A,",
+  "_Series/zzz_Naslov 99 \u017daba  (1921, 2 seasons) IMDB-1.4 Action, Crime,  CAST - A,",
+  "__Ana Ani\u0107",
+  "__Ana Ani\u0107/Naslov 103 X  (1931) IMDB-6.6 Comedy, Action,  CAST - A,",
+  "__Ana Ani\u0107/Naslov 116 X  (1946) IMDB-6.1 Sci-Fi, Drama,  CAST - A,",
+  "__Ana Ani\u0107/Naslov 14 \u017daba  (1934) IMDB-6.7 Comedy, Action,  CAST - A,",
+  "__Ana Ani\u0107/Naslov 43 X  (1936) IMDB-6.0 Sci-Fi, Drama,  CAST - A,",
+  "__Ana Ani\u0107/Naslov 6 (cut)  (1963) IMDB-6.3 Comedy, Crime,  CAST - A,",
+  "__Ana Ani\u0107/Not.Processed.2001",
+  "__Ana Ani\u0107/_Naslov 32 X  (2005) IMDB-7.7 Comedy, Crime,  CAST - A,",
+  "__Ana Ani\u0107/_Naslov 35 \u017daba  (2009) IMDB-7.6 Crime, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/_Naslov 42 X  (1931) IMDB-7.5 Sci-Fi, Crime,  CAST - A,",
+  "__Ana Ani\u0107/_Naslov 64 X  (1973) IMDB-7.8 Sci-Fi, Crime,  CAST - A,",
+  "__Ana Ani\u0107/_Naslov 66 X  (1991) IMDB-7.4 Action, Drama,  CAST - A,",
+  "__Ana Ani\u0107/__Naslov 109 \u017daba  (1954) IMDB-8.8 Comedy, Drama,  CAST - A,",
+  "__Ana Ani\u0107/__Naslov 12 (cut)  (1957) IMDB-8.2 Action, Drama,  CAST - A,",
+  "__Ana Ani\u0107/__Naslov 55 X  (1926) IMDB-8.0 Comedy, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/__Naslov 82 \u017daba  (2022) IMDB-8.4 Action, Comedy,  CAST - A,",
+  "__Ana Ani\u0107/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,",
+  "__Ana Ani\u0107/___Naslov 13 \u017daba  (1998) IMDB-9.5 Drama, Action,  CAST - A,",
+  "__Ana Ani\u0107/___Naslov 79 X  (1932) IMDB-9.2 Sci-Fi, Drama,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 1 X  (2012) IMDB-4.7 Drama, Crime,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 104 \u017daba  (1931) IMDB-3.8 Crime, Action,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 111 \u017daba  (1998) IMDB-4.0 Comedy, Drama,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 113 (cut)  (1991) IMDB-5.4 Comedy, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 26 \u017daba  (2023) IMDB-4.2 Drama, Crime,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 38 X  (1922) IMDB-3.7 Drama, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 40 (cut)  (1952) IMDB-2.6 Drama, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 41 \u017daba  (1925) IMDB-4.5 Drama, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 44 X  (1958) IMDB-2.2 Sci-Fi, Comedy,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 59 X  (1959) IMDB-4.4 Sci-Fi, Comedy,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 61 \u017daba  (1952) IMDB-2.8 Action, Drama,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 62 (cut)  (1951) IMDB-4.4 Action, Drama,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 68 \u017daba  (1996) IMDB-2.8 Crime, Action,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 73 \u017daba  (1934) IMDB-1.5 Crime, Sci-Fi,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 78 X  (2022) IMDB-4.6 Comedy, Action,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 80 (cut)  (1990) IMDB-3.1 Sci-Fi, Action,  CAST - A,",
+  "__Ana Ani\u0107/zzz_Naslov 83 X  (1945) IMDB-2.0 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr",
+  "____Drama & \u017danr/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,",
+  "____Drama & \u017danr/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,",
+  "____Drama & \u017danr/_Naslov 10 \u017daba  (1997) IMDB-7.2 Comedy, Drama,  CAST - A,",
+  "____Drama & \u017danr/_Naslov 102 X  (1943) IMDB-7.4 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr/_Naslov 115 X  (1984) IMDB-7.0 Action, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/_Naslov 2 (cut)  (2028) IMDB-7.4 Sci-Fi, Drama,  CAST - A,",
+  "____Drama & \u017danr/_Naslov 29 \u017daba  (1944) IMDB-7.7 Sci-Fi, Drama,  CAST - A,",
+  "____Drama & \u017danr/_No data  (2002) IMDB-7.1 Drama",
+  "____Drama & \u017danr/__Naslov 101 \u017daba  (1950) IMDB-8.1 Sci-Fi, Drama,  CAST - A,",
+  "____Drama & \u017danr/__Naslov 16 \u017daba  (1960) IMDB-8.4 Crime, Comedy,  CAST - A,",
+  "____Drama & \u017danr/__Naslov 24 X  (1985) IMDB-8.3 Sci-Fi, Comedy,  CAST - A,",
+  "____Drama & \u017danr/__Naslov 28 \u017daba  (1975) IMDB-8.6 Action, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/__Naslov 88 X  (1928) IMDB-8.2 Sci-Fi, Drama,  CAST - A,",
+  "____Drama & \u017danr/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 15 (cut)  (1931) IMDB-9.3 Action, Crime,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 19 \u017daba  (1985) IMDB-9.5 Comedy, Action,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 25 \u017daba  (1983) IMDB-9.7 Sci-Fi, Crime,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 31 (cut)  (1934) IMDB-9.2 Sci-Fi, Action,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 51 (cut)  (1956) IMDB-9.4 Drama, Action,  CAST - A,",
+  "____Drama & \u017danr/___Naslov 94 (cut)  (1970) IMDB-9.3 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 107 \u017daba  (1974) IMDB-2.9 Action, Crime,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 11 \u017daba  (2026) IMDB-2.6 Crime, Drama,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 110 \u017daba  (1937) IMDB-3.6 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 114 \u017daba  (1961) IMDB-3.8 Crime, Action,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 20 X  (2008) IMDB-3.6 Comedy, Crime,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 33 \u017daba  (1965) IMDB-1.8 Sci-Fi, Drama,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 37 \u017daba  (1933) IMDB-3.9 Sci-Fi, Crime,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 46 \u017daba  (1937) IMDB-1.6 Action, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 48 X  (2007) IMDB-4.4 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 5 X  (2011) IMDB-4.7 Sci-Fi, Crime,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 50 (cut)  (1972) IMDB-3.5 Drama, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 52 (cut)  (1938) IMDB-1.2 Comedy, Crime,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 65 \u017daba  (1942) IMDB-4.0 Comedy, Sci-Fi,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 71 (cut)  (2019) IMDB-1.4 Drama, Action,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 76 \u017daba  (1951) IMDB-5.2 Crime, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 93 \u017daba  (1987) IMDB-3.2 Drama, Comedy,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 97 X  (1930) IMDB-5.2 Drama, Action,  CAST - A,",
+  "____Drama & \u017danr/zzz_Naslov 98 \u017daba  (2006) IMDB-2.8 Drama, Crime,  CAST - A,",
+  "____Drama & \u017danr/\u017daba.2002"
+ ],
+ "files": {
+  "_1980's/___Naslov 112 X  (2008) IMDB-9.5 Drama, Comedy,  CAST - A,/Film data - Naslov 112 X (2008).txt": "Naslov 112 X (2008)\r\nMovieID:   tt0000113\r\nTitle:     Heat\r\nYear:      2008\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.5\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: \u010cedo \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Primjer, \u0110ur\u0111a Ani\u0107, Ivo Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/___Naslov 22 (cut)  (1983) IMDB-9.7 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 22 (cut) (1983).txt": "Naslov 22 (cut) (1983)\r\nMovieID:   tt0000023\r\nTitle:     Heat\r\nYear:      1983\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Uzorak, \u010cedo Ivi\u0107, Ana Ani\u0107, \u0110ur\u0111a Coeni\u0107, \u0110ur\u0111a Ani\u0107, Ivo Primjer, \u017darko \u017dari\u0107, \u010cedo Primjer, Ana Ivi\u0107, \u0110ur\u0111a \u0160ari\u0107, Mia Ivi\u0107, Mia \u0160ari\u0107, Ana Primjer, \u0110ur\u0111a Ivi\u0107, Ivo Ivi\u0107, Jan Uzorak, \u010cedo \u0160ari\u0107, Jan Ani\u0107, Mia Coeni\u0107, \u010cedo Coeni\u0107, Ivo \u0160ari\u0107, \u017darko Coeni\u0107, \u010cedo Ani\u0107, Ana \u0160ari\u0107, \u017darko \u0160ari\u0107, Ana \u017dari\u0107, Ivo Ani\u0107, \u017darko Ivi\u0107, Jan Coeni\u0107, Jan Primjer, Mia Uzorak, Jan Ivi\u0107, \u0110ur\u0111a Uzorak, \u017darko Ani\u0107, Jan \u017dari\u0107, \u017darko Primjer, Ivo Uzorak, Ivo Coeni\u0107, Mia Primjer, \u010cedo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/___Naslov 47 \u017daba  (1952) IMDB-9.7 Comedy, Action,  CAST - A,/Film data - Naslov 47 \u017daba (1952).txt": "Naslov 47 \u017daba (1952)\r\nMovieID:   tt0000048\r\nTitle:     Heat\r\nYear:      1952\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.7\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ivo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u017dari\u0107, Mia Uzorak, Jan Uzorak, \u0110ur\u0111a Coeni\u0107, \u017darko \u0160ari\u0107, \u010cedo Ivi\u0107, Mia Primjer, \u0110ur\u0111a Ani\u0107, \u010cedo Uzorak, \u010cedo Coeni\u0107, Ivo Primjer, Ana Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/___Naslov 69 \u017daba  (2024) IMDB-9.2 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 69 \u017daba (2024).txt": "Naslov 69 \u017daba (2024)\r\nMovieID:   tt0000070\r\nTitle:     Heat\r\nYear:      2024\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.2\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: Mia Ani\u0107, Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/__Naslov 106 \u017daba  (1930) IMDB-8.8 Crime, Comedy,  CAST - A,/Film data - Naslov 106 \u017daba (1930).txt": "Naslov 106 \u017daba (1930)\r\nMovieID:   tt0000107\r\nTitle:     Heat\r\nYear:      1930\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.8\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Mia Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Ivi\u0107, \u0110ur\u0111a Primjer, Ana \u0160ari\u0107, \u0110ur\u0111a Uzorak, \u017darko Ivi\u0107, \u010cedo Primjer, \u0110ur\u0111a Ani\u0107, Ivo Coeni\u0107, Mia Primjer, Ivo Ani\u0107, Jan \u017dari\u0107, Ana Coeni\u0107, Jan Primjer, \u017darko Primjer, \u010cedo Uzorak, \u017darko \u0160ari\u0107, Jan Ani\u0107, \u0110ur\u0111a \u017dari\u0107, Ivo Uzorak, \u017darko Ani\u0107, Mia Uzorak, \u010cedo Ani\u0107, Ivo Primjer, Ivo \u0160ari\u0107, Mia \u0160ari\u0107, \u017darko \u017dari\u0107, Ana Ani\u0107, Mia Ivi\u0107, Mia \u017dari\u0107, Ivo \u017dari\u0107, Jan Coeni\u0107, \u010cedo \u0160ari\u0107, \u017darko Uzorak, Jan Uzorak, Ana \u017dari\u0107, Mia Coeni\u0107, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \u010cedo Ivi\u0107, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/__Naslov 23 X  (1958) IMDB-8.0 Crime, Comedy,  CAST - A,/Film data - Naslov 23 X (1958).txt": "Naslov 23 X (1958)\r\nMovieID:   tt0000024\r\nTitle:     Heat\r\nYear:      1958\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.0\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Jan \u017dari\u0107, Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Uzorak, \u017darko Ani\u0107, Ana Primjer, Ana Coeni\u0107, \u010cedo Coeni\u0107, Jan Uzorak, \u0110ur\u0111a \u017dari\u0107, Ivo Primjer, Jan \u017dari\u0107, Ivo Uzorak, \u017darko \u0160ari\u0107, Mia Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/__Naslov 3 (cut)  (2004) IMDB-8.0 Action, Drama,  CAST - A,/Film data - Naslov 3 (cut) (2004).txt": "Naslov 3 (cut) (2004)\r\nMovieID:   tt0000004\r\nTitle:     Heat\r\nYear:      2004\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.0\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u0160ari\u0107, Jan Ani\u0107, Ivo Coeni\u0107, \u0110ur\u0111a \u017dari\u0107, Mia Ani\u0107, Jan Ivi\u0107, Jan Primjer, Ana \u0160ari\u0107, \u010cedo Ani\u0107, \u010cedo Coeni\u0107, Ana Uzorak, Ivo Primjer, \u010cedo \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, Jan \u0160ari\u0107, \u010cedo Primjer, Ana Ivi\u0107, \u010cedo \u017dari\u0107, Mia Coeni\u0107, Ivo \u017dari\u0107, \u0110ur\u0111a Ivi\u0107, \u0110ur\u0111a Uzorak, \u017darko \u0160ari\u0107, \u017darko Coeni\u0107, Jan \u017dari\u0107, Ivo \u0160ari\u0107, \u017darko Uzorak, Mia Uzorak, \u0110ur\u0111a Ani\u0107, \u017darko \u017dari\u0107, Ivo Ani\u0107, Ana Ani\u0107, Mia Primjer, \u0110ur\u0111a Primjer, Jan Uzorak, Ivo Ivi\u0107, Mia \u0160ari\u0107, \u010cedo Ivi\u0107, \u010cedo Uzorak, \u017darko Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/__Naslov 89 \u017daba  (1996) IMDB-8.5 Action, Crime,  CAST - A,/Film data - Naslov 89 \u017daba (1996).txt": "Naslov 89 \u017daba (1996)\r\nMovieID:   tt0000090\r\nTitle:     Heat\r\nYear:      1996\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.5\r\nVotes:     750123\r\nGenres:    Action, Crime, \r\nDirectors: Mia Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, \u017darko Primjer, \u0110ur\u0111a Ivi\u0107, \u010cedo \u017dari\u0107, Ana Primjer, Mia Ani\u0107, Jan Primjer, Ana Ivi\u0107, \u0110ur\u0111a Uzorak, \u017darko \u0160ari\u0107, Mia \u017dari\u0107, \u017darko Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/_Naslov 30 (cut)  (1938) IMDB-7.9 Comedy, Crime,  CAST - A,/Film data - Naslov 30 (cut) (1938).txt": "Naslov 30 (cut) (1938)\r\nMovieID:   tt0000031\r\nTitle:     Heat\r\nYear:      1938\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.9\r\nVotes:     750123\r\nGenres:    Comedy, Crime, \r\nDirectors: Mia \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko \u017dari\u0107, Ivo Uzorak, Ivo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/_Naslov 4 (cut)  (1927) IMDB-7.1 Crime, Comedy,  CAST - A,/Film data - Naslov 4 (cut) (1927).txt": "Naslov 4 (cut) (1927)\r\nMovieID:   tt0000005\r\nTitle:     Heat\r\nYear:      1927\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.1\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: \u0110ur\u0111a \u0160ari\u0107, \u010cedo Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo \u0160ari\u0107, Mia Ani\u0107, Ivo Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/Naslov 118 \u017daba  (1980) IMDB-6.7 Action, Drama,  CAST - A,/Film data - Naslov 118 \u017daba (1980).txt": "Naslov 118 \u017daba (1980)\r\nMovieID:   tt0000119\r\nTitle:     Heat\r\nYear:      1980\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.7\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: Ivo \u0160ari\u0107, Mia \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Ivi\u0107, Jan Uzorak, \u010cedo Coeni\u0107, Mia Ani\u0107, \u017darko \u0160ari\u0107, Ivo Primjer, \u010cedo \u0160ari\u0107, Mia Coeni\u0107, Jan Coeni\u0107, Jan \u017dari\u0107, Mia \u017dari\u0107, Ivo Uzorak, \u017darko Coeni\u0107, Ivo \u017dari\u0107, Ana Ani\u0107, \u0110ur\u0111a Ani\u0107, Ivo Ani\u0107, \u0110ur\u0111a Uzorak, Ivo \u0160ari\u0107, \u0110ur\u0111a Ivi\u0107, \u017darko Uzorak, \u017darko \u017dari\u0107, \u0110ur\u0111a \u017dari\u0107, Ana \u0160ari\u0107, Mia Uzorak, \u017darko Ani\u0107, \u0110ur\u0111a \u0160ari\u0107, \u017darko Primjer, Jan \u0160ari\u0107, Ivo Coeni\u0107, Ana Uzorak, Ana Ivi\u0107, Ana \u017dari\u0107, Ana Primjer, Jan Ani\u0107, Ivo Ivi\u0107, Mia Ivi\u0107, \u010cedo Primjer, Mia \u0160ari\u0107, \u010cedo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,/Film data - Naslov 56 X (2006).txt": "Naslov 56 X (2006)\r\nMovieID:   tt0000057\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.3\r\nVotes:     750123\r\nGenres:    Drama, Crime, \r\nDirectors: \u017darko Primjer, Ivo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/Naslov 7 \u017daba  (1922) IMDB-6.0 Comedy, Drama,  CAST - A,/Film data - Naslov 7 \u017daba (1922).txt": "Naslov 7 \u017daba (1922)\r\nMovieID:   tt0000008\r\nTitle:     Heat\r\nYear:      1922\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.0\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: Ivo Primjer, \u010cedo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Primjer, \u0110ur\u0111a Uzorak, Ana Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,/Film data - Naslov 70 X (2006).txt": "Naslov 70 X (2006)\r\nMovieID:   tt0000071\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.4\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u0110ur\u0111a Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/Naslov 92 X  (1954) IMDB-6.8 Comedy, Drama,  CAST - A,/Film data - Naslov 92 X (1954).txt": "Naslov 92 X (1954)\r\nMovieID:   tt0000093\r\nTitle:     Heat\r\nYear:      1954\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.8\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: \u010cedo Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Primjer, Jan \u0160ari\u0107, \u010cedo Coeni\u0107, \u017darko \u0160ari\u0107, Ivo Uzorak, \u010cedo Uzorak, Ana Coeni\u0107, Mia Ani\u0107, \u017darko Uzorak, \u0110ur\u0111a Ani\u0107, \u017darko Coeni\u0107, \u010cedo \u0160ari\u0107, Ivo Ivi\u0107, Ana \u017dari\u0107, \u010cedo Ani\u0107, \u0110ur\u0111a \u017dari\u0107, Mia Uzorak, Ana Ivi\u0107, Ivo Primjer, Jan \u017dari\u0107, Mia \u017dari\u0107, Ana \u0160ari\u0107, \u017darko Primjer, \u010cedo Primjer, \u0110ur\u0111a Ivi\u0107, Mia Primjer, \u0110ur\u0111a Primjer, Mia Coeni\u0107, Mia \u0160ari\u0107, \u017darko \u017dari\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a Uzorak, Ana Uzorak, Ivo Ani\u0107, \u0110ur\u0111a Coeni\u0107, Ivo \u017dari\u0107, Jan Coeni\u0107, Jan Ivi\u0107, Mia Ivi\u0107, \u017darko Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 100 \u017daba  (1980) IMDB-3.5 Crime, Action,  CAST - A,/Film data - Naslov 100 \u017daba (1980).txt": "Naslov 100 \u017daba (1980)\r\nMovieID:   tt0000101\r\nTitle:     Heat\r\nYear:      1980\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.5\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: Mia Ani\u0107, \u010cedo \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 105 (cut)  (2017) IMDB-3.4 Crime, Action,  CAST - A,/Film data - Naslov 105 (cut) (2017).txt": "Naslov 105 (cut) (2017)\r\nMovieID:   tt0000106\r\nTitle:     Heat\r\nYear:      2017\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.4\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u010cedo Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 17 \u017daba  (1922) IMDB-4.1 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 17 \u017daba (1922).txt": "Naslov 17 \u017daba (1922)\r\nMovieID:   tt0000018\r\nTitle:     Heat\r\nYear:      1922\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: Mia Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 34 X  (2008) IMDB-4.5 Action, Crime,  CAST - A,/Film data - Naslov 34 X (2008).txt": "Naslov 34 X (2008)\r\nMovieID:   tt0000035\r\nTitle:     Heat\r\nYear:      2008\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.5\r\nVotes:     750123\r\nGenres:    Action, Crime, \r\nDirectors: \u010cedo \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan \u017dari\u0107, Ana \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 39 \u017daba  (1971) IMDB-3.0 Comedy, Drama,  CAST - A,/Film data - Naslov 39 \u017daba (1971).txt": "Naslov 39 \u017daba (1971)\r\nMovieID:   tt0000040\r\nTitle:     Heat\r\nYear:      1971\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.0\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: \u0110ur\u0111a Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Ani\u0107, Jan Ani\u0107, \u017darko Primjer, Ivo Ani\u0107, Mia Coeni\u0107, Ivo Coeni\u0107, Ana Uzorak, \u017darko Ani\u0107, \u0110ur\u0111a Coeni\u0107, Mia Uzorak, \u010cedo Primjer, \u010cedo Ani\u0107, \u0110ur\u0111a Primjer, Ivo Primjer, Jan \u017dari\u0107, \u017darko Ivi\u0107, \u017darko Coeni\u0107, \u010cedo Ivi\u0107, Jan Coeni\u0107, \u010cedo Coeni\u0107, Ivo \u0160ari\u0107, Jan \u0160ari\u0107, \u010cedo Uzorak, \u0110ur\u0111a Ivi\u0107, Ivo Ivi\u0107, Mia Ani\u0107, \u010cedo \u0160ari\u0107, Mia Primjer, Ana Primjer, \u0110ur\u0111a Uzorak, Ana \u017dari\u0107, Ana Ivi\u0107, Ana Ani\u0107, \u017darko \u017dari\u0107, Ivo Uzorak, Jan Primjer, Ana \u0160ari\u0107, \u017darko \u0160ari\u0107, Ivo \u017dari\u0107, Ana Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,/Film data - Naslov 49 \u017daba (2002).txt": "Naslov 49 \u017daba (2002)\r\nMovieID:   tt0000050\r\nTitle:     Heat\r\nYear:      2002\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.2\r\nVotes:     750123\r\nGenres:    Action, Sci-Fi, \r\nDirectors: Mia \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 53 X  (1974) IMDB-2.1 Drama, Comedy,  CAST - A,/Film data - Naslov 53 X (1974).txt": "Naslov 53 X (1974)\r\nMovieID:   tt0000054\r\nTitle:     Heat\r\nYear:      1974\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.1\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: Ivo \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u0160ari\u0107, \u017darko \u017dari\u0107, \u010cedo Coeni\u0107, \u017darko Coeni\u0107, Jan Uzorak, \u017darko Primjer, \u0110ur\u0111a Uzorak, \u0110ur\u0111a Ani\u0107, \u010cedo Primjer, Ivo Uzorak, Mia \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 57 X  (2002) IMDB-2.1 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 57 X (2002).txt": "Naslov 57 X (2002)\r\nMovieID:   tt0000058\r\nTitle:     Heat\r\nYear:      2002\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u010cedo Ani\u0107, \u017darko Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 58 \u017daba  (1936) IMDB-4.2 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 58 \u017daba (1936).txt": "Naslov 58 \u017daba (1936)\r\nMovieID:   tt0000059\r\nTitle:     Heat\r\nYear:      1936\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.2\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: Mia \u0160ari\u0107, Mia Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, Ivo Ani\u0107, Mia Primjer, \u010cedo \u017dari\u0107, Ana Uzorak, Ivo \u017dari\u0107, \u0110ur\u0111a Primjer, Mia Coeni\u0107, Ivo \u0160ari\u0107, Ivo Primjer, \u010cedo \u0160ari\u0107, \u017darko \u017dari\u0107, \u0110ur\u0111a \u0160ari\u0107, \u010cedo Uzorak, \u017darko Coeni\u0107, \u010cedo Primjer, Ivo Uzorak, \u0110ur\u0111a Ani\u0107, \u0110ur\u0111a Uzorak, \u017darko Ivi\u0107, Ana Primjer, Ana Ani\u0107, Jan Ani\u0107, \u0110ur\u0111a \u017dari\u0107, Jan Coeni\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Ivi\u0107, Ana Ivi\u0107, \u017darko Primjer, \u017darko Ani\u0107, Jan Ivi\u0107, \u010cedo Ani\u0107, Jan \u0160ari\u0107, Mia Ivi\u0107, Ana Coeni\u0107, \u010cedo Coeni\u0107, Jan Uzorak, Mia \u017dari\u0107, Jan \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 60 \u017daba  (2019) IMDB-1.2 Crime, Comedy,  CAST - A,/Film data - Naslov 60 \u017daba (2019).txt": "Naslov 60 \u017daba (2019)\r\nMovieID:   tt0000061\r\nTitle:     Heat\r\nYear:      2019\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.2\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ivi\u0107, \u0110ur\u0111a Ani\u0107, Ivo Coeni\u0107, Mia Primjer, Jan Coeni\u0107, Mia \u017dari\u0107, \u010cedo Ani\u0107, \u010cedo Uzorak, Ivo \u017dari\u0107, Ana Primjer, \u010cedo Coeni\u0107, \u017darko Uzorak, \u010cedo \u0160ari\u0107, Ivo Ivi\u0107, Ivo Uzorak, Jan Ivi\u0107, \u010cedo Primjer, \u010cedo \u017dari\u0107, Ivo Primjer, Mia Coeni\u0107, Ana Coeni\u0107, Jan Ani\u0107, \u0110ur\u0111a Ivi\u0107, Mia Ani\u0107, Ivo Ani\u0107, Ana \u017dari\u0107, Mia Ivi\u0107, \u017darko Primjer, Ana Ivi\u0107, \u017darko Coeni\u0107, Ana \u0160ari\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a Primjer, Ana Uzorak, \u0110ur\u0111a Coeni\u0107, Mia \u0160ari\u0107, Jan Primjer, \u0110ur\u0111a Uzorak, Jan Uzorak, \u017darko \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 67 \u017daba  (2006) IMDB-3.7 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 67 \u017daba (2006).txt": "Naslov 67 \u017daba (2006)\r\nMovieID:   tt0000068\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: \u017darko Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo \u017dari\u0107, Ana Coeni\u0107, Mia \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 74 (cut)  (1973) IMDB-5.8 Crime, Action,  CAST - A,/Film data - Naslov 74 (cut) (1973).txt": "Naslov 74 (cut) (1973)\r\nMovieID:   tt0000075\r\nTitle:     Heat\r\nYear:      1973\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.8\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u010cedo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 75 \u017daba  (1927) IMDB-5.3 Drama, Comedy,  CAST - A,/Film data - Naslov 75 \u017daba (1927).txt": "Naslov 75 \u017daba (1927)\r\nMovieID:   tt0000076\r\nTitle:     Heat\r\nYear:      1927\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.3\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: Mia Uzorak, Mia \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u0160ari\u0107, Mia Coeni\u0107, \u010cedo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,/Film data - Naslov 77 \u017daba (1939).txt": "Naslov 77 \u017daba (1939)\r\nMovieID:   tt0000078\r\nTitle:     Heat\r\nYear:      1939\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Action, \r\nDirectors: Ana Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Primjer, Mia Uzorak, Jan Ani\u0107, Ivo \u0160ari\u0107, \u0110ur\u0111a Uzorak, \u010cedo Ani\u0107, \u0110ur\u0111a Coeni\u0107, \u010cedo Uzorak, Ivo Ani\u0107, Mia Ivi\u0107, Jan Uzorak, \u017darko Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 8 \u017daba  (1968) IMDB-3.5 Crime, Drama,  CAST - A,/Film data - Naslov 8 \u017daba (1968).txt": "Naslov 8 \u017daba (1968)\r\nMovieID:   tt0000009\r\nTitle:     Heat\r\nYear:      1968\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.5\r\nVotes:     750123\r\nGenres:    Crime, Drama, \r\nDirectors: Mia Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Uzorak, \u017darko Ani\u0107, Mia \u0160ari\u0107, Jan \u017dari\u0107, \u010cedo \u0160ari\u0107, \u010cedo Ani\u0107, Jan \u0160ari\u0107, Jan Primjer, Ana Ivi\u0107, \u0110ur\u0111a Coeni\u0107, Mia Ivi\u0107, \u017darko Uzorak, \u0110ur\u0111a Uzorak, Ana Primjer, \u017darko \u0160ari\u0107, Ivo Ivi\u0107, Ivo Uzorak, Mia Ani\u0107, Ivo \u017dari\u0107, Ana \u017dari\u0107, Mia Primjer, \u010cedo Ivi\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, Ana \u0160ari\u0107, \u010cedo Coeni\u0107, \u017darko Coeni\u0107, Mia Uzorak, Ana Coeni\u0107, Ana Ani\u0107, \u017darko Primjer, Jan Coeni\u0107, Ana Uzorak, Jan Ani\u0107, Mia Coeni\u0107, Ivo Ani\u0107, Jan Ivi\u0107, \u0110ur\u0111a Ivi\u0107, Mia \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,/Film data - Naslov 84 \u017daba (1926).txt": "Naslov 84 \u017daba (1926)\r\nMovieID:   tt0000085\r\nTitle:     Heat\r\nYear:      1926\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.0\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ana Uzorak, Ivo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \u0110ur\u0111a \u0160ari\u0107, Jan Ivi\u0107, Ivo Ivi\u0107, Mia \u017dari\u0107, Mia Primjer, Jan Primjer, \u010cedo Uzorak, Mia Uzorak, Ana Coeni\u0107, \u017darko Ivi\u0107, Jan Uzorak, Jan Ani\u0107, \u017darko Coeni\u0107, Ivo \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Coeni\u0107, Ivo Ani\u0107, Ivo \u017dari\u0107, \u010cedo Coeni\u0107, Mia Coeni\u0107, \u010cedo Primjer, Jan Coeni\u0107, \u017darko Primjer, \u010cedo Ivi\u0107, Ana \u017dari\u0107, \u017darko \u017dari\u0107, \u0110ur\u0111a \u017dari\u0107, Ana Uzorak, \u017darko Ani\u0107, Ana Ani\u0107, \u017darko Uzorak, Ana Primjer, \u0110ur\u0111a Ani\u0107, Ana \u0160ari\u0107, Mia \u0160ari\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a Uzorak, Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 85 X  (1970) IMDB-2.5 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 85 X (1970).txt": "Naslov 85 X (1970)\r\nMovieID:   tt0000086\r\nTitle:     Heat\r\nYear:      1970\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.5\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: \u010cedo \u0160ari\u0107, Ivo Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan \u0160ari\u0107, Ivo Uzorak, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 86 \u017daba  (2001) IMDB-3.1 Action, Comedy,  CAST - A,/Film data - Naslov 86 \u017daba (2001).txt": "Naslov 86 \u017daba (2001)\r\nMovieID:   tt0000087\r\nTitle:     Heat\r\nYear:      2001\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.1\r\nVotes:     750123\r\nGenres:    Action, Comedy, \r\nDirectors: \u017darko Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Coeni\u0107, Ana Ani\u0107, Jan Primjer, Ivo Ani\u0107, Ivo \u0160ari\u0107, Mia Ivi\u0107, \u0110ur\u0111a Primjer, \u010cedo \u017dari\u0107, \u010cedo Uzorak, Mia Coeni\u0107, \u017darko Ani\u0107, \u017darko Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 87 \u017daba  (1978) IMDB-1.5 Action, Comedy,  CAST - A,/Film data - Naslov 87 \u017daba (1978).txt": "Naslov 87 \u017daba (1978)\r\nMovieID:   tt0000088\r\nTitle:     Heat\r\nYear:      1978\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.5\r\nVotes:     750123\r\nGenres:    Action, Comedy, \r\nDirectors: \u017darko Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, \u017darko Primjer, \u010cedo Primjer, Ana Uzorak, Jan Ani\u0107, Ivo Ivi\u0107, Ivo Coeni\u0107, Mia Ani\u0107, Ana Ivi\u0107, \u010cedo Ivi\u0107, Ana \u017dari\u0107, Jan Coeni\u0107, Ivo Uzorak, Jan Uzorak, \u010cedo Uzorak, \u0110ur\u0111a Ani\u0107, \u017darko Ivi\u0107, Jan Primjer, Mia Primjer, \u010cedo \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, Mia \u0160ari\u0107, Mia Ivi\u0107, \u017darko Ani\u0107, Mia \u017dari\u0107, Ana \u0160ari\u0107, \u017darko \u0160ari\u0107, \u017darko \u017dari\u0107, \u0110ur\u0111a Primjer, Mia Coeni\u0107, Ivo \u0160ari\u0107, \u0110ur\u0111a Ivi\u0107, Jan \u017dari\u0107, \u017darko Uzorak, Ana Primjer, \u010cedo Ani\u0107, Ivo Primjer, Ivo \u017dari\u0107, \u0110ur\u0111a Uzorak, \u0110ur\u0111a \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 95 (cut)  (1963) IMDB-1.9 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 95 (cut) (1963).txt": "Naslov 95 (cut) (1963)\r\nMovieID:   tt0000096\r\nTitle:     Heat\r\nYear:      1963\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.9\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: \u010cedo Coeni\u0107, \u010cedo Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u017dari\u0107, \u0110ur\u0111a Uzorak, Mia Coeni\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a \u017dari\u0107, Ana Ivi\u0107, \u010cedo Primjer, Jan Ivi\u0107, Ana Uzorak, Mia Ivi\u0107, Jan \u0160ari\u0107, Jan Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_1980's/zzz_Naslov 96 X  (1926) IMDB-4.9 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 96 X (1926).txt": "Naslov 96 X (1926)\r\nMovieID:   tt0000097\r\nTitle:     Heat\r\nYear:      1926\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.9\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u0110ur\u0111a Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Primjer, Jan Ivi\u0107, Mia Ivi\u0107, \u010cedo Ani\u0107, Jan Uzorak, \u010cedo \u017dari\u0107, Ivo Primjer, \u017darko Primjer, \u010cedo \u0160ari\u0107, \u017darko \u0160ari\u0107, Jan Coeni\u0107, \u0110ur\u0111a Coeni\u0107, \u010cedo Uzorak, \u017darko \u017dari\u0107, Mia Ani\u0107, Mia Coeni\u0107, Ana Ani\u0107, Ana \u017dari\u0107, Mia \u017dari\u0107, \u017darko Ani\u0107, \u010cedo Ivi\u0107, Ivo Coeni\u0107, Ivo Ani\u0107, Jan \u017dari\u0107, Jan Primjer, Ana Uzorak, \u0110ur\u0111a Ivi\u0107, \u017darko Ivi\u0107, Jan Ani\u0107, Ana Coeni\u0107, Ivo \u0160ari\u0107, Ivo Uzorak, Ana Ivi\u0107, Ana Primjer, Ana \u0160ari\u0107, Mia Uzorak, \u017darko Coeni\u0107, \u010cedo Coeni\u0107, Mia \u0160ari\u0107, Ivo Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 15 (cut)  (1931) IMDB-9.3 Action, Crime,  CAST - A,/Film data - Naslov 15 (cut) (1931).txt": "Naslov 15 (cut) (1931)\r\nMovieID:   tt0000016\r\nTitle:     Heat\r\nYear:      1931\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.3\r\nVotes:     750123\r\nGenres:    Action, Crime, \r\nDirectors: \u0110ur\u0111a Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Uzorak, \u017darko Coeni\u0107, Mia Ani\u0107, \u017darko \u017dari\u0107, \u010cedo \u017dari\u0107, \u017darko Uzorak, Ana Uzorak, Ivo Uzorak, Jan Ivi\u0107, Ana \u017dari\u0107, Ana Ivi\u0107, Ana Ani\u0107, Jan \u0160ari\u0107, Mia \u0160ari\u0107, \u010cedo Ani\u0107, \u0110ur\u0111a Coeni\u0107, Jan Coeni\u0107, \u010cedo \u0160ari\u0107, Mia Coeni\u0107, Jan \u017dari\u0107, Ivo Primjer, \u017darko \u0160ari\u0107, \u017darko Ani\u0107, Ana Primjer, Ivo Ivi\u0107, Jan Ani\u0107, \u0110ur\u0111a Uzorak, \u017darko Primjer, \u017darko Ivi\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Primjer, Ana \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, Ivo \u017dari\u0107, \u010cedo Primjer, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Ani\u0107, Mia Primjer, Ana Coeni\u0107, \u0110ur\u0111a Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 19 \u017daba  (1985) IMDB-9.5 Comedy, Action,  CAST - A,/Film data - Naslov 19 \u017daba (1985).txt": "Naslov 19 \u017daba (1985)\r\nMovieID:   tt0000020\r\nTitle:     Heat\r\nYear:      1985\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.5\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ivo \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, \u010cedo Coeni\u0107, \u017darko Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 25 \u017daba  (1983) IMDB-9.7 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 25 \u017daba (1983).txt": "Naslov 25 \u017daba (1983)\r\nMovieID:   tt0000026\r\nTitle:     Heat\r\nYear:      1983\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: \u010cedo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Ivi\u0107, Jan Coeni\u0107, Jan Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 31 (cut)  (1934) IMDB-9.2 Sci-Fi, Action,  CAST - A,/Film data - Naslov 31 (cut) (1934).txt": "Naslov 31 (cut) (1934)\r\nMovieID:   tt0000032\r\nTitle:     Heat\r\nYear:      1934\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.2\r\nVotes:     750123\r\nGenres:    Sci-Fi, Action, \r\nDirectors: Mia Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Primjer, \u010cedo Uzorak, \u0110ur\u0111a Ivi\u0107, \u010cedo Primjer, \u0110ur\u0111a \u0160ari\u0107, Ivo Ani\u0107, Ivo Uzorak, Mia Ivi\u0107, \u0110ur\u0111a Primjer, Jan Ani\u0107, \u017darko Coeni\u0107, Ana Uzorak, Ana Ivi\u0107, Jan Ivi\u0107, Ana Ani\u0107, Mia Primjer, Ivo Ivi\u0107, Ana Coeni\u0107, \u017darko \u017dari\u0107, Ivo Coeni\u0107, \u010cedo \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, Ivo \u017dari\u0107, Mia Coeni\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a Ani\u0107, \u010cedo Ivi\u0107, Mia \u0160ari\u0107, Jan Uzorak, Jan \u0160ari\u0107, Ana Primjer, \u017darko Ani\u0107, \u017darko Primjer, Jan Coeni\u0107, Jan Primjer, \u010cedo Coeni\u0107, Mia \u017dari\u0107, Ana \u0160ari\u0107, \u017darko Uzorak, Jan \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 51 (cut)  (1956) IMDB-9.4 Drama, Action,  CAST - A,/Film data - Naslov 51 (cut) (1956).txt": "Naslov 51 (cut) (1956)\r\nMovieID:   tt0000052\r\nTitle:     Heat\r\nYear:      1956\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.4\r\nVotes:     750123\r\nGenres:    Drama, Action, \r\nDirectors: Ana Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana \u017dari\u0107, \u0110ur\u0111a Ivi\u0107, \u010cedo Ivi\u0107, Ana Ani\u0107, Ivo \u0160ari\u0107, \u017darko \u0160ari\u0107, Mia Uzorak, Jan Primjer, \u010cedo Uzorak, Ivo Ani\u0107, Jan Ivi\u0107, \u010cedo Coeni\u0107, \u017darko Uzorak, Mia \u0160ari\u0107, \u017darko Coeni\u0107, \u010cedo \u0160ari\u0107, \u0110ur\u0111a \u0160ari\u0107, Mia \u017dari\u0107, Mia Primjer, Mia Ivi\u0107, Mia Ani\u0107, Ivo \u017dari\u0107, \u017darko Ani\u0107, \u0110ur\u0111a Uzorak, Ana Coeni\u0107, \u017darko \u017dari\u0107, \u010cedo Primjer, \u010cedo Ani\u0107, \u0110ur\u0111a Primjer, \u017darko Primjer, Ana \u0160ari\u0107, Ivo Ivi\u0107, Jan Ani\u0107, Ivo Uzorak, Ivo Coeni\u0107, Ivo Primjer, \u0110ur\u0111a Coeni\u0107, \u0110ur\u0111a \u017dari\u0107, \u0110ur\u0111a Ani\u0107, Ana Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/___Naslov 94 (cut)  (1970) IMDB-9.3 Drama, Comedy,  CAST - A,/Film data - Naslov 94 (cut) (1970).txt": "Naslov 94 (cut) (1970)\r\nMovieID:   tt0000095\r\nTitle:     Heat\r\nYear:      1970\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.3\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: Ivo Coeni\u0107, Ivo \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Primjer, \u010cedo Coeni\u0107, \u0110ur\u0111a \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 101 \u017daba  (1950) IMDB-8.1 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 101 \u017daba (1950).txt": "Naslov 101 \u017daba (1950)\r\nMovieID:   tt0000102\r\nTitle:     Heat\r\nYear:      1950\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u017darko Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Coeni\u0107, Ivo Uzorak, \u0110ur\u0111a Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 16 \u017daba  (1960) IMDB-8.4 Crime, Comedy,  CAST - A,/Film data - Naslov 16 \u017daba (1960).txt": "Naslov 16 \u017daba (1960)\r\nMovieID:   tt0000017\r\nTitle:     Heat\r\nYear:      1960\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.4\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 24 X  (1985) IMDB-8.3 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 24 X (1985).txt": "Naslov 24 X (1985)\r\nMovieID:   tt0000025\r\nTitle:     Heat\r\nYear:      1985\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.3\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: \u017darko \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 28 \u017daba  (1975) IMDB-8.6 Action, Sci-Fi,  CAST - A,/Film data - Naslov 28 \u017daba (1975).txt": "Naslov 28 \u017daba (1975)\r\nMovieID:   tt0000029\r\nTitle:     Heat\r\nYear:      1975\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.6\r\nVotes:     750123\r\nGenres:    Action, Sci-Fi, \r\nDirectors: Jan Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Coeni\u0107, \u010cedo Primjer, Ivo Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 88 X  (1928) IMDB-8.2 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 88 X (1928).txt": "Naslov 88 X (1928)\r\nMovieID:   tt0000089\r\nTitle:     Heat\r\nYear:      1928\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.2\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u010cedo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,/Film data - Naslov 91 \u017daba (1956).txt": "Naslov 91 \u017daba (1956)\r\nMovieID:   tt0000092\r\nTitle:     Heat\r\nYear:      1956\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.0\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u0160ari\u0107, Ana \u0160ari\u0107, \u010cedo Uzorak, \u010cedo Ani\u0107, \u0110ur\u0111a Ani\u0107, \u010cedo Coeni\u0107, Jan Coeni\u0107, Ana Ani\u0107, Ivo Primjer, \u017darko Uzorak, \u0110ur\u0111a \u017dari\u0107, Ivo Uzorak, Ivo \u017dari\u0107, Mia Ivi\u0107, Ana Uzorak, \u0110ur\u0111a Coeni\u0107, Mia Coeni\u0107, \u0110ur\u0111a \u0160ari\u0107, \u010cedo Primjer, Ivo Coeni\u0107, Jan Uzorak, \u0110ur\u0111a Uzorak, Ivo Ivi\u0107, \u017darko \u0160ari\u0107, \u010cedo Ivi\u0107, Ana Ivi\u0107, \u0110ur\u0111a Ivi\u0107, Ana \u017dari\u0107, Jan Ivi\u0107, Ivo Ani\u0107, \u010cedo \u017dari\u0107, Ivo \u0160ari\u0107, Mia Ani\u0107, Jan \u017dari\u0107, Mia Primjer, \u0110ur\u0111a Primjer, \u017darko Ivi\u0107, Ana Coeni\u0107, Jan Ani\u0107, \u017darko Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/_Naslov 10 \u017daba  (1997) IMDB-7.2 Comedy, Drama,  CAST - A,/Film data - Naslov 10 \u017daba (1997).txt": "Naslov 10 \u017daba (1997)\r\nMovieID:   tt0000011\r\nTitle:     Heat\r\nYear:      1997\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.2\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: Ana \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/_Naslov 102 X  (1943) IMDB-7.4 Drama, Comedy,  CAST - A,/Film data - Naslov 102 X (1943).txt": "Naslov 102 X (1943)\r\nMovieID:   tt0000103\r\nTitle:     Heat\r\nYear:      1943\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.4\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: \u017darko Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/_Naslov 115 X  (1984) IMDB-7.0 Action, Sci-Fi,  CAST - A,/Film data - Naslov 115 X (1984).txt": "Naslov 115 X (1984)\r\nMovieID:   tt0000116\r\nTitle:     Heat\r\nYear:      1984\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.0\r\nVotes:     750123\r\nGenres:    Action, Sci-Fi, \r\nDirectors: \u017darko Uzorak, \u010cedo \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Ani\u0107, \u017darko Coeni\u0107, Ivo Primjer, Mia \u0160ari\u0107, Jan \u0160ari\u0107, Ana Primjer, Ivo Ani\u0107, \u0110ur\u0111a Uzorak, Mia Uzorak, Mia Coeni\u0107, Ivo Uzorak, \u017darko Primjer, \u0110ur\u0111a Ivi\u0107, \u010cedo Primjer, Jan \u017dari\u0107, \u017darko \u017dari\u0107, Ivo Coeni\u0107, \u017darko Uzorak, Ana Coeni\u0107, \u010cedo Coeni\u0107, Jan Ivi\u0107, Ivo \u0160ari\u0107, \u010cedo Ivi\u0107, \u010cedo \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, \u010cedo Uzorak, Mia Ivi\u0107, Ana Uzorak, Jan Primjer, \u017darko Ani\u0107, \u010cedo \u017dari\u0107, \u017darko Ivi\u0107, Jan Ani\u0107, Ana Ivi\u0107, \u0110ur\u0111a \u0160ari\u0107, Jan Coeni\u0107, \u010cedo Ani\u0107, Mia \u017dari\u0107, \u017darko \u0160ari\u0107, Jan Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/_Naslov 2 (cut)  (2028) IMDB-7.4 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 2 (cut) (2028).txt": "Naslov 2 (cut) (2028)\r\nMovieID:   tt0000003\r\nTitle:     Heat\r\nYear:      2028\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.4\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u017darko Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko \u0160ari\u0107, \u017darko Coeni\u0107, Mia \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/_Naslov 29 \u017daba  (1944) IMDB-7.7 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 29 \u017daba (1944).txt": "Naslov 29 \u017daba (1944)\r\nMovieID:   tt0000030\r\nTitle:     Heat\r\nYear:      1944\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: Mia \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, Jan \u0160ari\u0107, Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,/Film data - Naslov 56 X (2006).txt": "Naslov 56 X (2006)\r\nMovieID:   tt0000057\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.3\r\nVotes:     750123\r\nGenres:    Drama, Crime, \r\nDirectors: \u017darko Primjer, Ivo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,/Film data - Naslov 70 X (2006).txt": "Naslov 70 X (2006)\r\nMovieID:   tt0000071\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.4\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u0110ur\u0111a Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 107 \u017daba  (1974) IMDB-2.9 Action, Crime,  CAST - A,/Film data - Naslov 107 \u017daba (1974).txt": "Naslov 107 \u017daba (1974)\r\nMovieID:   tt0000108\r\nTitle:     Heat\r\nYear:      1974\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.9\r\nVotes:     750123\r\nGenres:    Action, Crime, \r\nDirectors: Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Primjer, \u010cedo \u017dari\u0107, \u017darko \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 11 \u017daba  (2026) IMDB-2.6 Crime, Drama,  CAST - A,/Film data - Naslov 11 \u017daba (2026).txt": "Naslov 11 \u017daba (2026)\r\nMovieID:   tt0000012\r\nTitle:     Heat\r\nYear:      2026\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.6\r\nVotes:     750123\r\nGenres:    Crime, Drama, \r\nDirectors: Mia \u017dari\u0107, \u0110ur\u0111a Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 110 \u017daba  (1937) IMDB-3.6 Drama, Comedy,  CAST - A,/Film data - Naslov 110 \u017daba (1937).txt": "Naslov 110 \u017daba (1937)\r\nMovieID:   tt0000111\r\nTitle:     Heat\r\nYear:      1937\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.6\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: \u0110ur\u0111a \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ivi\u0107, \u0110ur\u0111a \u017dari\u0107, Ana Primjer, \u017darko Ani\u0107, \u017darko Coeni\u0107, Mia Ivi\u0107, Ana Ani\u0107, Ivo \u0160ari\u0107, Ana Uzorak, Ivo Ivi\u0107, Jan Primjer, Jan \u0160ari\u0107, \u010cedo Coeni\u0107, \u017darko Primjer, Ivo \u017dari\u0107, Ivo Primjer, Mia Primjer, Ana Coeni\u0107, \u010cedo Uzorak, Jan \u017dari\u0107, \u017darko \u017dari\u0107, \u010cedo Ani\u0107, Mia Ani\u0107, \u017darko \u0160ari\u0107, \u0110ur\u0111a \u0160ari\u0107, Ivo Uzorak, Jan Ivi\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a Uzorak, Jan Uzorak, Ana \u0160ari\u0107, \u017darko Uzorak, Ivo Coeni\u0107, Mia \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, Mia Uzorak, Ana Ivi\u0107, \u010cedo Primjer, Jan Coeni\u0107, \u010cedo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 114 \u017daba  (1961) IMDB-3.8 Crime, Action,  CAST - A,/Film data - Naslov 114 \u017daba (1961).txt": "Naslov 114 \u017daba (1961)\r\nMovieID:   tt0000115\r\nTitle:     Heat\r\nYear:      1961\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.8\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u017darko \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Primjer, \u017darko Uzorak, Mia Ivi\u0107, Ana \u0160ari\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a Ani\u0107, \u0110ur\u0111a \u0160ari\u0107, Ana Coeni\u0107, \u017darko \u017dari\u0107, Mia Uzorak, Jan \u0160ari\u0107, Ana Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 119 \u017daba (2020).txt": "Naslov 119 \u017daba (2020)\r\nMovieID:   tt0000120\r\nTitle:     Heat\r\nYear:      2020\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: Jan \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \u017darko Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Coeni\u0107, Mia Primjer, \u017darko Primjer, Jan Primjer, Ana Ivi\u0107, Mia Ani\u0107, Ana Primjer, Ana Coeni\u0107, Mia \u0160ari\u0107, \u017darko Ani\u0107, \u010cedo Ani\u0107, \u017darko Uzorak, Mia \u017dari\u0107, \u0110ur\u0111a Ani\u0107, Ana Uzorak, Ivo \u0160ari\u0107, Mia Uzorak, \u0110ur\u0111a \u017dari\u0107, Mia Ivi\u0107, Ivo Ivi\u0107, Ivo Uzorak, \u0110ur\u0111a Uzorak, Ivo Primjer, \u017darko \u017dari\u0107, Mia Coeni\u0107, Ana \u0160ari\u0107, \u010cedo \u017dari\u0107, Jan Ivi\u0107, \u0110ur\u0111a Coeni\u0107, \u017darko Ivi\u0107, Jan \u017dari\u0107, \u010cedo Uzorak, Ana \u017dari\u0107, Jan Uzorak, Jan \u0160ari\u0107, Ivo \u017dari\u0107, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 20 X  (2008) IMDB-3.6 Comedy, Crime,  CAST - A,/Film data - Naslov 20 X (2008).txt": "Naslov 20 X (2008)\r\nMovieID:   tt0000021\r\nTitle:     Heat\r\nYear:      2008\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.6\r\nVotes:     750123\r\nGenres:    Comedy, Crime, \r\nDirectors: \u010cedo Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, Jan Primjer, \u010cedo Coeni\u0107, Mia Primjer, \u017darko Coeni\u0107, Ivo Ivi\u0107, Ivo Uzorak, Ivo \u017dari\u0107, \u010cedo Uzorak, Ana \u017dari\u0107, \u017darko Uzorak, Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 21 X (1951).txt": "Naslov 21 X (1951)\r\nMovieID:   tt0000022\r\nTitle:     Heat\r\nYear:      1951\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.2\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: Mia Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 33 \u017daba  (1965) IMDB-1.8 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 33 \u017daba (1965).txt": "Naslov 33 \u017daba (1965)\r\nMovieID:   tt0000034\r\nTitle:     Heat\r\nYear:      1965\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.8\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u010cedo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, \u0110ur\u0111a Ani\u0107, Mia Coeni\u0107, Mia \u017dari\u0107, Jan \u017dari\u0107, Ana Coeni\u0107, \u010cedo Primjer, \u017darko Ivi\u0107, Mia \u0160ari\u0107, \u017darko Coeni\u0107, Ana Ivi\u0107, \u0110ur\u0111a \u0160ari\u0107, Ivo \u017dari\u0107, Jan Uzorak, \u017darko Primjer, Ivo Coeni\u0107, Jan Ivi\u0107, Ana Ani\u0107, \u010cedo \u0160ari\u0107, \u010cedo Ivi\u0107, Ivo Ivi\u0107, Mia Ani\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Uzorak, Jan \u0160ari\u0107, \u010cedo Uzorak, Mia Ivi\u0107, \u010cedo Coeni\u0107, \u017darko Ani\u0107, \u010cedo Ani\u0107, Mia Uzorak, Ana \u0160ari\u0107, \u017darko Uzorak, Mia Primjer, \u0110ur\u0111a Primjer, \u017darko \u0160ari\u0107, Jan Coeni\u0107, \u010cedo \u017dari\u0107, Jan Primjer, Ana Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 37 \u017daba  (1933) IMDB-3.9 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 37 \u017daba (1933).txt": "Naslov 37 \u017daba (1933)\r\nMovieID:   tt0000038\r\nTitle:     Heat\r\nYear:      1933\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.9\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Coeni\u0107, \u010cedo \u017dari\u0107, \u017darko \u017dari\u0107, Mia Coeni\u0107, \u0110ur\u0111a Ani\u0107, \u017darko Ani\u0107, Jan Coeni\u0107, Jan Primjer, \u017darko Ivi\u0107, Ana Ivi\u0107, \u0110ur\u0111a Coeni\u0107, \u017darko Uzorak, \u0110ur\u0111a Uzorak, Mia \u0160ari\u0107, \u017darko Primjer, Ivo \u0160ari\u0107, Ana Coeni\u0107, Ivo Primjer, Mia Ivi\u0107, \u017darko Coeni\u0107, Jan Ivi\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a \u017dari\u0107, \u010cedo Coeni\u0107, \u017darko \u0160ari\u0107, Ivo Ivi\u0107, \u010cedo Ani\u0107, Jan Ani\u0107, Ana \u0160ari\u0107, Mia Primjer, \u0110ur\u0111a Primjer, \u0110ur\u0111a Ivi\u0107, Jan Uzorak, Ivo \u017dari\u0107, \u010cedo \u0160ari\u0107, Ana Uzorak, Ana Primjer, Mia Uzorak, \u010cedo Uzorak, Jan \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 46 \u017daba  (1937) IMDB-1.6 Action, Sci-Fi,  CAST - A,/Film data - Naslov 46 \u017daba (1937).txt": "Naslov 46 \u017daba (1937)\r\nMovieID:   tt0000047\r\nTitle:     Heat\r\nYear:      1937\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.6\r\nVotes:     750123\r\nGenres:    Action, Sci-Fi, \r\nDirectors: \u017darko \u017dari\u0107, \u017darko Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo \u0160ari\u0107, \u017darko Uzorak, Ana Uzorak, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Ivi\u0107, Mia Ivi\u0107, Ana Coeni\u0107, Ana \u017dari\u0107, \u017darko \u0160ari\u0107, \u010cedo Uzorak, Jan \u0160ari\u0107, Jan Primjer, Mia Coeni\u0107, Mia \u017dari\u0107, Jan \u017dari\u0107, \u017darko Primjer, Mia Primjer, \u0110ur\u0111a \u017dari\u0107, \u010cedo \u017dari\u0107, \u017darko \u017dari\u0107, \u010cedo Ani\u0107, Ana Ani\u0107, \u0110ur\u0111a Uzorak, Ana Primjer, Mia Uzorak, Ivo Primjer, Jan Uzorak, \u0110ur\u0111a Ani\u0107, \u017darko Coeni\u0107, Mia \u0160ari\u0107, \u017darko Ani\u0107, Jan Ivi\u0107, \u017darko Ivi\u0107, Ivo Ani\u0107, Ana \u0160ari\u0107, Ivo Coeni\u0107, Jan Coeni\u0107, Ana Ivi\u0107, Ivo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 48 X  (2007) IMDB-4.4 Drama, Comedy,  CAST - A,/Film data - Naslov 48 X (2007).txt": "Naslov 48 X (2007)\r\nMovieID:   tt0000049\r\nTitle:     Heat\r\nYear:      2007\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.4\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: Ana Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,/Film data - Naslov 49 \u017daba (2002).txt": "Naslov 49 \u017daba (2002)\r\nMovieID:   tt0000050\r\nTitle:     Heat\r\nYear:      2002\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.2\r\nVotes:     750123\r\nGenres:    Action, Sci-Fi, \r\nDirectors: Mia \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 5 X  (2011) IMDB-4.7 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 5 X (2011).txt": "Naslov 5 X (2011)\r\nMovieID:   tt0000006\r\nTitle:     Heat\r\nYear:      2011\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: \u010cedo \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Ivi\u0107, Ana Ani\u0107, \u010cedo Uzorak, Jan Coeni\u0107, Mia Coeni\u0107, Jan \u017dari\u0107, \u0110ur\u0111a Ani\u0107, \u010cedo Ivi\u0107, Mia Primjer, Ana Ivi\u0107, \u017darko Ani\u0107, Ivo Coeni\u0107, Mia Ani\u0107, Mia \u017dari\u0107, Ana \u0160ari\u0107, \u017darko \u017dari\u0107, Ana \u017dari\u0107, Ana Coeni\u0107, \u010cedo Coeni\u0107, \u0110ur\u0111a Uzorak, Jan \u0160ari\u0107, Mia \u0160ari\u0107, \u010cedo Ani\u0107, \u0110ur\u0111a Primjer, \u0110ur\u0111a Coeni\u0107, Ivo Ivi\u0107, Ivo Ani\u0107, \u0110ur\u0111a \u017dari\u0107, Ana Primjer, \u017darko \u0160ari\u0107, Jan Primjer, Mia Ivi\u0107, Ivo \u017dari\u0107, \u010cedo \u017dari\u0107, \u017darko Ivi\u0107, Mia Uzorak, \u010cedo Primjer, Jan Ani\u0107, Ivo Uzorak, Ivo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 50 (cut)  (1972) IMDB-3.5 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 50 (cut) (1972).txt": "Naslov 50 (cut) (1972)\r\nMovieID:   tt0000051\r\nTitle:     Heat\r\nYear:      1972\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.5\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: \u010cedo Primjer, Ana Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ani\u0107, Ivo \u0160ari\u0107, Mia Primjer, \u010cedo Primjer, \u017darko Ivi\u0107, \u0110ur\u0111a Uzorak, \u010cedo Ani\u0107, \u0110ur\u0111a \u017dari\u0107, \u010cedo Uzorak, Jan \u0160ari\u0107, \u010cedo \u017dari\u0107, Ana Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 52 (cut)  (1938) IMDB-1.2 Comedy, Crime,  CAST - A,/Film data - Naslov 52 (cut) (1938).txt": "Naslov 52 (cut) (1938)\r\nMovieID:   tt0000053\r\nTitle:     Heat\r\nYear:      1938\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.2\r\nVotes:     750123\r\nGenres:    Comedy, Crime, \r\nDirectors: Ivo Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Ivi\u0107, \u017darko Primjer, \u0110ur\u0111a \u017dari\u0107, Mia \u0160ari\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a Ani\u0107, \u0110ur\u0111a Primjer, Jan Uzorak, Ivo Ani\u0107, Jan \u017dari\u0107, \u0110ur\u0111a Ivi\u0107, Ivo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 65 \u017daba  (1942) IMDB-4.0 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 65 \u017daba (1942).txt": "Naslov 65 \u017daba (1942)\r\nMovieID:   tt0000066\r\nTitle:     Heat\r\nYear:      1942\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.0\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: \u010cedo Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Primjer, Mia Primjer, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 71 (cut)  (2019) IMDB-1.4 Drama, Action,  CAST - A,/Film data - Naslov 71 (cut) (2019).txt": "Naslov 71 (cut) (2019)\r\nMovieID:   tt0000072\r\nTitle:     Heat\r\nYear:      2019\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.4\r\nVotes:     750123\r\nGenres:    Drama, Action, \r\nDirectors: Mia \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 76 \u017daba  (1951) IMDB-5.2 Crime, Comedy,  CAST - A,/Film data - Naslov 76 \u017daba (1951).txt": "Naslov 76 \u017daba (1951)\r\nMovieID:   tt0000077\r\nTitle:     Heat\r\nYear:      1951\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.2\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: \u010cedo Ivi\u0107, Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Uzorak, Jan Primjer, Ivo Ani\u0107, Mia \u017dari\u0107, Ana Ivi\u0107, \u010cedo \u017dari\u0107, Ivo Uzorak, \u0110ur\u0111a Primjer, Mia \u0160ari\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Coeni\u0107, \u017darko Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,/Film data - Naslov 77 \u017daba (1939).txt": "Naslov 77 \u017daba (1939)\r\nMovieID:   tt0000078\r\nTitle:     Heat\r\nYear:      1939\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Action, \r\nDirectors: Ana Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Primjer, Mia Uzorak, Jan Ani\u0107, Ivo \u0160ari\u0107, \u0110ur\u0111a Uzorak, \u010cedo Ani\u0107, \u0110ur\u0111a Coeni\u0107, \u010cedo Uzorak, Ivo Ani\u0107, Mia Ivi\u0107, Jan Uzorak, \u017darko Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,/Film data - Naslov 84 \u017daba (1926).txt": "Naslov 84 \u017daba (1926)\r\nMovieID:   tt0000085\r\nTitle:     Heat\r\nYear:      1926\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.0\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ana Uzorak, Ivo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \u0110ur\u0111a \u0160ari\u0107, Jan Ivi\u0107, Ivo Ivi\u0107, Mia \u017dari\u0107, Mia Primjer, Jan Primjer, \u010cedo Uzorak, Mia Uzorak, Ana Coeni\u0107, \u017darko Ivi\u0107, Jan Uzorak, Jan Ani\u0107, \u017darko Coeni\u0107, Ivo \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Coeni\u0107, Ivo Ani\u0107, Ivo \u017dari\u0107, \u010cedo Coeni\u0107, Mia Coeni\u0107, \u010cedo Primjer, Jan Coeni\u0107, \u017darko Primjer, \u010cedo Ivi\u0107, Ana \u017dari\u0107, \u017darko \u017dari\u0107, \u0110ur\u0111a \u017dari\u0107, Ana Uzorak, \u017darko Ani\u0107, Ana Ani\u0107, \u017darko Uzorak, Ana Primjer, \u0110ur\u0111a Ani\u0107, Ana \u0160ari\u0107, Mia \u0160ari\u0107, \u010cedo \u017dari\u0107, \u0110ur\u0111a Uzorak, Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 93 \u017daba  (1987) IMDB-3.2 Drama, Comedy,  CAST - A,/Film data - Naslov 93 \u017daba (1987).txt": "Naslov 93 \u017daba (1987)\r\nMovieID:   tt0000094\r\nTitle:     Heat\r\nYear:      1987\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.2\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: \u010cedo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ani\u0107, Mia \u0160ari\u0107, Ana Ani\u0107, Jan Coeni\u0107, \u010cedo Primjer, Ana \u017dari\u0107, Ivo Primjer, \u017darko \u017dari\u0107, Mia Ani\u0107, Jan Ivi\u0107, Jan Primjer, Jan Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 97 X  (1930) IMDB-5.2 Drama, Action,  CAST - A,/Film data - Naslov 97 X (1930).txt": "Naslov 97 X (1930)\r\nMovieID:   tt0000098\r\nTitle:     Heat\r\nYear:      1930\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.2\r\nVotes:     750123\r\nGenres:    Drama, Action, \r\nDirectors: Jan \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "____Drama & \u017danr/zzz_Naslov 98 \u017daba  (2006) IMDB-2.8 Drama, Crime,  CAST - A,/Film data - Naslov 98 \u017daba (2006).txt": "Naslov 98 \u017daba (2006)\r\nMovieID:   tt0000099\r\nTitle:     Heat\r\nYear:      2006\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.8\r\nVotes:     750123\r\nGenres:    Drama, Crime, \r\nDirectors: Mia Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Primjer, \u0110ur\u0111a Ani\u0107, \u017darko Ani\u0107, Ana Ivi\u0107, Mia Uzorak, Ivo Coeni\u0107, \u010cedo Coeni\u0107, Mia Ivi\u0107, \u0110ur\u0111a \u017dari\u0107, \u017darko \u0160ari\u0107, \u017darko Coeni\u0107, \u0110ur\u0111a Primjer, \u0110ur\u0111a \u0160ari\u0107, \u010cedo \u0160ari\u0107, \u010cedo Ivi\u0107, Ana Coeni\u0107, Ivo \u0160ari\u0107, Jan \u017dari\u0107, \u010cedo \u017dari\u0107, Ivo Ani\u0107, Mia Coeni\u0107, Jan Primjer, \u010cedo Ani\u0107, \u010cedo Uzorak, \u017darko Uzorak, \u0110ur\u0111a Coeni\u0107, Mia \u0160ari\u0107, Jan Ani\u0107, Jan \u0160ari\u0107, Ana Uzorak, Mia Ani\u0107, Ivo \u017dari\u0107, Jan Ivi\u0107, Ana Ani\u0107, \u017darko \u017dari\u0107, Jan Coeni\u0107, Ivo Primjer, Jan Uzorak, \u0110ur\u0111a Ivi\u0107, Mia \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/___Naslov 13 \u017daba  (1998) IMDB-9.5 Drama, Action,  CAST - A,/Film data - Naslov 13 \u017daba (1998).txt": "Naslov 13 \u017daba (1998)\r\nMovieID:   tt0000014\r\nTitle:     Heat\r\nYear:      1998\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.5\r\nVotes:     750123\r\nGenres:    Drama, Action, \r\nDirectors: Ivo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/___Naslov 79 X  (1932) IMDB-9.2 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 79 X (1932).txt": "Naslov 79 X (1932)\r\nMovieID:   tt0000080\r\nTitle:     Heat\r\nYear:      1932\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    9.2\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u017darko Ivi\u0107, Ana Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, Mia \u0160ari\u0107, Jan Primjer, \u017darko Ani\u0107, \u010cedo Uzorak, Jan Uzorak, Ana Ani\u0107, Jan \u017dari\u0107, \u017darko Ivi\u0107, \u0110ur\u0111a Uzorak, Ivo Primjer, Ivo Coeni\u0107, \u0110ur\u0111a Ani\u0107, Jan \u0160ari\u0107, Ana Coeni\u0107, Mia Primjer, Mia \u017dari\u0107, \u0110ur\u0111a Primjer, \u017darko Coeni\u0107, Jan Ani\u0107, \u017darko \u017dari\u0107, Ana Uzorak, Ivo Uzorak, Ivo Ani\u0107, Ana Ivi\u0107, \u010cedo Ani\u0107, Mia Coeni\u0107, \u0110ur\u0111a \u017dari\u0107, \u017darko \u0160ari\u0107, \u017darko Primjer, Ana \u017dari\u0107, Jan Ivi\u0107, Ivo \u0160ari\u0107, Jan Coeni\u0107, \u010cedo Primjer, Ivo \u017dari\u0107, \u010cedo \u0160ari\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a Ivi\u0107, Mia Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/__Naslov 109 \u017daba  (1954) IMDB-8.8 Comedy, Drama,  CAST - A,/Film data - Naslov 109 \u017daba (1954).txt": "Naslov 109 \u017daba (1954)\r\nMovieID:   tt0000110\r\nTitle:     Heat\r\nYear:      1954\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.8\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: \u017darko \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, \u010cedo Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Jan Coeni\u0107, Mia \u0160ari\u0107, Jan Ani\u0107, Jan Uzorak, \u0110ur\u0111a Ani\u0107, Ivo Ani\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/__Naslov 12 (cut)  (1957) IMDB-8.2 Action, Drama,  CAST - A,/Film data - Naslov 12 (cut) (1957).txt": "Naslov 12 (cut) (1957)\r\nMovieID:   tt0000013\r\nTitle:     Heat\r\nYear:      1957\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.2\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: \u017darko Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Ivi\u0107, Ana \u0160ari\u0107, \u017darko Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/__Naslov 55 X  (1926) IMDB-8.0 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 55 X (1926).txt": "Naslov 55 X (1926)\r\nMovieID:   tt0000056\r\nTitle:     Heat\r\nYear:      1926\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.0\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: Ana Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Uzorak, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/__Naslov 82 \u017daba  (2022) IMDB-8.4 Action, Comedy,  CAST - A,/Film data - Naslov 82 \u017daba (2022).txt": "Naslov 82 \u017daba (2022)\r\nMovieID:   tt0000083\r\nTitle:     Heat\r\nYear:      2022\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.4\r\nVotes:     750123\r\nGenres:    Action, Comedy, \r\nDirectors: \u0110ur\u0111a Uzorak, Jan Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko \u017dari\u0107, \u017darko Ani\u0107, Ivo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,/Film data - Naslov 91 \u017daba (1956).txt": "Naslov 91 \u017daba (1956)\r\nMovieID:   tt0000092\r\nTitle:     Heat\r\nYear:      1956\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    8.0\r\nVotes:     750123\r\nGenres:    Crime, Comedy, \r\nDirectors: Ana Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u0160ari\u0107, Ana \u0160ari\u0107, \u010cedo Uzorak, \u010cedo Ani\u0107, \u0110ur\u0111a Ani\u0107, \u010cedo Coeni\u0107, Jan Coeni\u0107, Ana Ani\u0107, Ivo Primjer, \u017darko Uzorak, \u0110ur\u0111a \u017dari\u0107, Ivo Uzorak, Ivo \u017dari\u0107, Mia Ivi\u0107, Ana Uzorak, \u0110ur\u0111a Coeni\u0107, Mia Coeni\u0107, \u0110ur\u0111a \u0160ari\u0107, \u010cedo Primjer, Ivo Coeni\u0107, Jan Uzorak, \u0110ur\u0111a Uzorak, Ivo Ivi\u0107, \u017darko \u0160ari\u0107, \u010cedo Ivi\u0107, Ana Ivi\u0107, \u0110ur\u0111a Ivi\u0107, Ana \u017dari\u0107, Jan Ivi\u0107, Ivo Ani\u0107, \u010cedo \u017dari\u0107, Ivo \u0160ari\u0107, Mia Ani\u0107, Jan \u017dari\u0107, Mia Primjer, \u0110ur\u0111a Primjer, \u017darko Ivi\u0107, Ana Coeni\u0107, Jan Ani\u0107, \u017darko Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/_Naslov 32 X  (2005) IMDB-7.7 Comedy, Crime,  CAST - A,/Film data - Naslov 32 X (2005).txt": "Naslov 32 X (2005)\r\nMovieID:   tt0000033\r\nTitle:     Heat\r\nYear:      2005\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.7\r\nVotes:     750123\r\nGenres:    Comedy, Crime, \r\nDirectors: Ana Ani\u0107, Jan Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u0160ari\u0107, Mia Primjer, Jan Coeni\u0107, \u010cedo Coeni\u0107, Ivo \u0160ari\u0107, \u010cedo Ivi\u0107, Jan \u0160ari\u0107, \u010cedo \u0160ari\u0107, \u0110ur\u0111a \u0160ari\u0107, \u017darko \u0160ari\u0107, Ivo Primjer, \u010cedo Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/_Naslov 35 \u017daba  (2009) IMDB-7.6 Crime, Sci-Fi,  CAST - A,/Film data - Naslov 35 \u017daba (2009).txt": "Naslov 35 \u017daba (2009)\r\nMovieID:   tt0000036\r\nTitle:     Heat\r\nYear:      2009\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.6\r\nVotes:     750123\r\nGenres:    Crime, Sci-Fi, \r\nDirectors: Mia Ani\u0107, Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Ani\u0107, \u017darko Primjer, Ana Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/_Naslov 42 X  (1931) IMDB-7.5 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 42 X (1931).txt": "Naslov 42 X (1931)\r\nMovieID:   tt0000043\r\nTitle:     Heat\r\nYear:      1931\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.5\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: \u017darko Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia \u0160ari\u0107, Ivo Ivi\u0107, \u017darko Primjer, Jan Ivi\u0107, Ivo \u0160ari\u0107, Jan Ani\u0107, \u010cedo Ani\u0107, \u0110ur\u0111a Primjer, \u0110ur\u0111a Ani\u0107, Jan Coeni\u0107, \u017darko \u017dari\u0107, \u017darko Ivi\u0107, Mia \u017dari\u0107, Ana Primjer, Ivo Coeni\u0107, \u0110ur\u0111a Ivi\u0107, \u0110ur\u0111a Uzorak, Mia Ani\u0107, Jan Primjer, \u010cedo Uzorak, Mia Coeni\u0107, Ivo Uzorak, \u010cedo \u017dari\u0107, Ana Uzorak, \u010cedo \u0160ari\u0107, \u0110ur\u0111a \u0160ari\u0107, \u010cedo Coeni\u0107, Jan Uzorak, Ana \u017dari\u0107, Jan \u0160ari\u0107, \u017darko Uzorak, \u017darko \u0160ari\u0107, Ana \u0160ari\u0107, \u010cedo Primjer, \u017darko Coeni\u0107, Ana Ani\u0107, Mia Ivi\u0107, \u0110ur\u0111a Coeni\u0107, Mia Uzorak, Ivo Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/_Naslov 64 X  (1973) IMDB-7.8 Sci-Fi, Crime,  CAST - A,/Film data - Naslov 64 X (1973).txt": "Naslov 64 X (1973)\r\nMovieID:   tt0000065\r\nTitle:     Heat\r\nYear:      1973\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.8\r\nVotes:     750123\r\nGenres:    Sci-Fi, Crime, \r\nDirectors: Mia \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ivo Ani\u0107, \u0110ur\u0111a Ivi\u0107, Mia Uzorak, Ivo Ivi\u0107, Mia Primjer, \u017darko Primjer, \u0110ur\u0111a Coeni\u0107, Ana \u0160ari\u0107, Mia Ivi\u0107, Mia Coeni\u0107, \u010cedo \u0160ari\u0107, \u010cedo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/_Naslov 66 X  (1991) IMDB-7.4 Action, Drama,  CAST - A,/Film data - Naslov 66 X (1991).txt": "Naslov 66 X (1991)\r\nMovieID:   tt0000067\r\nTitle:     Heat\r\nYear:      1991\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    7.4\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: \u017darko \u0160ari\u0107, \u010cedo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Uzorak, \u017darko Primjer, \u010cedo \u0160ari\u0107, \u017darko \u017dari\u0107, \u010cedo \u017dari\u0107, Ivo Ivi\u0107, \u0110ur\u0111a Coeni\u0107, Ana Uzorak, \u0110ur\u0111a \u017dari\u0107, Ana Coeni\u0107, Jan Uzorak, Mia \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/Naslov 103 X  (1931) IMDB-6.6 Comedy, Action,  CAST - A,/Film data - Naslov 103 X (1931).txt": "Naslov 103 X (1931)\r\nMovieID:   tt0000104\r\nTitle:     Heat\r\nYear:      1931\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.6\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ivo Coeni\u0107, Ivo Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, Ana Primjer, \u017darko Uzorak, Ivo \u017dari\u0107, Ana Coeni\u0107, \u010cedo Ani\u0107, Jan Primjer, \u017darko Ani\u0107, Ana \u017dari\u0107, \u017darko Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Jan \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/Naslov 116 X  (1946) IMDB-6.1 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 116 X (1946).txt": "Naslov 116 X (1946)\r\nMovieID:   tt0000117\r\nTitle:     Heat\r\nYear:      1946\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u017darko \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Coeni\u0107, Ana Ani\u0107, \u0110ur\u0111a Primjer, Mia Ani\u0107, Jan Primjer, \u010cedo Ani\u0107, Ivo Primjer, Mia \u017dari\u0107, Mia Uzorak, \u0110ur\u0111a \u017dari\u0107, Ana Primjer, Mia Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Jan Ivi\u0107, \u017darko Ivi\u0107, \u017darko \u0160ari\u0107, Ana \u0160ari\u0107, Jan \u017dari\u0107, Jan Coeni\u0107, \u0110ur\u0111a Uzorak, Ivo Coeni\u0107, Ana Uzorak, \u010cedo Coeni\u0107, Ana Coeni\u0107, \u017darko Ani\u0107, Ana Ivi\u0107, \u010cedo Primjer, \u017darko Coeni\u0107, Jan Ani\u0107, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Ani\u0107, \u010cedo Uzorak, \u017darko Primjer, Jan \u0160ari\u0107, Ivo \u017dari\u0107, Mia Primjer, \u010cedo \u017dari\u0107, \u017darko \u017dari\u0107, Ivo Ani\u0107, Ana \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/Naslov 14 \u017daba  (1934) IMDB-6.7 Comedy, Action,  CAST - A,/Film data - Naslov 14 \u017daba (1934).txt": "Naslov 14 \u017daba (1934)\r\nMovieID:   tt0000015\r\nTitle:     Heat\r\nYear:      1934\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.7\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Jan \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Ivi\u0107, Mia \u017dari\u0107, \u0110ur\u0111a \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/Naslov 43 X  (1936) IMDB-6.0 Sci-Fi, Drama,  CAST - A,/Film data - Naslov 43 X (1936).txt": "Naslov 43 X (1936)\r\nMovieID:   tt0000044\r\nTitle:     Heat\r\nYear:      1936\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.0\r\nVotes:     750123\r\nGenres:    Sci-Fi, Drama, \r\nDirectors: \u010cedo \u0160ari\u0107, \u017darko Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/Naslov 6 (cut)  (1963) IMDB-6.3 Comedy, Crime,  CAST - A,/Film data - Naslov 6 (cut) (1963).txt": "Naslov 6 (cut) (1963)\r\nMovieID:   tt0000007\r\nTitle:     Heat\r\nYear:      1963\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    6.3\r\nVotes:     750123\r\nGenres:    Comedy, Crime, \r\nDirectors: \u017darko \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 1 X  (2012) IMDB-4.7 Drama, Crime,  CAST - A,/Film data - Naslov 1 X (2012).txt": "Naslov 1 X (2012)\r\nMovieID:   tt0000002\r\nTitle:     Heat\r\nYear:      2012\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.7\r\nVotes:     750123\r\nGenres:    Drama, Crime, \r\nDirectors: Jan Primjer, \u010cedo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Ivi\u0107, \u0110ur\u0111a Primjer, \u0110ur\u0111a Uzorak, Mia Primjer, Ana Ani\u0107, \u010cedo Ani\u0107, \u017darko Primjer, \u017darko Ani\u0107, Mia \u017dari\u0107, Ana Uzorak, \u017darko Uzorak, Jan Uzorak, Mia \u0160ari\u0107, Mia Ivi\u0107, \u010cedo Uzorak, Jan \u017dari\u0107, Jan \u0160ari\u0107, Ivo Uzorak, \u010cedo Primjer, \u0110ur\u0111a \u017dari\u0107, \u010cedo \u0160ari\u0107, \u017darko \u017dari\u0107, Ivo Ani\u0107, \u010cedo Coeni\u0107, Mia Uzorak, \u017darko Ivi\u0107, Jan Ani\u0107, \u0110ur\u0111a \u0160ari\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Ani\u0107, \u017darko \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, Ivo \u017dari\u0107, Jan Ivi\u0107, Mia Coeni\u0107, \u010cedo \u017dari\u0107, Ivo Ivi\u0107, Ivo Primjer, Mia Ani\u0107, Ana \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 104 \u017daba  (1931) IMDB-3.8 Crime, Action,  CAST - A,/Film data - Naslov 104 \u017daba (1931).txt": "Naslov 104 \u017daba (1931)\r\nMovieID:   tt0000105\r\nTitle:     Heat\r\nYear:      1931\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.8\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: \u0110ur\u0111a Uzorak, \u017darko Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Primjer, Jan \u0160ari\u0107, Jan Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 111 \u017daba  (1998) IMDB-4.0 Comedy, Drama,  CAST - A,/Film data - Naslov 111 \u017daba (1998).txt": "Naslov 111 \u017daba (1998)\r\nMovieID:   tt0000112\r\nTitle:     Heat\r\nYear:      1998\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.0\r\nVotes:     750123\r\nGenres:    Comedy, Drama, \r\nDirectors: Mia Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 113 (cut)  (1991) IMDB-5.4 Comedy, Sci-Fi,  CAST - A,/Film data - Naslov 113 (cut) (1991).txt": "Naslov 113 (cut) (1991)\r\nMovieID:   tt0000114\r\nTitle:     Heat\r\nYear:      1991\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    5.4\r\nVotes:     750123\r\nGenres:    Comedy, Sci-Fi, \r\nDirectors: \u010cedo Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 119 \u017daba (2020).txt": "Naslov 119 \u017daba (2020)\r\nMovieID:   tt0000120\r\nTitle:     Heat\r\nYear:      2020\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.7\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: Jan \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \u017darko Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Coeni\u0107, Mia Primjer, \u017darko Primjer, Jan Primjer, Ana Ivi\u0107, Mia Ani\u0107, Ana Primjer, Ana Coeni\u0107, Mia \u0160ari\u0107, \u017darko Ani\u0107, \u010cedo Ani\u0107, \u017darko Uzorak, Mia \u017dari\u0107, \u0110ur\u0111a Ani\u0107, Ana Uzorak, Ivo \u0160ari\u0107, Mia Uzorak, \u0110ur\u0111a \u017dari\u0107, Mia Ivi\u0107, Ivo Ivi\u0107, Ivo Uzorak, \u0110ur\u0111a Uzorak, Ivo Primjer, \u017darko \u017dari\u0107, Mia Coeni\u0107, Ana \u0160ari\u0107, \u010cedo \u017dari\u0107, Jan Ivi\u0107, \u0110ur\u0111a Coeni\u0107, \u017darko Ivi\u0107, Jan \u017dari\u0107, \u010cedo Uzorak, Ana \u017dari\u0107, Jan Uzorak, Jan \u0160ari\u0107, Ivo \u017dari\u0107, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 21 X (1951).txt": "Naslov 21 X (1951)\r\nMovieID:   tt0000022\r\nTitle:     Heat\r\nYear:      1951\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.2\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: Mia Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 26 \u017daba  (2023) IMDB-4.2 Drama, Crime,  CAST - A,/Film data - Naslov 26 \u017daba (2023).txt": "Naslov 26 \u017daba (2023)\r\nMovieID:   tt0000027\r\nTitle:     Heat\r\nYear:      2023\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.2\r\nVotes:     750123\r\nGenres:    Drama, Crime, \r\nDirectors: Ana \u0160ari\u0107, Ivo Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 38 X  (1922) IMDB-3.7 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 38 X (1922).txt": "Naslov 38 X (1922)\r\nMovieID:   tt0000039\r\nTitle:     Heat\r\nYear:      1922\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.7\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: \u010cedo \u0160ari\u0107, Jan Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Primjer, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 40 (cut)  (1952) IMDB-2.6 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 40 (cut) (1952).txt": "Naslov 40 (cut) (1952)\r\nMovieID:   tt0000041\r\nTitle:     Heat\r\nYear:      1952\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.6\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: \u017darko \u0160ari\u0107, Ana Ani\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 41 \u017daba  (1925) IMDB-4.5 Drama, Sci-Fi,  CAST - A,/Film data - Naslov 41 \u017daba (1925).txt": "Naslov 41 \u017daba (1925)\r\nMovieID:   tt0000042\r\nTitle:     Heat\r\nYear:      1925\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.5\r\nVotes:     750123\r\nGenres:    Drama, Sci-Fi, \r\nDirectors: Ivo \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 44 X  (1958) IMDB-2.2 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 44 X (1958).txt": "Naslov 44 X (1958)\r\nMovieID:   tt0000045\r\nTitle:     Heat\r\nYear:      1958\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.2\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: Mia Ani\u0107, Ivo Uzorak\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko Uzorak, Ana \u0160ari\u0107, \u017darko \u0160ari\u0107, Ana \u017dari\u0107, \u0110ur\u0111a Primjer, Ana Primjer, \u017darko \u017dari\u0107, Jan Uzorak, Ivo Ivi\u0107, Jan Ani\u0107, Jan \u017dari\u0107, Ivo Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 59 X  (1959) IMDB-4.4 Sci-Fi, Comedy,  CAST - A,/Film data - Naslov 59 X (1959).txt": "Naslov 59 X (1959)\r\nMovieID:   tt0000060\r\nTitle:     Heat\r\nYear:      1959\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.4\r\nVotes:     750123\r\nGenres:    Sci-Fi, Comedy, \r\nDirectors: \u0110ur\u0111a \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a \u0160ari\u0107, \u017darko Primjer, \u010cedo \u017dari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 61 \u017daba  (1952) IMDB-2.8 Action, Drama,  CAST - A,/Film data - Naslov 61 \u017daba (1952).txt": "Naslov 61 \u017daba (1952)\r\nMovieID:   tt0000062\r\nTitle:     Heat\r\nYear:      1952\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.8\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: Ana Coeni\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Jan Ivi\u0107, Mia \u0160ari\u0107, \u0110ur\u0111a Ani\u0107, \u017darko Primjer, Mia Primjer, \u010cedo \u0160ari\u0107, \u0110ur\u0111a Primjer, Ana Ivi\u0107, Ivo Ani\u0107, Jan Coeni\u0107, \u0110ur\u0111a Ivi\u0107, Ivo Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 62 (cut)  (1951) IMDB-4.4 Action, Drama,  CAST - A,/Film data - Naslov 62 (cut) (1951).txt": "Naslov 62 (cut) (1951)\r\nMovieID:   tt0000063\r\nTitle:     Heat\r\nYear:      1951\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.4\r\nVotes:     750123\r\nGenres:    Action, Drama, \r\nDirectors: Ana Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u017darko \u0160ari\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 68 \u017daba  (1996) IMDB-2.8 Crime, Action,  CAST - A,/Film data - Naslov 68 \u017daba (1996).txt": "Naslov 68 \u017daba (1996)\r\nMovieID:   tt0000069\r\nTitle:     Heat\r\nYear:      1996\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.8\r\nVotes:     750123\r\nGenres:    Crime, Action, \r\nDirectors: Jan Ivi\u0107, Mia \u0160ari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u0110ur\u0111a Primjer, \u010cedo Ani\u0107, \u0110ur\u0111a Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 73 \u017daba  (1934) IMDB-1.5 Crime, Sci-Fi,  CAST - A,/Film data - Naslov 73 \u017daba (1934).txt": "Naslov 73 \u017daba (1934)\r\nMovieID:   tt0000074\r\nTitle:     Heat\r\nYear:      1934\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    1.5\r\nVotes:     750123\r\nGenres:    Crime, Sci-Fi, \r\nDirectors: \u0110ur\u0111a Ivi\u0107, \u017darko \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Ana Uzorak, Mia Ani\u0107, \u0110ur\u0111a Ivi\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 78 X  (2022) IMDB-4.6 Comedy, Action,  CAST - A,/Film data - Naslov 78 X (2022).txt": "Naslov 78 X (2022)\r\nMovieID:   tt0000079\r\nTitle:     Heat\r\nYear:      2022\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    4.6\r\nVotes:     750123\r\nGenres:    Comedy, Action, \r\nDirectors: Ana Uzorak, \u017darko \u017dari\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Ivi\u0107, \u0110ur\u0111a Primjer, Jan Ani\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 80 (cut)  (1990) IMDB-3.1 Sci-Fi, Action,  CAST - A,/Film data - Naslov 80 (cut) (1990).txt": "Naslov 80 (cut) (1990)\r\nMovieID:   tt0000081\r\nTitle:     Heat\r\nYear:      1990\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    3.1\r\nVotes:     750123\r\nGenres:    Sci-Fi, Action, \r\nDirectors: \u010cedo Primjer\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      \u010cedo Ivi\u0107, \u017darko Primjer, Jan Coeni\u0107, \u0110ur\u0111a \u0160ari\u0107, Ivo Primjer, Mia Primjer, Ivo Ivi\u0107, Mia Ani\u0107, \u017darko Uzorak, \u010cedo Uzorak, \u010cedo Ani\u0107, \u010cedo Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "__Ana Ani\u0107/zzz_Naslov 83 X  (1945) IMDB-2.0 Drama, Comedy,  CAST - A,/Film data - Naslov 83 X (1945).txt": "Naslov 83 X (1945)\r\nMovieID:   tt0000084\r\nTitle:     Heat\r\nYear:      1945\r\nReleased:  15 Dec 1995\r\nRuntime:   170 min\r\nRating:    2.0\r\nVotes:     750123\r\nGenres:    Drama, Comedy, \r\nDirectors: Ana Primjer, Ana Ivi\u0107\r\nCountries: Croatia, France\r\nLanguages: Croatian, French\r\nProducers: Ana Ani\u0107, Ivo Ivi\u0107\r\nWriters:   Ivo Ivi\u0107\r\nBox office:$67,436,818\r\nCast:      Mia Ani\u0107, \u010cedo Ivi\u0107, \u0110ur\u0111a Coeni\u0107, \r\nPlot:      A made-up plot.\r\nSaved on:  2026-12-25",
+  "_Series/___Naslov 18 \u017daba  (1922, 2 seasons) IMDB-9.1 Drama, Crime,  CAST - A,/Series data - Naslov 18 \u017daba (1922).txt": "Naslov 18 \u017daba (1922)\r\nMovieID:   tt0000019\r\nTitle:     Andor\r\nYear:      1922\r\nRuntime:   40 min\r\nRating:    9.1\r\nVotes:     250000\r\nGenres:    Drama, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Jan Coeni\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/___Naslov 63 (cut)  (1967, 2 seasons) IMDB-9.1 Comedy, Drama,  CAST - A,/Series data - Naslov 63 (cut) (1967).txt": "Naslov 63 (cut) (1967)\r\nMovieID:   tt0000064\r\nTitle:     Andor\r\nYear:      1967\r\nRuntime:   40 min\r\nRating:    9.1\r\nVotes:     250000\r\nGenres:    Comedy, Drama, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Ivo Ivi\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/__Naslov 117 \u017daba  (2023, 2 seasons) IMDB-8.9 Action, Crime,  CAST - A,/Series data - Naslov 117 \u017daba (2023).txt": "Naslov 117 \u017daba (2023)\r\nMovieID:   tt0000118\r\nTitle:     Andor\r\nYear:      2023\r\nRuntime:   40 min\r\nRating:    8.9\r\nVotes:     250000\r\nGenres:    Action, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Ivo Primjer, \u0110ur\u0111a Ani\u0107, Ivo Ivi\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/__Naslov 36 X  (2024, 2 seasons) IMDB-8.1 Crime, Action,  CAST - A,/Series data - Naslov 36 X (2024).txt": "Naslov 36 X (2024)\r\nMovieID:   tt0000037\r\nTitle:     Andor\r\nYear:      2024\r\nRuntime:   40 min\r\nRating:    8.1\r\nVotes:     250000\r\nGenres:    Crime, Action, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u017darko \u0160ari\u0107, Mia Uzorak, Jan \u0160ari\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/_Naslov 0 (cut)  (1935, 2 seasons) IMDB-7.3 Sci-Fi, Action,  CAST - A,/Series data - Naslov 0 (cut) (1935).txt": "Naslov 0 (cut) (1935)\r\nMovieID:   tt0000001\r\nTitle:     Andor\r\nYear:      1935\r\nRuntime:   40 min\r\nRating:    7.3\r\nVotes:     250000\r\nGenres:    Sci-Fi, Action, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Mia Ivi\u0107, Jan Uzorak, Ana Coeni\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/_Naslov 108 X  (1943, 2 seasons) IMDB-7.1 Action, Drama,  CAST - A,/Series data - Naslov 108 X (1943).txt": "Naslov 108 X (1943)\r\nMovieID:   tt0000109\r\nTitle:     Andor\r\nYear:      1943\r\nRuntime:   40 min\r\nRating:    7.1\r\nVotes:     250000\r\nGenres:    Action, Drama, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Jan Ivi\u0107, \u017darko Uzorak, Ana Coeni\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/_Naslov 45 X  (1986, 2 seasons) IMDB-7.8 Drama, Crime,  CAST - A,/Series data - Naslov 45 X (1986).txt": "Naslov 45 X (1986)\r\nMovieID:   tt0000046\r\nTitle:     Andor\r\nYear:      1986\r\nRuntime:   40 min\r\nRating:    7.8\r\nVotes:     250000\r\nGenres:    Drama, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u0110ur\u0111a Ani\u0107, \u010cedo Coeni\u0107, \u0110ur\u0111a Coeni\u0107, Mia \u017dari\u0107, \u010cedo \u017dari\u0107, Ana Uzorak, Ivo Ivi\u0107, Mia Uzorak, \u010cedo Ani\u0107, \u010cedo \u0160ari\u0107, Mia Ani\u0107, Jan Primjer, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/_Naslov 54 (cut)  (1939, 2 seasons) IMDB-7.1 Drama, Sci-Fi,  CAST - A,/Series data - Naslov 54 (cut) (1939).txt": "Naslov 54 (cut) (1939)\r\nMovieID:   tt0000055\r\nTitle:     Andor\r\nYear:      1939\r\nRuntime:   40 min\r\nRating:    7.1\r\nVotes:     250000\r\nGenres:    Drama, Sci-Fi, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Jan Coeni\u0107, Ana Ivi\u0107, Ana Uzorak, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 27 \u017daba  (2028, 2 seasons) IMDB-5.8 Sci-Fi, Action,  CAST - A,/Series data - Naslov 27 \u017daba (2028).txt": "Naslov 27 \u017daba (2028)\r\nMovieID:   tt0000028\r\nTitle:     Andor\r\nYear:      2028\r\nRuntime:   40 min\r\nRating:    5.8\r\nVotes:     250000\r\nGenres:    Sci-Fi, Action, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u010cedo Ani\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 72 (cut)  (1990, 2 seasons) IMDB-4.4 Action, Crime,  CAST - A,/Series data - Naslov 72 (cut) (1990).txt": "Naslov 72 (cut) (1990)\r\nMovieID:   tt0000073\r\nTitle:     Andor\r\nYear:      1990\r\nRuntime:   40 min\r\nRating:    4.4\r\nVotes:     250000\r\nGenres:    Action, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u010cedo \u0160ari\u0107, \u010cedo Coeni\u0107, Jan Uzorak, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 81 (cut)  (1952, 2 seasons) IMDB-5.4 Sci-Fi, Crime,  CAST - A,/Series data - Naslov 81 (cut) (1952).txt": "Naslov 81 (cut) (1952)\r\nMovieID:   tt0000082\r\nTitle:     Andor\r\nYear:      1952\r\nRuntime:   40 min\r\nRating:    5.4\r\nVotes:     250000\r\nGenres:    Sci-Fi, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u0110ur\u0111a \u017dari\u0107, Ivo \u017dari\u0107, \u017darko \u017dari\u0107, Mia Ivi\u0107, \u017darko Primjer, Ivo Coeni\u0107, Mia Coeni\u0107, Ana \u0160ari\u0107, Jan Uzorak, \u0110ur\u0111a Ani\u0107, Jan \u0160ari\u0107, Jan Coeni\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 9 (cut)  (2017, 2 seasons) IMDB-5.2 Action, Crime,  CAST - A,/Series data - Naslov 9 (cut) (2017).txt": "Naslov 9 (cut) (2017)\r\nMovieID:   tt0000010\r\nTitle:     Andor\r\nYear:      2017\r\nRuntime:   40 min\r\nRating:    5.2\r\nVotes:     250000\r\nGenres:    Action, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      Mia \u017dari\u0107, Ivo \u0160ari\u0107, \u010cedo Primjer, Ana Uzorak, Jan Ani\u0107, \u0110ur\u0111a Primjer, \u017darko Coeni\u0107, \u010cedo Coeni\u0107, Jan Coeni\u0107, Ana Ivi\u0107, \u017darko Uzorak, \u0110ur\u0111a Coeni\u0107, Jan \u017dari\u0107, Mia Coeni\u0107, Ivo Primjer, Jan \u0160ari\u0107, Mia Primjer, Ivo Ivi\u0107, \u010cedo Uzorak, Ivo Uzorak, Jan Primjer, Mia \u0160ari\u0107, \u0110ur\u0111a Ani\u0107, Ana Primjer, \u010cedo \u0160ari\u0107, \u017darko Primjer, Ivo Coeni\u0107, \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a \u017dari\u0107, \u017darko Ivi\u0107, Mia Uzorak, Ivo Ani\u0107, Ana \u017dari\u0107, Mia Ani\u0107, \u017darko \u0160ari\u0107, \u017darko \u017dari\u0107, \u010cedo Ivi\u0107, Jan Ivi\u0107, \u0110ur\u0111a Uzorak, Jan Uzorak, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 90 (cut)  (1963, 2 seasons) IMDB-5.7 Action, Drama,  CAST - A,/Series data - Naslov 90 (cut) (1963).txt": "Naslov 90 (cut) (1963)\r\nMovieID:   tt0000091\r\nTitle:     Andor\r\nYear:      1963\r\nRuntime:   40 min\r\nRating:    5.7\r\nVotes:     250000\r\nGenres:    Action, Drama, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u0110ur\u0111a \u0160ari\u0107, \u0110ur\u0111a Coeni\u0107, \u010cedo \u0160ari\u0107, Ana Ivi\u0107, Mia Ivi\u0107, Mia \u017dari\u0107, Ivo Ani\u0107, Ana \u017dari\u0107, Jan \u017dari\u0107, Jan Coeni\u0107, Ana Ani\u0107, Ana Uzorak, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25",
+  "_Series/zzz_Naslov 99 \u017daba  (1921, 2 seasons) IMDB-1.4 Action, Crime,  CAST - A,/Series data - Naslov 99 \u017daba (1921).txt": "Naslov 99 \u017daba (1921)\r\nMovieID:   tt0000100\r\nTitle:     Andor\r\nYear:      1921\r\nRuntime:   40 min\r\nRating:    1.4\r\nVotes:     250000\r\nGenres:    Action, Crime, \r\nCountries: Croatia\r\nLanguages: Croatian\r\nWriters:   Ana Ani\u0107\r\nCast:      \u017darko Uzorak, Mia Primjer, Ivo Ani\u0107, Mia \u017dari\u0107, Mia Uzorak, \u017darko Coeni\u0107, Mia Ani\u0107, \u017darko Primjer, \u0110ur\u0111a Uzorak, Ana Ani\u0107, \u017darko \u0160ari\u0107, Ana \u0160ari\u0107, \u010cedo Primjer, Jan Coeni\u0107, \u010cedo Coeni\u0107, \u017darko Ani\u0107, \u017darko \u017dari\u0107, Mia \u0160ari\u0107, Ivo Coeni\u0107, \u0110ur\u0111a Coeni\u0107, Jan Ani\u0107, Ana Ivi\u0107, Ana Primjer, Jan \u0160ari\u0107, \u010cedo Uzorak, \u0110ur\u0111a Primjer, \u0110ur\u0111a \u017dari\u0107, Jan Primjer, Ana Coeni\u0107, Ivo \u017dari\u0107, Mia Ivi\u0107, Ana \u017dari\u0107, Ana Uzorak, Mia Coeni\u0107, Ivo Primjer, \u017darko Ivi\u0107, \u0110ur\u0111a Ivi\u0107, \u010cedo \u017dari\u0107, Ivo Uzorak, Jan Ivi\u0107, \r\nPlot:      A made-up series.\r\nSaved on:  2026-12-25"
+ },
+ "folders": {
+  "__Ana Ani\u0107": {
+   "counts": [
+    2,
+    5,
+    5,
+    5,
+    19,
+    1,
+    0
+   ],
+   "decades": [
+    3,
+    7,
+    2,
+    9,
+    1,
+    1,
+    0,
+    6,
+    2,
+    1,
+    4
+   ]
+  },
+  "____Drama & \u017danr": {
+   "counts": [
+    6,
+    6,
+    6,
+    2,
+    23,
+    1,
+    1
+   ],
+   "decades": [
+    2,
+    8,
+    3,
+    5,
+    3,
+    4,
+    5,
+    1,
+    7,
+    2,
+    3
+   ]
+  },
+  "_1980's": {
+   "counts": [
+    4,
+    4,
+    2,
+    5,
+    21,
+    0,
+    0
+   ],
+   "decades": [
+    6,
+    4,
+    0,
+    3,
+    2,
+    5,
+    3,
+    1,
+    9,
+    2,
+    1
+   ]
+  },
+  "_Series": {
+   "counts": [
+    2,
+    2,
+    4,
+    0,
+    6,
+    0,
+    0
+   ],
+   "decades": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    0,
+    1,
+    3
+   ]
+  },
+  "Empty": {
+   "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "decades": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "directors": {
+  "Ana Ani\u0107": {
+   "average": 8.766666666666667,
+   "titles": 3
+  },
+  "Ana Ivi\u0107": null,
+  "Ana \u017dari\u0107": {
+   "average": 7.2,
+   "titles": 1
+  },
+  "Ana Primjer": {
+   "average": 8.0,
+   "titles": 1
+  },
+  "Ana Coeni\u0107": null,
+  "Ana \u0160ari\u0107": null,
+  "Ana Uzorak": {
+   "average": 7.65,
+   "titles": 4
+  },
+  "Ivo Ani\u0107": {
+   "average": 7.033333333333334,
+   "titles": 3
+  },
+  "Ivo Ivi\u0107": null,
+  "Ivo \u017dari\u0107": {
+   "average": 9.5,
+   "titles": 1
+  },
+  "Ivo Primjer": {
+   "average": 6.0,
+   "titles": 1
+  },
+  "Ivo Coeni\u0107": {
+   "average": 7.9750000000000005,
+   "titles": 4
+  },
+  "Ivo \u0160ari\u0107": {
+   "average": 8.0,
+   "titles": 2
+  },
+  "Ivo Uzorak": null,
+  "\u017darko Ani\u0107": {
+   "average": 7.4,
+   "titles": 1
+  },
+  "\u017darko Ivi\u0107": {
+   "average": 8.3,
+   "titles": 2
+  },
+  "\u017darko \u017dari\u0107": {
+   "average": 6.900000000000001,
+   "titles": 3
+  },
+  "\u017darko Primjer": {
+   "average": 6.833333333333333,
+   "titles": 3
+  },
+  "\u017darko Coeni\u0107": null,
+  "\u017darko \u0160ari\u0107": {
+   "average": 8.100000000000001,
+   "titles": 2
+  },
+  "\u017darko Uzorak": {
+   "average": 7.533333333333334,
+   "titles": 3
+  },
+  "\u0110ur\u0111a Ani\u0107": {
+   "average": 9.7,
+   "titles": 1
+  },
+  "\u0110ur\u0111a Ivi\u0107": null,
+  "\u0110ur\u0111a \u017dari\u0107": null,
+  "\u0110ur\u0111a Primjer": {
+   "average": 9.3,
+   "titles": 1
+  },
+  "\u0110ur\u0111a Coeni\u0107": {
+   "average": 6.4,
+   "titles": 1
+  },
+  "\u0110ur\u0111a \u0160ari\u0107": {
+   "average": 8.399999999999999,
+   "titles": 2
+  },
+  "\u0110ur\u0111a Uzorak": {
+   "average": 8.4,
+   "titles": 1
+  },
+  "\u010cedo Ani\u0107": {
+   "average": 6.3999999999999995,
+   "titles": 3
+  },
+  "\u010cedo Ivi\u0107": {
+   "average": 6.0,
+   "titles": 2
+  },
+  "\u010cedo \u017dari\u0107": {
+   "average": 9.5,
+   "titles": 1
+  },
+  "\u010cedo Primjer": {
+   "average": 7.1,
+   "titles": 1
+  },
+  "\u010cedo Coeni\u0107": {
+   "average": 7.766666666666666,
+   "titles": 3
+  },
+  "\u010cedo \u0160ari\u0107": {
+   "average": 6.5,
+   "titles": 2
+  },
+  "\u010cedo Uzorak": null,
+  "Mia Ani\u0107": {
+   "average": 8.666666666666666,
+   "titles": 3
+  },
+  "Mia Ivi\u0107": null,
+  "Mia \u017dari\u0107": {
+   "average": 7.300000000000001,
+   "titles": 2
+  },
+  "Mia Primjer": {
+   "average": 8.5,
+   "titles": 1
+  },
+  "Mia Coeni\u0107": null,
+  "Mia \u0160ari\u0107": {
+   "average": 6.933333333333334,
+   "titles": 3
+  },
+  "Mia Uzorak": {
+   "average": 7.050000000000001,
+   "titles": 2
+  },
+  "Jan Ani\u0107": {
+   "average": 8.6,
+   "titles": 1
+  },
+  "Jan Ivi\u0107": {
+   "average": 7.7,
+   "titles": 1
+  },
+  "Jan \u017dari\u0107": {
+   "average": 6.6,
+   "titles": 2
+  },
+  "Jan Primjer": {
+   "average": 8.4,
+   "titles": 1
+  },
+  "Jan Coeni\u0107": null,
+  "Jan \u0160ari\u0107": {
+   "average": 7.1,
+   "titles": 5
+  },
+  "Jan Uzorak": null,
+  "Coen": {
+   "average": 7.699999999999999,
+   "titles": 8
+  },
+  "Ana": {
+   "average": 8.011111111111113,
+   "titles": 9
+  },
+  "Nobody Here": null
+ },
+ "actors": {
+  "Ana Ani\u0107": {
+   "average": 8.03,
+   "titles": 10
+  },
+  "Ana Ivi\u0107": {
+   "average": 8.489999999999998,
+   "titles": 14
+  },
+  "Ana \u017dari\u0107": {
+   "average": 7.5600000000000005,
+   "titles": 5
+  },
+  "Ana Primjer": {
+   "average": 7.470000000000001,
+   "titles": 10
+  },
+  "Ana Coeni\u0107": {
+   "average": 8.1,
+   "titles": 14
+  },
+  "Ana \u0160ari\u0107": {
+   "average": 7.55,
+   "titles": 10
+  },
+  "Ana Uzorak": {
+   "average": 8.3,
+   "titles": 14
+  },
+  "Ivo Ani\u0107": {
+   "average": 8.09,
+   "titles": 12
+  },
+  "Ivo Ivi\u0107": {
+   "average": 8.47,
+   "titles": 13
+  },
+  "Ivo \u017dari\u0107": {
+   "average": 7.2875000000000005,
+   "titles": 8
+  },
+  "Ivo Primjer": {
+   "average": 9.030000000000001,
+   "titles": 17
+  },
+  "Ivo Coeni\u0107": {
+   "average": 8.25,
+   "titles": 14
+  },
+  "Ivo \u0160ari\u0107": {
+   "average": 7.540000000000001,
+   "titles": 10
+  },
+  "Ivo Uzorak": {
+   "average": 8.46,
+   "titles": 17
+  },
+  "\u017darko Ani\u0107": {
+   "average": 8.1125,
+   "titles": 8
+  },
+  "\u017darko Ivi\u0107": {
+   "average": 7.216666666666668,
+   "titles": 6
+  },
+  "\u017darko \u017dari\u0107": {
+   "average": 8.23,
+   "titles": 11
+  },
+  "\u017darko Primjer": {
+   "average": 7.5,
+   "titles": 10
+  },
+  "\u017darko Coeni\u0107": {
+   "average": 8.590000000000002,
+   "titles": 15
+  },
+  "\u017darko \u0160ari\u0107": {
+   "average": 8.75,
+   "titles": 16
+  },
+  "\u017darko Uzorak": {
+   "average": 8.07,
+   "titles": 12
+  },
+  "\u0110ur\u0111a Ani\u0107": {
+   "average": 8.799999999999999,
+   "titles": 15
+  },
+  "\u0110ur\u0111a Ivi\u0107": {
+   "average": 8.260000000000002,
+   "titles": 13
+  },
+  "\u0110ur\u0111a \u017dari\u0107": {
+   "average": 8.15,
+   "titles": 13
+  },
+  "\u0110ur\u0111a Primjer": {
+   "average": 7.2700000000000005,
+   "titles": 10
+  },
+  "\u0110ur\u0111a Coeni\u0107": {
+   "average": 8.749999999999998,
+   "titles": 17
+  },
+  "\u0110ur\u0111a \u0160ari\u0107": {
+   "average": 7.711111111111112,
+   "titles": 9
+  },
+  "\u0110ur\u0111a Uzorak": {
+   "average": 8.110000000000001,
+   "titles": 13
+  },
+  "\u010cedo Ani\u0107": {
+   "average": 8.02,
+   "titles": 13
+  },
+  "\u010cedo Ivi\u0107": {
+   "average": 8.366666666666667,
+   "titles": 6
+  },
+  "\u010cedo \u017dari\u0107": {
+   "average": 7.855555555555556,
+   "titles": 9
+  },
+  "\u010cedo Primjer": {
+   "average": 8.059999999999999,
+   "titles": 11
+  },
+  "\u010cedo Coeni\u0107": {
+   "average": 8.819999999999999,
+   "titles": 17
+  },
+  "\u010cedo \u0160ari\u0107": {
+   "average": 8.379999999999999,
+   "titles": 16
+  },
+  "\u010cedo Uzorak": {
+   "average": 9.0,
+   "titles": 14
+  },
+  "Mia Ani\u0107": {
+   "average": 7.88,
+   "titles": 11
+  },
+  "Mia Ivi\u0107": {
+   "average": 8.040000000000001,
+   "titles": 10
+  },
+  "Mia \u017dari\u0107": {
+   "average": 7.82,
+   "titles": 15
+  },
+  "Mia Primjer": {
+   "average": 8.53,
+   "titles": 12
+  },
+  "Mia Coeni\u0107": {
+   "average": 8.18,
+   "titles": 16
+  },
+  "Mia \u0160ari\u0107": {
+   "average": 8.400000000000002,
+   "titles": 13
+  },
+  "Mia Uzorak": {
+   "average": 8.01,
+   "titles": 12
+  },
+  "Jan Ani\u0107": {
+   "average": 7.933333333333334,
+   "titles": 9
+  },
+  "Jan Ivi\u0107": {
+   "average": 7.74,
+   "titles": 10
+  },
+  "Jan \u017dari\u0107": {
+   "average": 7.56,
+   "titles": 11
+  },
+  "Jan Primjer": {
+   "average": 7.709999999999999,
+   "titles": 12
+  },
+  "Jan Coeni\u0107": {
+   "average": 8.0,
+   "titles": 14
+  },
+  "Jan \u0160ari\u0107": {
+   "average": 7.92,
+   "titles": 13
+  },
+  "Jan Uzorak": {
+   "average": 8.45,
+   "titles": 13
+  },
+  "Coen": {
+   "average": 9.45,
+   "titles": 43
+  },
+  "Ana": {
+   "average": 9.15,
+   "titles": 33
+  },
+  "Nobody Here": null
+ },
+ "genres": {
+  "Drama": [
+   "Naslov 10 \u017daba",
+   "Naslov 101 \u017daba",
+   "Naslov 102 X",
+   "Naslov 108 X",
+   "Naslov 109 \u017daba",
+   "Naslov 112 X",
+   "Naslov 12 (cut)",
+   "Naslov 13 \u017daba",
+   "Naslov 18 \u017daba",
+   "Naslov 2 (cut)",
+   "Naslov 29 \u017daba",
+   "Naslov 3 (cut)",
+   "Naslov 45 X",
+   "Naslov 51 (cut)",
+   "Naslov 54 (cut)",
+   "Naslov 63 (cut)",
+   "Naslov 66 X",
+   "Naslov 79 X",
+   "Naslov 88 X",
+   "Naslov 94 (cut)"
+  ],
+  "Comedy": [
+   "Naslov 10 \u017daba",
+   "Naslov 102 X",
+   "Naslov 106 \u017daba",
+   "Naslov 109 \u017daba",
+   "Naslov 112 X",
+   "Naslov 16 \u017daba",
+   "Naslov 19 \u017daba",
+   "Naslov 22 (cut)",
+   "Naslov 23 X",
+   "Naslov 24 X",
+   "Naslov 30 (cut)",
+   "Naslov 32 X",
+   "Naslov 4 (cut)",
+   "Naslov 47 \u017daba",
+   "Naslov 55 X",
+   "Naslov 63 (cut)",
+   "Naslov 69 \u017daba",
+   "Naslov 82 \u017daba",
+   "Naslov 91 \u017daba",
+   "Naslov 94 (cut)"
+  ],
+  "Crime": [
+   "Naslov 106 \u017daba",
+   "Naslov 117 \u017daba",
+   "Naslov 15 (cut)",
+   "Naslov 16 \u017daba",
+   "Naslov 18 \u017daba",
+   "Naslov 23 X",
+   "Naslov 25 \u017daba",
+   "Naslov 30 (cut)",
+   "Naslov 32 X",
+   "Naslov 35 \u017daba",
+   "Naslov 36 X",
+   "Naslov 4 (cut)",
+   "Naslov 42 X",
+   "Naslov 45 X",
+   "Naslov 64 X",
+   "Naslov 89 \u017daba",
+   "Naslov 91 \u017daba"
+  ],
+  "Sci-Fi": [
+   "Naslov 0 (cut)",
+   "Naslov 101 \u017daba",
+   "Naslov 115 X",
+   "Naslov 2 (cut)",
+   "Naslov 22 (cut)",
+   "Naslov 24 X",
+   "Naslov 25 \u017daba",
+   "Naslov 28 \u017daba",
+   "Naslov 29 \u017daba",
+   "Naslov 31 (cut)",
+   "Naslov 35 \u017daba",
+   "Naslov 42 X",
+   "Naslov 54 (cut)",
+   "Naslov 55 X",
+   "Naslov 64 X",
+   "Naslov 69 \u017daba",
+   "Naslov 79 X",
+   "Naslov 88 X"
+  ],
+  "Action": [
+   "Naslov 0 (cut)",
+   "Naslov 108 X",
+   "Naslov 115 X",
+   "Naslov 117 \u017daba",
+   "Naslov 12 (cut)",
+   "Naslov 13 \u017daba",
+   "Naslov 15 (cut)",
+   "Naslov 19 \u017daba",
+   "Naslov 28 \u017daba",
+   "Naslov 3 (cut)",
+   "Naslov 31 (cut)",
+   "Naslov 36 X",
+   "Naslov 47 \u017daba",
+   "Naslov 51 (cut)",
+   "Naslov 66 X",
+   "Naslov 82 \u017daba",
+   "Naslov 89 \u017daba"
+  ],
+  "Dra": [
+   "Naslov 10 \u017daba",
+   "Naslov 101 \u017daba",
+   "Naslov 102 X",
+   "Naslov 108 X",
+   "Naslov 109 \u017daba",
+   "Naslov 112 X",
+   "Naslov 12 (cut)",
+   "Naslov 13 \u017daba",
+   "Naslov 18 \u017daba",
+   "Naslov 2 (cut)",
+   "Naslov 29 \u017daba",
+   "Naslov 3 (cut)",
+   "Naslov 45 X",
+   "Naslov 51 (cut)",
+   "Naslov 54 (cut)",
+   "Naslov 63 (cut)",
+   "Naslov 66 X",
+   "Naslov 79 X",
+   "Naslov 88 X",
+   "Naslov 94 (cut)"
+  ]
+ },
+ "sizes": {
+  "_1980's/___Naslov 112 X  (2008) IMDB-9.5 Drama, Comedy,  CAST - A,": 449,
+  "_1980's/___Naslov 22 (cut)  (1983) IMDB-9.7 Sci-Fi, Comedy,  CAST - A,": 970,
+  "_1980's/___Naslov 47 \u017daba  (1952) IMDB-9.7 Comedy, Action,  CAST - A,": 578,
+  "_1980's/___Naslov 69 \u017daba  (2024) IMDB-9.2 Comedy, Sci-Fi,  CAST - A,": 434,
+  "_1980's/__Naslov 106 \u017daba  (1930) IMDB-8.8 Crime, Comedy,  CAST - A,": 957,
+  "_1980's/__Naslov 23 X  (1958) IMDB-8.0 Crime, Comedy,  CAST - A,": 581,
+  "_1980's/__Naslov 3 (cut)  (2004) IMDB-8.0 Action, Drama,  CAST - A,": 955,
+  "_1980's/__Naslov 89 \u017daba  (1996) IMDB-8.5 Action, Crime,  CAST - A,": 580,
+  "_1980's/_Naslov 30 (cut)  (1938) IMDB-7.9 Comedy, Crime,  CAST - A,": 450,
+  "_1980's/_Naslov 4 (cut)  (1927) IMDB-7.1 Crime, Comedy,  CAST - A,": 465,
+  "_1980's/Naslov 118 \u017daba  (1980) IMDB-6.7 Action, Drama,  CAST - A,": 963,
+  "_1980's/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,": 433,
+  "_1980's/Naslov 7 \u017daba  (1922) IMDB-6.0 Comedy, Drama,  CAST - A,": 461,
+  "_1980's/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,": 425,
+  "_1980's/Naslov 92 X  (1954) IMDB-6.8 Comedy, Drama,  CAST - A,": 951,
+  "_1980's/zzz_Naslov 100 \u017daba  (1980) IMDB-3.5 Crime, Action,  CAST - A,": 434,
+  "_1980's/zzz_Naslov 105 (cut)  (2017) IMDB-3.4 Crime, Action,  CAST - A,": 423,
+  "_1980's/zzz_Naslov 17 \u017daba  (1922) IMDB-4.1 Sci-Fi, Drama,  CAST - A,": 421,
+  "_1980's/zzz_Naslov 34 X  (2008) IMDB-4.5 Action, Crime,  CAST - A,": 450,
+  "_1980's/zzz_Naslov 39 \u017daba  (1971) IMDB-3.0 Comedy, Drama,  CAST - A,": 954,
+  "_1980's/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,": 423,
+  "_1980's/zzz_Naslov 53 X  (1974) IMDB-2.1 Drama, Comedy,  CAST - A,": 585,
+  "_1980's/zzz_Naslov 57 X  (2002) IMDB-2.1 Sci-Fi, Drama,  CAST - A,": 433,
+  "_1980's/zzz_Naslov 58 \u017daba  (1936) IMDB-4.2 Comedy, Sci-Fi,  CAST - A,": 969,
+  "_1980's/zzz_Naslov 60 \u017daba  (2019) IMDB-1.2 Crime, Comedy,  CAST - A,": 948,
+  "_1980's/zzz_Naslov 67 \u017daba  (2006) IMDB-3.7 Sci-Fi, Crime,  CAST - A,": 451,
+  "_1980's/zzz_Naslov 74 (cut)  (1973) IMDB-5.8 Crime, Action,  CAST - A,": 422,
+  "_1980's/zzz_Naslov 75 \u017daba  (1927) IMDB-5.3 Drama, Comedy,  CAST - A,": 462,
+  "_1980's/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,": 569,
+  "_1980's/zzz_Naslov 8 \u017daba  (1968) IMDB-3.5 Crime, Drama,  CAST - A,": 942,
+  "_1980's/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,": 968,
+  "_1980's/zzz_Naslov 85 X  (1970) IMDB-2.5 Comedy, Sci-Fi,  CAST - A,": 459,
+  "_1980's/zzz_Naslov 86 \u017daba  (2001) IMDB-3.1 Action, Comedy,  CAST - A,": 574,
+  "_1980's/zzz_Naslov 87 \u017daba  (1978) IMDB-1.5 Action, Comedy,  CAST - A,": 961,
+  "_1980's/zzz_Naslov 95 (cut)  (1963) IMDB-1.9 Sci-Fi, Comedy,  CAST - A,": 586,
+  "_1980's/zzz_Naslov 96 X  (1926) IMDB-4.9 Sci-Fi, Drama,  CAST - A,": 934,
+  "____Drama & \u017danr/___Naslov 15 (cut)  (1931) IMDB-9.3 Action, Crime,  CAST - A,": 965,
+  "____Drama & \u017danr/___Naslov 19 \u017daba  (1985) IMDB-9.5 Comedy, Action,  CAST - A,": 452,
+  "____Drama & \u017danr/___Naslov 25 \u017daba  (1983) IMDB-9.7 Sci-Fi, Crime,  CAST - A,": 447,
+  "____Drama & \u017danr/___Naslov 31 (cut)  (1934) IMDB-9.2 Sci-Fi, Action,  CAST - A,": 948,
+  "____Drama & \u017danr/___Naslov 51 (cut)  (1956) IMDB-9.4 Drama, Action,  CAST - A,": 955,
+  "____Drama & \u017danr/___Naslov 94 (cut)  (1970) IMDB-9.3 Drama, Comedy,  CAST - A,": 469,
+  "____Drama & \u017danr/__Naslov 101 \u017daba  (1950) IMDB-8.1 Sci-Fi, Drama,  CAST - A,": 454,
+  "____Drama & \u017danr/__Naslov 16 \u017daba  (1960) IMDB-8.4 Crime, Comedy,  CAST - A,": 423,
+  "____Drama & \u017danr/__Naslov 24 X  (1985) IMDB-8.3 Sci-Fi, Comedy,  CAST - A,": 420,
+  "____Drama & \u017danr/__Naslov 28 \u017daba  (1975) IMDB-8.6 Action, Sci-Fi,  CAST - A,": 448,
+  "____Drama & \u017danr/__Naslov 88 X  (1928) IMDB-8.2 Sci-Fi, Drama,  CAST - A,": 420,
+  "____Drama & \u017danr/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,": 946,
+  "____Drama & \u017danr/_Naslov 10 \u017daba  (1997) IMDB-7.2 Comedy, Drama,  CAST - A,": 425,
+  "____Drama & \u017danr/_Naslov 102 X  (1943) IMDB-7.4 Drama, Comedy,  CAST - A,": 418,
+  "____Drama & \u017danr/_Naslov 115 X  (1984) IMDB-7.0 Action, Sci-Fi,  CAST - A,": 966,
+  "____Drama & \u017danr/_Naslov 2 (cut)  (2028) IMDB-7.4 Sci-Fi, Drama,  CAST - A,": 454,
+  "____Drama & \u017danr/_Naslov 29 \u017daba  (1944) IMDB-7.7 Sci-Fi, Drama,  CAST - A,": 450,
+  "____Drama & \u017danr/_No data  (2002) IMDB-7.1 Drama": 0,
+  "____Drama & \u017danr/Naslov 56 X  (2006) IMDB-6.3 Drama, Crime,  CAST - A,": 433,
+  "____Drama & \u017danr/Naslov 70 X  (2006) IMDB-6.4 Crime, Action,  CAST - A,": 425,
+  "____Drama & \u017danr/zzz_Naslov 107 \u017daba  (1974) IMDB-2.9 Action, Crime,  CAST - A,": 456,
+  "____Drama & \u017danr/zzz_Naslov 11 \u017daba  (2026) IMDB-2.6 Crime, Drama,  CAST - A,": 442,
+  "____Drama & \u017danr/zzz_Naslov 110 \u017daba  (1937) IMDB-3.6 Drama, Comedy,  CAST - A,": 956,
+  "____Drama & \u017danr/zzz_Naslov 114 \u017daba  (1961) IMDB-3.8 Crime, Action,  CAST - A,": 577,
+  "____Drama & \u017danr/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,": 954,
+  "____Drama & \u017danr/zzz_Naslov 20 X  (2008) IMDB-3.6 Comedy, Crime,  CAST - A,": 564,
+  "____Drama & \u017danr/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,": 416,
+  "____Drama & \u017danr/zzz_Naslov 33 \u017daba  (1965) IMDB-1.8 Sci-Fi, Drama,  CAST - A,": 953,
+  "____Drama & \u017danr/zzz_Naslov 37 \u017daba  (1933) IMDB-3.9 Sci-Fi, Crime,  CAST - A,": 957,
+  "____Drama & \u017danr/zzz_Naslov 46 \u017daba  (1937) IMDB-1.6 Action, Sci-Fi,  CAST - A,": 968,
+  "____Drama & \u017danr/zzz_Naslov 48 X  (2007) IMDB-4.4 Drama, Comedy,  CAST - A,": 417,
+  "____Drama & \u017danr/zzz_Naslov 49 \u017daba  (2002) IMDB-3.2 Action, Sci-Fi,  CAST - A,": 423,
+  "____Drama & \u017danr/zzz_Naslov 5 X  (2011) IMDB-4.7 Sci-Fi, Crime,  CAST - A,": 944,
+  "____Drama & \u017danr/zzz_Naslov 50 (cut)  (1972) IMDB-3.5 Drama, Sci-Fi,  CAST - A,": 594,
+  "____Drama & \u017danr/zzz_Naslov 52 (cut)  (1938) IMDB-1.2 Comedy, Crime,  CAST - A,": 577,
+  "____Drama & \u017danr/zzz_Naslov 65 \u017daba  (1942) IMDB-4.0 Comedy, Sci-Fi,  CAST - A,": 452,
+  "____Drama & \u017danr/zzz_Naslov 71 (cut)  (2019) IMDB-1.4 Drama, Action,  CAST - A,": 421,
+  "____Drama & \u017danr/zzz_Naslov 76 \u017daba  (1951) IMDB-5.2 Crime, Comedy,  CAST - A,": 583,
+  "____Drama & \u017danr/zzz_Naslov 77 \u017daba  (1939) IMDB-1.1 Sci-Fi, Action,  CAST - A,": 569,
+  "____Drama & \u017danr/zzz_Naslov 84 \u017daba  (1926) IMDB-5.0 Comedy, Action,  CAST - A,": 968,
+  "____Drama & \u017danr/zzz_Naslov 93 \u017daba  (1987) IMDB-3.2 Drama, Comedy,  CAST - A,": 564,
+  "____Drama & \u017danr/zzz_Naslov 97 X  (1930) IMDB-5.2 Drama, Action,  CAST - A,": 417,
+  "____Drama & \u017danr/zzz_Naslov 98 \u017daba  (2006) IMDB-2.8 Drama, Crime,  CAST - A,": 948,
+  "__Ana Ani\u0107/___Naslov 13 \u017daba  (1998) IMDB-9.5 Drama, Action,  CAST - A,": 423,
+  "__Ana Ani\u0107/___Naslov 79 X  (1932) IMDB-9.2 Sci-Fi, Drama,  CAST - A,": 960,
+  "__Ana Ani\u0107/__Naslov 109 \u017daba  (1954) IMDB-8.8 Comedy, Drama,  CAST - A,": 578,
+  "__Ana Ani\u0107/__Naslov 12 (cut)  (1957) IMDB-8.2 Action, Drama,  CAST - A,": 452,
+  "__Ana Ani\u0107/__Naslov 55 X  (1926) IMDB-8.0 Comedy, Sci-Fi,  CAST - A,": 422,
+  "__Ana Ani\u0107/__Naslov 82 \u017daba  (2022) IMDB-8.4 Action, Comedy,  CAST - A,": 469,
+  "__Ana Ani\u0107/__Naslov 91 \u017daba  (1956) IMDB-8.0 Crime, Comedy,  CAST - A,": 946,
+  "__Ana Ani\u0107/_Naslov 32 X  (2005) IMDB-7.7 Comedy, Crime,  CAST - A,": 581,
+  "__Ana Ani\u0107/_Naslov 35 \u017daba  (2009) IMDB-7.6 Crime, Sci-Fi,  CAST - A,": 464,
+  "__Ana Ani\u0107/_Naslov 42 X  (1931) IMDB-7.5 Sci-Fi, Crime,  CAST - A,": 954,
+  "__Ana Ani\u0107/_Naslov 64 X  (1973) IMDB-7.8 Sci-Fi, Crime,  CAST - A,": 567,
+  "__Ana Ani\u0107/_Naslov 66 X  (1991) IMDB-7.4 Action, Drama,  CAST - A,": 592,
+  "__Ana Ani\u0107/Naslov 103 X  (1931) IMDB-6.6 Comedy, Action,  CAST - A,": 581,
+  "__Ana Ani\u0107/Naslov 116 X  (1946) IMDB-6.1 Sci-Fi, Drama,  CAST - A,": 959,
+  "__Ana Ani\u0107/Naslov 14 \u017daba  (1934) IMDB-6.7 Comedy, Action,  CAST - A,": 454,
+  "__Ana Ani\u0107/Naslov 43 X  (1936) IMDB-6.0 Sci-Fi, Drama,  CAST - A,": 436,
+  "__Ana Ani\u0107/Naslov 6 (cut)  (1963) IMDB-6.3 Comedy, Crime,  CAST - A,": 427,
+  "__Ana Ani\u0107/zzz_Naslov 1 X  (2012) IMDB-4.7 Drama, Crime,  CAST - A,": 961,
+  "__Ana Ani\u0107/zzz_Naslov 104 \u017daba  (1931) IMDB-3.8 Crime, Action,  CAST - A,": 466,
+  "__Ana Ani\u0107/zzz_Naslov 111 \u017daba  (1998) IMDB-4.0 Comedy, Drama,  CAST - A,": 426,
+  "__Ana Ani\u0107/zzz_Naslov 113 (cut)  (1991) IMDB-5.4 Comedy, Sci-Fi,  CAST - A,": 430,
+  "__Ana Ani\u0107/zzz_Naslov 119 \u017daba  (2020) IMDB-3.7 Sci-Fi, Comedy,  CAST - A,": 954,
+  "__Ana Ani\u0107/zzz_Naslov 21 X  (1951) IMDB-4.2 Drama, Sci-Fi,  CAST - A,": 416,
+  "__Ana Ani\u0107/zzz_Naslov 26 \u017daba  (2023) IMDB-4.2 Drama, Crime,  CAST - A,": 434,
+  "__Ana Ani\u0107/zzz_Naslov 38 X  (1922) IMDB-3.7 Drama, Sci-Fi,  CAST - A,": 433,
+  "__Ana Ani\u0107/zzz_Naslov 40 (cut)  (1952) IMDB-2.6 Drama, Sci-Fi,  CAST - A,": 434,
+  "__Ana Ani\u0107/zzz_Naslov 41 \u017daba  (1925) IMDB-4.5 Drama, Sci-Fi,  CAST - A,": 424,
+  "__Ana Ani\u0107/zzz_Naslov 44 X  (1958) IMDB-2.2 Sci-Fi, Comedy,  CAST - A,": 577,
+  "__Ana Ani\u0107/zzz_Naslov 59 X  (1959) IMDB-4.4 Sci-Fi, Comedy,  CAST - A,": 458,
+  "__Ana Ani\u0107/zzz_Naslov 61 \u017daba  (1952) IMDB-2.8 Action, Drama,  CAST - A,": 570,
+  "__Ana Ani\u0107/zzz_Naslov 62 (cut)  (1951) IMDB-4.4 Action, Drama,  CAST - A,": 423,
+  "__Ana Ani\u0107/zzz_Naslov 68 \u017daba  (1996) IMDB-2.8 Crime, Action,  CAST - A,": 467,
+  "__Ana Ani\u0107/zzz_Naslov 73 \u017daba  (1934) IMDB-1.5 Crime, Sci-Fi,  CAST - A,": 465,
+  "__Ana Ani\u0107/zzz_Naslov 78 X  (2022) IMDB-4.6 Comedy, Action,  CAST - A,": 462,
+  "__Ana Ani\u0107/zzz_Naslov 80 (cut)  (1990) IMDB-3.1 Sci-Fi, Action,  CAST - A,": 576,
+  "__Ana Ani\u0107/zzz_Naslov 83 X  (1945) IMDB-2.0 Drama, Comedy,  CAST - A,": 457,
+  "_Series/___Naslov 18 \u017daba  (1922, 2 seasons) IMDB-9.1 Drama, Crime,  CAST - A,": 302,
+  "_Series/___Naslov 63 (cut)  (1967, 2 seasons) IMDB-9.1 Comedy, Drama,  CAST - A,": 301,
+  "_Series/__Naslov 117 \u017daba  (2023, 2 seasons) IMDB-8.9 Action, Crime,  CAST - A,": 330,
+  "_Series/__Naslov 36 X  (2024, 2 seasons) IMDB-8.1 Crime, Action,  CAST - A,": 327,
+  "_Series/_Naslov 0 (cut)  (1935, 2 seasons) IMDB-7.3 Sci-Fi, Action,  CAST - A,": 326,
+  "_Series/_Naslov 108 X  (1943, 2 seasons) IMDB-7.1 Action, Drama,  CAST - A,": 326,
+  "_Series/_Naslov 45 X  (1986, 2 seasons) IMDB-7.8 Drama, Crime,  CAST - A,": 447,
+  "_Series/_Naslov 54 (cut)  (1939, 2 seasons) IMDB-7.1 Drama, Sci-Fi,  CAST - A,": 326,
+  "_Series/zzz_Naslov 27 \u017daba  (2028, 2 seasons) IMDB-5.8 Sci-Fi, Action,  CAST - A,": 304,
+  "_Series/zzz_Naslov 72 (cut)  (1990, 2 seasons) IMDB-4.4 Action, Crime,  CAST - A,": 332,
+  "_Series/zzz_Naslov 81 (cut)  (1952, 2 seasons) IMDB-5.4 Sci-Fi, Crime,  CAST - A,": 455,
+  "_Series/zzz_Naslov 9 (cut)  (2017, 2 seasons) IMDB-5.2 Action, Crime,  CAST - A,": 836,
+  "_Series/zzz_Naslov 90 (cut)  (1963, 2 seasons) IMDB-5.7 Action, Drama,  CAST - A,": 447,
+  "_Series/zzz_Naslov 99 \u017daba  (1921, 2 seasons) IMDB-1.4 Action, Crime,  CAST - A,": 833
+ }
+}

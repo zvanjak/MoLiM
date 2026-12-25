@@ -83,9 +83,21 @@ public sealed class LibraryStore : IDisposable
             Run($"BEGIN;\n{schema.ReadToEnd().Replace("\r\n", "\n")}\nCOMMIT;");
             return;
         }
-        if (Number("PRAGMA application_id") != ApplicationId)
+        CheckVersion(Connection, path);
+    }
+
+    /// <exception cref="StoreException">The database is something else, or of another version.</exception>
+    internal static void CheckVersion(SqliteConnection connection, string path)
+    {
+        long Pragma(string name)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = $"PRAGMA {name}";
+            return (long)command.ExecuteScalar()!;
+        }
+        if (Pragma("application_id") != ApplicationId)
             throw new StoreException($"{path} is a database, but not a MoLiM library");
-        var version = Number("PRAGMA user_version");
+        var version = Pragma("user_version");
         if (version != SchemaVersion)
             throw new StoreException(string.Create(CultureInfo.InvariantCulture, $"{path} has schema version {version}; this MoLiM supports {SchemaVersion}"));
     }
