@@ -1,7 +1,8 @@
-﻿import time
-import random
+﻿import argparse
 import os
+import sys
 
+import config
 import IMDBMovieData
 import fileOperations 
 import imdbAccess
@@ -146,10 +147,50 @@ def printAllActorsMovies():
         print("AVG = ", tup[1])
 
 
-# Entry point - currently processing new movies
+def parseArguments(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Look up every movie or series folder inside FOLDER and rename "
+                    "it to include its year, rating, genres and cast. "
+                    "Only previews the renames unless --apply is given.")
+    parser.add_argument("kind", choices=["movies", "series"],
+                        help="what the folders inside FOLDER are")
+    parser.add_argument("folder", metavar="FOLDER",
+                        help="folder whose subfolders should be processed")
+    parser.add_argument("--apply", action="store_true",
+                        help="save the data files and rename the folders")
+    args = parser.parse_args(argv)
+
+    if not os.path.isdir(args.folder):
+        parser.error("folder does not exist: " + args.folder)
+
+    args.folder = os.path.abspath(args.folder)
+    if os.path.dirname(args.folder) == args.folder:
+        parser.error("refusing to process the root of a drive: " + args.folder)
+
+    return args
+
+
+def main(argv=None):
+    args = parseArguments(argv)
+
+    try:
+        config.get_settings().require_api_keys()
+    except config.ConfigError as e:
+        print("ERROR:", e, file=sys.stderr)
+        return 2
+
+    process = processing.processSeriesFolder if args.kind == "series" else processing.processFolder
+    if args.apply:
+        process(args.folder)
+    else:
+        planned = process(args.folder, dry_run=True)
+        print("PREVIEW ONLY - nothing was changed. {0} folder(s) would be renamed.".format(len(planned)))
+        print("Run the same command with --apply to rename them.")
+    return 0
+
+
 if __name__ == "__main__":
-    processing.processSeriesFolder(r"Z:\\")
-#    processing.processFolder(r"Z:\_Movies")
+    sys.exit(main())
 
 # Commented out examples - kept for reference
 # movieStatistics.folderStatistics(r"Z:\Movies\FILMOVI\_1970's")

@@ -76,7 +76,7 @@ def folderSizeStatistic(folderName):
 
   for movieFolderName in movieSubFolders:
     if movieFolderName.find("IMDB") != -1:
-      size = fileOperations.getFolderSize(folderName + "\\" + movieFolderName)
+      size = fileOperations.getFolderSize(os.path.join(folderName, movieFolderName))
       printName = movieFolderName[0:80]
       print("{0:80} - {1:5} Gb".format(printName, size / 1000000000))
 

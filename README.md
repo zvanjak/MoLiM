@@ -59,15 +59,21 @@ These are loaded automatically via `config.py` (`from config import get_settings
 After setup, activate the virtual environment and run:
 
 ```bash
-python MoLiM.py
+# Preview: prints the renames, changes nothing in the folder
+python MoLiM.py movies "Z:\_Movies"
+python MoLiM.py series "Z:\_Series"
+
+# Save the data files and rename the folders
+python MoLiM.py movies "Z:\_Movies" --apply
 ```
 
-The `MoLiM.py` entry point currently runs `processing.processFolder(<path>)`
-on a hard-coded folder; edit it to point at your own backlog.
+Every folder directly inside the one you give is looked up as a movie or as a
+series, so point it at the folder that holds the new titles. The root of a
+drive is refused. Folders that already have `IMDB` in their name are skipped.
 
 ## Caching
 
-OMDb + TMDb responses are cached as JSON files under `./cache/` keyed
+OMDb + TMDb responses are cached as JSON files under `cache/` in the project folder, keyed
 by IMDb tt-ID, with a 30-day TTL. Re-running the pipeline on the same
 titles is fast and saves API quota. The `cache/` directory is gitignored;
 delete it any time to force a refresh.

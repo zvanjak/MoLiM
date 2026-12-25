@@ -59,7 +59,9 @@ from molim_data.tmdb_client import (
 log = logging.getLogger(__name__)
 
 
-DEFAULT_CACHE_DIR = Path("cache")
+# Anchored to the project, not the working directory: started from inside a
+# movie library, MoLiM would otherwise create a "cache" folder there.
+DEFAULT_CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
 DEFAULT_TTL_SECONDS = 30 * 24 * 60 * 60  # 30 days
 CACHE_VERSION = 2  # bumped: TMDb vote_average rating fallback (MoLiM-rfb)
 
