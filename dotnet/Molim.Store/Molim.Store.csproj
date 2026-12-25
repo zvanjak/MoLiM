@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Molim.Core\Molim.Core.csproj" />
+    <InternalsVisibleTo Include="Molim.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The one definition of the database, shared with the Python version. -->
+    <EmbeddedResource Include="..\..\molim_db\schema.sql" LogicalName="schema.sql" />
+  </ItemGroup>
+
+</Project>

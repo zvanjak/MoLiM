@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Molim.Core.Tests" />
+    <InternalsVisibleTo Include="Molim.Store" />
   </ItemGroup>
 
 </Project>

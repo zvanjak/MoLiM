@@ -23,6 +23,28 @@ internal static partial class PythonText
         RegexOptions.CultureInvariant)]
     private static partial Regex FloatPattern();
 
+    /// <summary>The text in quotes with unreadable characters escaped, as Python's repr shows it.</summary>
+    public static string Quote(string text)
+    {
+        var quote = text.Contains('\'') && !text.Contains('"') ? '"' : '\'';
+        var quoted = new StringBuilder().Append(quote);
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var value = rune.Value;
+            if (value == quote || value == '\\')
+                quoted.Append('\\').Append((char)value);
+            else if (value is '\n' or '\r' or '\t')
+                quoted.Append(value == '\n' ? "\\n" : value == '\r' ? "\\r" : "\\t");
+            else if (value == ' ' || Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.Control or UnicodeCategory.Format
+                or UnicodeCategory.Surrogate or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned
+                or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.SpaceSeparator))
+                quoted.Append(rune.ToString());
+            else
+                quoted.Append(value < 0x100 ? $"\\x{value:x2}" : value < 0x10000 ? $"\\u{value:x4}" : $"\\U{value:x8}");
+        }
+        return quoted.Append(quote).ToString();
+    }
+
     public static bool IsSpace(char c) => char.IsWhiteSpace(c) || c is >= '\x1c' and <= '\x1f';
 
     /// <summary>str.strip()</summary>
@@ -42,6 +64,10 @@ internal static partial class PythonText
             end--;
         return text[..end];
     }
+
+    /// <summary>" ".join(text.split())</summary>
+    public static string JoinWords(string text) =>
+        string.Join(' ', new string([.. text.Select(c => IsSpace(c) ? ' ' : c)]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>
     /// text[start:end], counted in code points. A negative position counts from
@@ -79,11 +105,18 @@ internal static partial class PythonText
 
     /// <summary>int(text)</summary>
     /// <exception cref="FormatException">Python raises ValueError, or the number does not fit an int.</exception>
-    public static int ParseInt(string text)
+    public static int ParseInt(string text) =>
+        ParseLong(text) is var value and >= int.MinValue and <= int.MaxValue
+            ? (int)value
+            : throw new FormatException($"Not a whole number that fits: '{text}'");
+
+    /// <summary>int(text)</summary>
+    /// <exception cref="FormatException">Python raises ValueError, or the number does not fit a long.</exception>
+    public static long ParseLong(string text)
     {
         var number = Normalize(text);
         if (IntPattern().IsMatch(number)
-            && int.TryParse(number.Replace("_", ""), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+            && long.TryParse(number.Replace("_", ""), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
             return value;
         throw new FormatException($"Not a whole number: '{text}'");
     }

@@ -6,16 +6,22 @@ reference: folder names and text files must stay the same, byte for byte.
 - `Molim.Core`: folder names, the text files, and in `Lookup/` the OMDb and TMDb
   clients with their cache. No user interface, nothing that works only on Windows,
   and no code that renames, moves or deletes folders.
-- `Molim.Core.Tests`: compares `Molim.Core` with the files in `Golden/`, also under
+- `Molim.Store`: the library database and the import of the text files into it. It
+  uses `molim_db/schema.sql` and follows `docs/DATABASE.md`, so both versions can
+  open the same database. The import only reads the library.
+- `Molim.Core.Tests`: compares both with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
-- `golden/make_golden.py` and `golden/make_lookup_golden.py`: make those files by
-  calling the Python functions on made-up examples. They never touch a real
+- `golden/make_golden.py`, `golden/make_lookup_golden.py` and
+  `golden/make_library_golden.py`: make those files by calling the Python functions on made-up examples. They never touch a real
   library, the network or the real cache.
+- `golden/check_database.py`: a test uses it to open a database made by C# with the
+  Python version. The test is skipped where the repository has no `.venv`.
 
 ```powershell
 dotnet test dotnet\Molim.slnx
 .venv\Scripts\python dotnet\golden\make_golden.py
 .venv\Scripts\python dotnet\golden\make_lookup_golden.py
+.venv\Scripts\python dotnet\golden\make_library_golden.py
 ```
 
 To compare many more random folder names, write to another file and test with it:
@@ -26,7 +32,8 @@ $env:MOLIM_GOLDEN = "$env:TEMP\golden2.json"; dotnet test dotnet\Molim.slnx; $en
 ```
 
 The same for lookups: `make_lookup_golden.py --damaged 1500 --seed 2 --output ...`
-and `MOLIM_LOOKUP_GOLDEN`.
+and `MOLIM_LOOKUP_GOLDEN`; for text files `make_library_golden.py` with the same
+options and `MOLIM_LIBRARY_GOLDEN`.
 
 ## API keys
 
@@ -54,3 +61,18 @@ In the lookups:
   most. The Python version waits up to six hours.
 - A series without a title finds nothing, where the Python version stops with an
   error. The id "tt" finds nothing, where the Python version asks for `tt0000000`.
+
+In the import:
+
+- Two files for the same season ("Season 1.txt" and "Season 01.txt") are reported as
+  an error of that series, and the rest is imported. The Python version stops the
+  whole import with a database error.
+- Links to folders (symbolic links and junctions) are not followed. They are listed
+  in the report, and what the database knows about folders under them stays. The
+  Python version leaves out symbolic links without a word and follows junctions.
+- An import that fails is rolled back at once, so nothing of it can be saved later.
+- An IMDb id with digits from another script is an unrecognized id. Votes or amounts
+  too large for the database are unknown.
+- In old files, a Python list or dictionary with anything but texts, numbers, None,
+  True and False in it (a list in a list, `\N{...}` or octal escapes) is kept as
+  plain text.
