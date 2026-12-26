@@ -130,6 +130,7 @@ internal static class Program
             var about = new AboutWindow { DataContext = main, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false };
             about.Show();
             await Settle();
+            Expect(about.FindName("Logo") is Image { ActualWidth: > 100, ActualHeight: > 10 }, "about", "the logo of TMDB is not there");
             Save(about, "about-" + theme);
             about.Close();
             main.SelectedItem = main.Items.First(r => r.Title == "Šuma u snijegu");

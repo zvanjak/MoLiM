@@ -2,6 +2,10 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
+## Next version
+
+- About… shows the logo of TMDB beside its notice, as TMDB asks.
+
 ## 1.0.3 - 2026-12-26
 
 - Covers are kept in MoLiM's library database and shown next to the details of every movie and series, also without a
