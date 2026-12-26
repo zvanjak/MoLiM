@@ -9,7 +9,7 @@ using Xunit;
 namespace Molim.Core.Tests;
 
 /// <summary>Covers: from TMDb, in the database, and in the window. All titles and pictures are made up, and there is no network.</summary>
-public sealed class CoverTests : IDisposable
+public sealed partial class CoverTests : IDisposable
 {
     private const string Address = "https://image.tmdb.org/t/p/w342/abc.png";
 

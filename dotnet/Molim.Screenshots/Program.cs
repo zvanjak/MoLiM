@@ -26,9 +26,9 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length != 1)
+        if (args is not ([_] or [_, "tiles"]))
         {
-            Console.Error.WriteLine("Give the folder for the pictures.");
+            Console.Error.WriteLine("Give the folder for the pictures, and \"tiles\" for the thumbnail view alone.");
             return 2;
         }
         _pictures = Directory.CreateDirectory(args[0]).FullName;
@@ -43,7 +43,9 @@ internal static class Program
             {
                 try
                 {
-                    await RunAsync(root);
+                    await TilesAsync(root);
+                    if (args.Length == 1)
+                        await RunAsync(root);
                 }
                 catch (Exception e)
                 {
@@ -61,6 +63,138 @@ internal static class Program
             Console.Error.WriteLine($"{name}: {problem}");
         return Problems.Count == 0 ? 0 : 1;
     }
+
+    /// <summary>The thumbnail view: pictures of it, the keys, and how quick it is with 1,000 titles.</summary>
+    private static async Task TilesAsync(string root)
+    {
+        foreach (var dark in new[] { false, true })
+        {
+            var theme = dark ? "dark" : "light";
+            var lookups = new MadeUpLookups { HasOwnColours = true };
+            var library = MadeUp.ToShow(Path.Combine(root, "tiles-" + theme, "Films"));
+            var data = Path.Combine(root, "tiles-data-" + theme);
+            new SettingsStore(data).Save(new AppSettings { Sources = [library], DarkTheme = dark });
+            var (window, main, desktop) = Open(data, lookups, dark, 1240, 760);
+            await main.Pending;
+            main.Tiles.Stay = TimeSpan.Zero;
+            main.SelectedItem = main.Items.First(r => r.Title == "Ponoćna pošta");
+            main.View = 1;
+            await Settle();
+            await main.Tiles.WhenIdleAsync();
+            await Settle();
+            var tiles = (TileList)window.FindName("TileItems");
+            Expect(tiles.SelectedItem == main.SelectedItem && Tiles(window) > 5, "tiles", $"the selection is lost, or there are no tiles: {Tiles(window)}");
+            Save(window, "thumbnails-" + theme);
+
+            // The keys, and more than one selected tile that the list then has too.
+            var columns = tiles.Panel!.Columns;
+            main.SelectedItem = main.Items[0];
+            tiles.FocusItem(main.Items[0]);
+            foreach (var (key, place) in new[] { (Key.Right, 1), (Key.Down, 1 + columns), (Key.Left, columns), (Key.Up, 0), (Key.End, main.Items.Count - 1), (Key.Home, 0) })
+            {
+                PressDown(tiles, key);
+                Expect(main.SelectedItem == main.Items[place], $"key {key}", $"it went to {main.SelectedItem?.Title}, not to {main.Items[place].Title}");
+            }
+            tiles.Select([main.Items[2], main.Items[4], main.Items[5]]);
+            main.View = 0;
+            await Settle();
+            var list = (DataGrid)window.FindName("ItemList");
+            Expect(list.SelectedItems.Count == 3 && main.SelectedItems.Count == 3, "selection", $"{list.SelectedItems.Count} are selected in the list, {main.SelectedItems.Count} in the view model");
+            main.View = 1;
+            await Settle();
+            Expect(tiles.SelectedItems.Count == 3 && main.SelectedItems.Count == 3, "selection back", $"{tiles.SelectedItems.Count} are selected in the thumbnails, {main.SelectedItems.Count} in the view model");
+
+            // Enter opens the dialog for a tile too, and the title gets its cover and its texts.
+            desktop.Show = async dialog =>
+            {
+                await Settle(500);
+                await ((AnalyzeViewModel)dialog.DataContext).ApplyCommand.ExecuteAsync(null);
+            };
+            main.SelectedItem = main.Items.First(r => r.Title.StartsWith("Zvjezdani", StringComparison.Ordinal));
+            tiles.FocusItem(main.SelectedItem);
+            Press(tiles, Key.Enter);
+            await desktop.Closed.Task;
+            await main.Pending;
+            await Settle();
+            await main.Tiles.WhenIdleAsync();
+            Expect(main.SelectedItem?.Tile is { Picture: not null, HasNoPicture: false } made && made.Line.Contains("★ 7.8", StringComparison.Ordinal), "tile after ok", $"the tile did not change: {main.SelectedItem?.Tile.Line}");
+            Expect(tiles.ItemContainerGenerator.ContainerFromItem(main.SelectedItem) is ListBoxItem { IsSelected: true }, "tile after ok", "it is not selected, or not on the screen");
+            var menu = tiles.ContextMenu!;
+            (menu.PlacementTarget, menu.DataContext) = (tiles, main);
+            menu.IsOpen = true;
+            await Settle();
+            if (!dark)
+                Save(window, "thumbnails-menu-light", menu, new Point(520, 300));
+            Expect(menu.Items.Count == 8, "tile menu", $"{menu.Items.Count} commands");
+            menu.IsOpen = false;
+
+            // The smallest window, and the end of the list, where there are gaps.
+            main.SelectedItem = main.Items[^1];
+            (window.Width, window.Height) = (860, 640);
+            await Settle();
+            tiles.ShowItem(main.Items[^1]);
+            await Settle();
+            await main.Tiles.WhenIdleAsync();
+            await Settle();
+            Save(window, "thumbnails-small-" + theme);
+            main.OnlyUntitled = true;
+            await Settle();
+            await main.Tiles.WhenIdleAsync();
+            await Settle();
+            if (!dark)
+                Save(window, "thumbnails-untitled-light");
+            (window.Width, window.Height) = (1900, 1000);
+            main.OnlyUntitled = false;
+            await Settle();
+            await main.Tiles.WhenIdleAsync();
+            await Settle();
+            Save(window, "thumbnails-wide-" + theme);
+            window.Close();
+        }
+
+        // 1,000 titles with their covers in the folders, and some that have none.
+        var many = MadeUp.Many(Path.Combine(root, "Thumbnails"), 1000, groups: 0);
+        var folders = Directory.GetDirectories(many);
+        var covers = Enumerable.Range(0, 20).Select(i => MadeUpLookups.Draw(MadeUpLookups.Colour(i), Brushes.MidnightBlue, 342, 513)).ToArray();
+        foreach (var (i, folder) in folders.Index().Where(f => f.Index % 10 != 3))
+            File.WriteAllBytes(Path.Combine(folder, "cover.jpg"), covers[i % covers.Length]);
+        new SettingsStore(Path.Combine(root, "data-thumbnails")).Save(new AppSettings { Sources = [many], Thumbnails = true });
+        var source = new MadeUpLookups();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var (big, bigMain, _) = Open(Path.Combine(root, "data-thumbnails"), source, false, 1240, 760);
+        await bigMain.Pending;
+        await Settle(0);
+        var opened = clock.ElapsedMilliseconds;
+        Expect(bigMain.IsThumbnails, "remembered", "it does not start with the thumbnails");
+        while (bigMain.Items.Take(8).Any(i => i.Tile is { Picture: null, HasNoPicture: false }))
+            await Task.Delay(5);
+        var filled = clock.ElapsedMilliseconds;
+        var panel = ((TileList)big.FindName("TileItems")).Panel!;
+        // From the top to the end as with the wheel, each step drawn.
+        var steps = new List<double>();
+        while (panel.VerticalOffset + panel.ViewportHeight < panel.ExtentHeight - 1)
+        {
+            clock.Restart();
+            panel.MouseWheelDown();
+            await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.Input);
+            steps.Add(clock.Elapsed.TotalMilliseconds);
+            await Task.Delay(5);
+        }
+        steps.Sort();
+        await bigMain.Tiles.WhenIdleAsync();
+        await Settle(0);
+        Save(big, "thumbnails-many-end");
+        GC.Collect();
+        Console.WriteLine($"1000 thumbnails: shown after {opened} ms, first covers after {filled} ms; {steps.Count} steps to the end: half within {steps[steps.Count / 2]:0.0} ms, 95% within {steps[steps.Count * 95 / 100]:0.0} ms, longest {steps[^1]:0.0} ms; "
+            + $"{Tiles(big)} tiles made, {bigMain.Tiles.Pictures} pictures kept, {Environment.WorkingSet / 1_000_000} MB, {source.Asked} covers asked for");
+        Expect(Tiles(big) is > 5 and < 60 && bigMain.Tiles.Pictures <= TileLoader.MostPictures && source.Asked < 20, "many thumbnails", "they are not virtual, too many are kept, or scrolling past asks for covers");
+        big.Close();
+    }
+
+    private static int Tiles(Window window) => FindAll<TilePanel>(window).Sum(p => VisualTreeHelper.GetChildrenCount(p));
+
+    private static void PressDown(UIElement element, Key key) => element.RaiseEvent(
+        new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(element)!, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
 
     private static async Task RunAsync(string root)
     {
@@ -581,7 +715,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.4", IsDark = dark, Pace = TimeSpan.Zero, CoverDelay = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.5", IsDark = dark, Pace = TimeSpan.Zero, CoverDelay = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);
@@ -645,6 +779,7 @@ internal static class Program
 
         public void ShowKeys(KeysViewModel keys) => ShowHidden(new KeysWindow { DataContext = keys }, Keys, () => keys.Problem);
         public void UseTheme(bool dark) => Theme.Use(dark);
+        public object? MakeThumbnail(byte[] image) => Pictures.Thumbnail(image);
 
         public Func<UpdateWindow, Task> Update { get; set; } = _ => Task.CompletedTask;
 

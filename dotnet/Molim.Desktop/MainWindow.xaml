@@ -8,6 +8,44 @@
   <Window.Resources>
     <local:ShowConverter x:Key="Show" />
     <local:ImageConverter x:Key="Image" />
+    <!-- For a line of the list and for a thumbnail. -->
+    <ContextMenu x:Key="ItemMenu" x:Shared="False">
+      <MenuItem Header="_Analyze…" Command="{Binding AnalyzeCommand}" InputGestureText="F2" FontWeight="SemiBold" />
+      <MenuItem Header="_Open folder" Command="{Binding OpenFolderCommand}" />
+      <MenuItem Header="Add as _source" Command="{Binding AddAsSourceCommand}" />
+      <Separator Style="{StaticResource MenuLine}" />
+      <MenuItem Header="Fix _prefixes…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Prefixes}" />
+      <MenuItem Header="Find missing IMDb _ids…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Ids}" />
+      <MenuItem Header="_Refresh data…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Refresh}" />
+      <MenuItem Header="Get missing _covers…" Command="{Binding SelectedCoversCommand}" />
+    </ContextMenu>
+
+    <!-- A thumbnail. Its measures are also in TilePanel. -->
+    <DataTemplate x:Key="Tile">
+      <DockPanel DataContext="{Binding Tile}">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Line}" Style="{StaticResource Subtle}" FontSize="11.5" Height="18" TextTrimming="CharacterEllipsis" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Genres}" FontSize="12" Height="18" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+        <Border CornerRadius="6" Background="{DynamicResource BarBackBrush}">
+          <Grid>
+            <StackPanel x:Name="Instead" VerticalAlignment="Center" Margin="8" Visibility="Collapsed">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="126" />
+              <Border x:Name="Pill" CornerRadius="9" Padding="8,2" Margin="0,8,0,0" HorizontalAlignment="Center" Background="{DynamicResource LinkTint}"
+                      Visibility="{Binding DataContext.Status, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource Show}}">
+                <TextBlock x:Name="PillText" Text="{Binding DataContext.Status, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource LinkInkBrush}" />
+              </Border>
+            </StackPanel>
+            <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+          </Grid>
+        </Border>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Tile.HasNoPicture}" Value="True"><Setter TargetName="Instead" Property="Visibility" Value="Visible" /></DataTrigger>
+        <DataTrigger Binding="{Binding IsUntitled}" Value="True">
+          <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarnTint}" />
+          <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource WarnInkBrush}" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
   </Window.Resources>
   <Window.InputBindings>
     <!-- Those of the shown screen are added in the code. -->
@@ -120,26 +158,22 @@
               <TextBlock Text="{Binding LastChangeText}" ToolTip="{Binding LastChangeText}" Style="{StaticResource Subtle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" />
             </DockPanel>
           </Border>
-          <CheckBox DockPanel.Dock="Top" Content="Show _only those without a title" IsChecked="{Binding OnlyUntitled}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+          <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+            <CheckBox Content="Show _only those without a title" IsChecked="{Binding OnlyUntitled}" VerticalAlignment="Center" Margin="0,0,24,6" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+              <Label Target="{Binding ElementName=ViewList}" Padding="0" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}">_View:</Label>
+              <ListBox x:Name="ViewList" ItemsSource="{Binding Views}" SelectedIndex="{Binding View}" Style="{StaticResource Segments}" AutomationProperties.Name="View" />
+            </StackPanel>
+          </WrapPanel>
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource WarnBanner}" Content="{Binding Notice}" Margin="0,0,8,8" />
+          <ContentControl DockPanel.Dock="Top" Style="{StaticResource WarnBanner}" Content="{Binding CoversNote}" Margin="0,0,8,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,8,8" />
           <ContentControl DockPanel.Dock="Top" Style="{StaticResource DoneBanner}" Content="{Binding Done}" ToolTip="{Binding DoneLog}" Margin="0,0,8,8" />
           <ProgressBar DockPanel.Dock="Top" IsIndeterminate="{Binding IsReading}" Visibility="{Binding IsReading, Converter={StaticResource Show}}" Margin="0,0,8,4" AutomationProperties.Name="Reading the folder" />
           <Grid>
             <DataGrid x:Name="ItemList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" SelectionMode="Extended" SelectionChanged="OnListSelection" AutomationProperties.Name="Contents of the folder"
+                      ContextMenu="{StaticResource ItemMenu}" Visibility="{Binding IsList, Converter={StaticResource Show}}"
                       Sorting="OnSorting" PreviewKeyDown="OnListKey" MouseDoubleClick="OnListDoubleClick" PreviewMouseRightButtonDown="OnListRightClick">
-              <DataGrid.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="_Analyze…" Command="{Binding AnalyzeCommand}" InputGestureText="F2" FontWeight="SemiBold" />
-                  <MenuItem Header="_Open folder" Command="{Binding OpenFolderCommand}" />
-                  <MenuItem Header="Add as _source" Command="{Binding AddAsSourceCommand}" />
-                  <Separator Style="{StaticResource MenuLine}" />
-                  <MenuItem Header="Fix _prefixes…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Prefixes}" />
-                  <MenuItem Header="Find missing IMDb _ids…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Ids}" />
-                  <MenuItem Header="_Refresh data…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Refresh}" />
-                  <MenuItem Header="Get missing _covers…" Command="{Binding SelectedCoversCommand}" />
-                </ContextMenu>
-              </DataGrid.ContextMenu>
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Title" SortMemberPath="Title" Binding="{Binding Title}" Width="3*" MinWidth="110" SortDirection="Ascending">
                   <DataGridTextColumn.ElementStyle>
@@ -174,6 +208,20 @@
                 <DataGridTextColumn Header="Kind" SortMemberPath="Kind" Binding="{Binding Kind}" Width="78" />
               </DataGrid.Columns>
             </DataGrid>
+            <local:TileList x:Name="TileItems" Style="{StaticResource {x:Type ListBox}}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" SelectionMode="Extended" SelectionChanged="OnListSelection" AutomationProperties.Name="Contents of the folder"
+                            ContextMenu="{StaticResource ItemMenu}" Visibility="{Binding IsThumbnails, Converter={StaticResource Show}}" ItemTemplate="{StaticResource Tile}" FocusVisualStyle="{x:Null}"
+                            PreviewKeyDown="OnListKey" MouseDoubleClick="OnListDoubleClick" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><local:TilePanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                  <Setter Property="Margin" Value="1" />
+                  <Setter Property="Padding" Value="6" />
+                  <Setter Property="ToolTip" Value="{Binding Tile.Hint}" />
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                  <Setter Property="AutomationProperties.HelpText" Value="{Binding}" />
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </local:TileList>
             <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Subtle}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" VerticalAlignment="Center" HorizontalAlignment="Center" />
           </Grid>
         </DockPanel>

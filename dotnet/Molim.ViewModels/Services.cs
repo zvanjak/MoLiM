@@ -23,6 +23,9 @@ public interface IDesktop
 
     void UseTheme(bool dark);
 
+    /// <summary>What a thumbnail shows for a picture file, or null when it is none. Called in the background.</summary>
+    object? MakeThumbnail(byte[] image) => image;
+
     /// <summary>Shows the dialog and returns when it is closed.</summary>
     void ShowAnalyze(AnalyzeViewModel analyze);
 

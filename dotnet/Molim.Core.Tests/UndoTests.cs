@@ -283,6 +283,44 @@ public sealed class UndoTests : IDisposable
     }
 
     [Fact]
+    public async Task Going_quickly_through_the_changes_finds_no_file_in_use()
+    {
+        Put("Inception.2010/b.mkv");
+        // Many, so that two looks at the same time would surely meet.
+        for (var i = 0; i < 300; i++)
+            Put($"Inception.2010/extra {i}.srt");
+        await ApplyAsync();
+        Put("Heat.1995/a.mkv");
+        await ApplyAsync();
+        var (main, desktop) = await MainAsync(Films);
+        desktop.Undo = undo =>
+        {
+            // Each of them, because the one that ends last would hide it.
+            var problems = new List<string>();
+            undo.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(undo.Problem) && undo.Problem is { } problem)
+                {
+                    lock (problems)
+                        problems.Add(problem);
+                }
+            };
+            for (var i = 0; i < 40; i++)
+            {
+                var looks = new List<Task>();
+                foreach (var change in new[] { 0, 1, 0, 1 })
+                {
+                    undo.Selected = undo.Changes[change];
+                    looks.Add(undo.Pending);
+                }
+                Task.WhenAll(looks).GetAwaiter().GetResult();
+            }
+            Assert.Empty(problems);
+        };
+        await main.UndoCommand.ExecuteAsync(null);
+    }
+
+    [Fact]
     public async Task The_last_change_can_be_undone_after_a_restart()
     {
         var other = Directory.CreateDirectory(Path.Combine(_root, "Other")).FullName;

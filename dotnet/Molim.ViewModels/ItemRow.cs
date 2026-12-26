@@ -8,6 +8,9 @@ public sealed class ItemRow(LibraryItem item)
 {
     public LibraryItem Item { get; } = item;
 
+    /// <summary>For the thumbnail view.</summary>
+    public TileViewModel Tile => field ??= new(Item);
+
     public string Title => Item.Title;
     public string Year => Item.Year?.ToString(CultureInfo.InvariantCulture) ?? "";
     public string Rating => Item.Rating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";

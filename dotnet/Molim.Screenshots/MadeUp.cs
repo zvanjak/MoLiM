@@ -70,6 +70,35 @@ internal static class MadeUp
         return films;
     }
 
+    /// <summary>For the thumbnail view: also titles without a cover, without some values, and one with a cover of an odd shape.</summary>
+    public static string ToShow(string library)
+    {
+        Directory.CreateDirectory(library);
+        foreach (var (i, (title, year, rating, genres, director)) in Movies.Index())
+        {
+            var movie = Movie(title, year, rating, genres, director);
+            (movie.ImdbId, movie.Runtime) = ($"tt{i + 1:0000000}", $"{87 + (i * 13 % 70)}");
+            if (title == "Žabac i čaplja")
+                (movie.ImdbId, movie.Runtime) = ("0", "");
+            if (title == "Kvar na mjesecu")
+                movie.Genres = "Sci-Fi, Adventure, Comedy, Mystery, ";
+            if (title == "Winter Has a Number")
+                (movie.Rating, movie.Runtime, movie.Genres, movie.ImdbId) = (0, "", "", "0");
+            var name = FolderNames.ForMovie(movie).TrimEnd();
+            Directory.CreateDirectory(Path.Combine(library, name));
+            TitleFiles.WriteMovie(movie, library, name, Saved);
+            if (title == "Vrt bez sunca")
+                File.WriteAllBytes(Path.Combine(library, name, "cover.jpg"), MadeUpLookups.Draw(Colors.DarkSeaGreen, Brushes.DarkGreen, 900, 500));
+        }
+        var post = Series("Pošta u prošlost");
+        var folder = FolderNames.ForSeries(post).TrimEnd();
+        Directory.CreateDirectory(Path.Combine(library, folder));
+        TitleFiles.WriteSeries(post, library, folder, Saved);
+        Directory.CreateDirectory(Path.Combine(library, "__Ana Primjer", "_Naslov  (1990) IMDB-7.0 Drama,  CAST - Mia,"));
+        Untitled(library);
+        return library;
+    }
+
     /// <summary>Titles for the three updates: wrong prefixes, missing ids, and old ratings.</summary>
     public static string ToUpdate(string library, MadeUpLookups lookups)
     {
@@ -214,26 +243,37 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
     /// <summary>The number of answers before the others wait.</summary>
     public int CoversLeft { get; set; } = int.MaxValue;
 
+    private int _asked;
+    public int Asked => _asked;
+
+    /// <summary>Another cover for each title.</summary>
+    public bool HasOwnColours { get; init; }
+
     public async Task<FoundCover> FindCoverAsync(string imdbId, bool isSeries, CancellationToken cancel)
     {
+        Interlocked.Increment(ref _asked);
         if (CoversLeft-- <= 0)
             await Task.Delay(Timeout.Infinite, cancel);
-        return Offline ? new(CoverAnswer.Failed) : new(CoverAnswer.Found, await LoadPosterAsync("", cancel), MadeUp.PosterAddress);
+        return Offline ? new(CoverAnswer.Failed) : new(CoverAnswer.Found, HasOwnColours ? Draw(Colour(int.Parse(imdbId[2..], System.Globalization.CultureInfo.InvariantCulture)), Brushes.MidnightBlue) : await LoadPosterAsync("", cancel), MadeUp.PosterAddress);
     }
 
     /// <summary>A drawn poster.</summary>
     public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(Draw(Color.FromRgb(120, 80, 140), Brushes.MidnightBlue));
 
-    public static byte[] Draw(Color sky, Brush hills)
+    /// <summary>One for each number.</summary>
+    public static Color Colour(int i) => Color.FromRgb((byte)(60 + (i * 53 % 160)), (byte)(60 + (i * 91 % 140)), (byte)(80 + (i * 37 % 150)));
+
+    public static byte[] Draw(Color sky, Brush hills, int width = 300, int height = 450)
     {
         var drawing = new DrawingVisual();
         using (var context = drawing.RenderOpen())
         {
+            context.PushTransform(new ScaleTransform(width / 300.0, height / 450.0));
             context.DrawRectangle(new LinearGradientBrush(Color.FromRgb(24, 40, 72), sky, 90), null, new Rect(0, 0, 300, 450));
             context.DrawEllipse(Brushes.Bisque, null, new Point(205, 120), 46, 46);
             context.DrawGeometry(hills, null, Geometry.Parse("M0,330 L90,250 L170,320 L240,270 L300,330 L300,450 L0,450 Z"));
         }
-        var bitmap = new RenderTargetBitmap(300, 450, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(drawing);
         var jpeg = new JpegBitmapEncoder { QualityLevel = 90 };
         jpeg.Frames.Add(BitmapFrame.Create(bitmap));

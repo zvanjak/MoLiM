@@ -2,6 +2,15 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
+## 1.0.5 - 2026-12-26
+
+- View: List or Thumbnail, beside "Show only those without a title". Thumbnail shows the covers side by side, with the
+  genres and then the year, the length and the IMDb rating below each. The title is in the tooltip, and in the place of a
+  cover that is not there. Selecting, the menu, the keys and the details are the same in both, and MoLiM remembers the choice.
+- Missing covers are loaded for the thumbnails that you stop at, a few at a time, and are saved as before. Scrolling past
+  loads nothing. When TMDb does not answer or the key is missing, MoLiM stops asking and says so.
+- Undo could say that a file is in use when you went quickly through the list of changes. It no longer does.
+
 ## 1.0.4 - 2026-12-26
 
 - A cover is loaded from the internet once and saved as `cover.jpg` in the folder of the movie or series. From then on

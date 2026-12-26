@@ -11,6 +11,9 @@ public sealed record AppSettings
 
     public string? SelectedSource { get; init; }
     public bool DarkTheme { get; init; }
+
+    /// <summary>Covers in place of the list.</summary>
+    public bool Thumbnails { get; init; }
 }
 
 /// <summary>Keeps the settings in window.json in MoLiM's own folder, never in a library.</summary>

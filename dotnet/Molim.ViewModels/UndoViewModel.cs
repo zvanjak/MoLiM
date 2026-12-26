@@ -104,6 +104,15 @@ public sealed partial class UndoViewModel : ObservableObject
 
     partial void OnSelectedChanged(ChangeRow? value) => Pending = LookAsync(value);
 
+    // A look opens the files to see whether they are in use, so two at the same time would find each other.
+    private readonly Lock _onDisk = new();
+
+    private Task<T> OnDiskAsync<T>(Func<T> work) => Task.Run(() =>
+    {
+        lock (_onDisk)
+            return work();
+    });
+
     private async Task LookAsync(ChangeRow? row)
     {
         Clear();
@@ -117,9 +126,9 @@ public sealed partial class UndoViewModel : ObservableObject
         try
         {
             if (row.Run is null)
-                plan = await Task.Run(() => ChangeUndoer.Prepare(row.Change, _isOurCover));
+                plan = await OnDiskAsync(() => ChangeUndoer.Prepare(row.Change, _isOurCover));
             else
-                run = await Task.Run(() => ChangeUndoer.PrepareAll(row.Change.LogPath, _isOurCover));
+                run = await OnDiskAsync(() => ChangeUndoer.PrepareAll(row.Change.LogPath, _isOurCover));
         }
         catch (ProcessingException e)
         {
@@ -185,11 +194,15 @@ public sealed partial class UndoViewModel : ObservableObject
             {
                 var progress = new Progress<int>(n => Progress = string.Create(CultureInfo.CurrentCulture, $"{n:N0} of {run.Titles.Count:N0} put back"));
                 var tried = 0;
-                UndoneRun = await Task.Run(() => ChangeUndoer.UndoAll(run, (_, _) => ((IProgress<int>)progress).Report(++tried), _time));
+                UndoneRun = await OnDiskAsync(() => ChangeUndoer.UndoAll(run, (_, _) => ((IProgress<int>)progress).Report(++tried), _time));
             }
             else
             {
-                await Task.Run(() => ChangeUndoer.Undo(plan!, _time));
+                await OnDiskAsync(() =>
+                {
+                    ChangeUndoer.Undo(plan!, _time);
+                    return true;
+                });
                 Undone = plan;
             }
         }

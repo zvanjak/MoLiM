@@ -14,7 +14,20 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        SourceInitialized += (_, _) => Theme.ColourTitleBar(this);
+        SourceInitialized += (_, _) =>
+        {
+            Theme.ColourTitleBar(this);
+            Pictures.Scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        };
+        DpiChanged += (_, e) =>
+        {
+            if (e.OriginalSource != this || e.NewDpi.DpiScaleX == Pictures.Scale)
+                return;
+            Pictures.Scale = e.NewDpi.DpiScaleX;
+            Main.RemakeThumbnails();
+        };
+        TileItems.Loaded += (_, _) => FindTiles();
+        TileItems.IsVisibleChanged += (_, _) => Dispatcher.InvokeAsync(FindTiles, DispatcherPriority.Loaded);
         DataContextChanged += (_, e) =>
         {
             if (e.NewValue is MainViewModel main)
@@ -26,6 +39,25 @@ public partial class MainWindow : Window
     }
 
     private MainViewModel Main => (MainViewModel)DataContext;
+
+    private TilePanel? _tilePanel;
+
+    /// <summary>The panel is made when the thumbnails are shown for the first time.</summary>
+    private void FindTiles()
+    {
+        if (_tilePanel is not null || Find<TilePanel>(TileItems) is not { } panel)
+            return;
+        (_tilePanel, TileItems.Panel) = (panel, panel);
+        panel.VisibleChanged += OnTilesVisible;
+        panel.Tell();
+    }
+
+    private void OnTilesVisible(int first, int end)
+    {
+        ItemRow[] Rows(int from, int to) => [.. Enumerable.Range(from, Math.Max(0, Math.Min(to, TileItems.Items.Count) - from)).Select(i => TileItems.Items[i]).OfType<ItemRow>()];
+        // One more screen, in the direction of reading.
+        Main.ShowTiles(Rows(first, end), Rows(end, end + (end - first)));
+    }
 
     /// <summary>The keys of the screen that is shown, and those for both.</summary>
     private void BindKeys()
@@ -52,7 +84,14 @@ public partial class MainWindow : Window
         Main.Screen = screen;
         UpdateLayout();
         if (screen == 0)
-            (ItemList.SelectedItem is null ? SourceList : (UIElement)ItemList).Focus();
+        {
+            if (Main.SelectedItem is null)
+                SourceList.Focus();
+            else if (Main.IsThumbnails)
+                TileItems.FocusItem(Main.SelectedItem);
+            else
+                ItemList.Focus();
+        }
         else if (PageList.ItemContainerGenerator.ContainerFromItem(Main.Statistics.Page) is ListBoxItem page)
             page.Focus();
     }
@@ -62,8 +101,23 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(MainViewModel.Screen))
             BindKeys();
+        if (e.PropertyName == nameof(MainViewModel.View))
+            CarryOver();
         if (e.PropertyName != nameof(MainViewModel.Items))
             return;
+        if (Main.IsThumbnails)
+        {
+            var had = TileItems.IsKeyboardFocusWithin;
+            // The panel keeps its place by itself.
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (had && TileItems.SelectedItem is { } one)
+                    TileItems.FocusItem(one);
+                else if (TileItems.SelectedItem is { } other)
+                    TileItems.ShowItem(other);
+            }, DispatcherPriority.Loaded);
+            return;
+        }
         var place = Find<ScrollViewer>(ItemList)?.VerticalOffset ?? 0;
         var focused = ItemList.IsKeyboardFocusWithin;
         Dispatcher.InvokeAsync(() =>
@@ -75,6 +129,39 @@ public partial class MainWindow : Window
             if (focused)
                 FocusSelected();
         }, DispatcherPriority.Loaded);
+    }
+
+    private bool _isCarrying;
+
+    /// <summary>The other view shows and selects the same.</summary>
+    private void CarryOver()
+    {
+        var (selected, first) = (Main.SelectedItems, Main.SelectedItem);
+        if (selected.Count > 1)
+        {
+            _isCarrying = true;
+            if (Main.IsThumbnails)
+            {
+                TileItems.Select(selected);
+            }
+            else
+            {
+                ItemList.SelectedItem = first;
+                foreach (var row in selected.Where(r => r != first))
+                    ItemList.SelectedItems.Add(row);
+            }
+            _isCarrying = false;
+            Main.SelectedItems = selected;
+        }
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (Main.SelectedItem is not { } item)
+                return;
+            if (Main.IsThumbnails)
+                TileItems.ShowItem(item);
+            else
+                ItemList.ScrollIntoView(item);
+        }, DispatcherPriority.Background);
     }
 
     private void FocusSelected()
@@ -105,7 +192,7 @@ public partial class MainWindow : Window
 
     private void OnListDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton != MouseButton.Left || RowOf(e.OriginalSource) is null)
+        if (e.ChangedButton != MouseButton.Left || (RowOf(e.OriginalSource) is null && Around<ListBoxItem>(e.OriginalSource) is null))
             return;
         if (Main.AnalyzeCommand.CanExecute(null))
             Main.AnalyzeCommand.Execute(null);
@@ -124,7 +211,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnListSelection(object sender, SelectionChangedEventArgs e) => Main.SelectedItems = [.. ItemList.SelectedItems.OfType<ItemRow>()];
+    private void OnListSelection(object sender, SelectionChangedEventArgs e)
+    {
+        // Both have the same selected item, but only the one on the screen knows all that are selected.
+        if (!_isCarrying && sender is ListBox == Main.IsThumbnails)
+            Main.SelectedItems = [.. (sender is ListBox tiles ? tiles.SelectedItems : ItemList.SelectedItems).OfType<ItemRow>()];
+    }
 
     private void OnAbout(object sender, RoutedEventArgs e) => new AboutWindow { DataContext = Main, Owner = this }.ShowDialog();
 
@@ -135,12 +227,14 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
-    internal static DataGridRow? RowOf(object source)
+    internal static DataGridRow? RowOf(object source) => Around<DataGridRow>(source);
+
+    private static T? Around<T>(object source) where T : DependencyObject
     {
         var element = source as DependencyObject;
-        while (element is not null and not DataGridRow)
+        while (element is not null and not T)
             element = element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
-        return element as DataGridRow;
+        return element as T;
     }
 
     private static T? Find<T>(DependencyObject parent) where T : DependencyObject

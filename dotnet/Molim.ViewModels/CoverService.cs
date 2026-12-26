@@ -17,7 +17,7 @@ public sealed record CoverPlace(string Root, string Folder);
 public sealed record KnownCover(byte[]? Image, bool IsDue, StoredCover? ForFolder = null);
 
 /// <param name="IsKept">False when the picture is only shown, and has to be loaded again after a restart.</param>
-public sealed record FetchedCover(byte[]? Image, bool IsKept);
+public sealed record FetchedCover(byte[]? Image, bool IsKept, CoverAnswer Answer);
 
 /// <summary>One cover for all folders that hold the title.</summary>
 /// <param name="Stored">The kept copy, when only the folders lack it.</param>
@@ -51,7 +51,7 @@ public sealed class CoverService(string dataFolder, ILookupSource lookups, TimeP
 
     private readonly CoverStore _store = new(Path.Combine(dataFolder, "library.db"), time);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
-    private readonly ConcurrentDictionary<string, Task<(FoundCover Found, bool IsKept)>> _running = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Task<(FoundCover Found, bool IsKept, DateTimeOffset SavedAt)>> _running = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, DateTimeOffset> _failed = new(StringComparer.Ordinal);
 
     // What could be kept nowhere is at least not loaded again while MoLiM runs.
@@ -85,19 +85,32 @@ public sealed class CoverService(string dataFolder, ILookupSource lookups, TimeP
     public bool ShouldFetch(string imdbId, KnownCover known) =>
         known.IsDue && !(_failed.TryGetValue(imdbId, out var failed) && _time.GetUtcNow() - failed < RetryAfter);
 
+    /// <summary>Lets TMDb be asked again at once, because the user wants it.</summary>
+    public void ForgetFailures() => _failed.Clear();
+
     private bool IsDue(bool hasImage, DateTimeOffset savedAt, TimeSpan renewAfter) => _time.GetUtcNow() - savedAt > (hasImage ? renewAfter : AskAgainAfter);
 
     /// <summary>Gets one cover and keeps it. A title that is asked for twice at the same time is looked up once.</summary>
     public async Task<FetchedCover> FetchAsync(string imdbId, bool isSeries, CoverPlace? place)
     {
-        var mine = new TaskCompletionSource<(FoundCover, bool)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var mine = new TaskCompletionSource<(FoundCover, bool, DateTimeOffset)>(TaskCreationOptions.RunContinuationsAsynchronously);
         var running = _running.GetOrAdd(imdbId, mine.Task);
         if (running == mine.Task)
         {
-            (FoundCover, bool) got = (new(CoverAnswer.Failed), false);
+            var now = _time.GetUtcNow();
+            (FoundCover, bool, DateTimeOffset) got = (new(CoverAnswer.Failed), false, now);
             try
             {
-                got = await GetAsync(imdbId, isSeries, default).ConfigureAwait(false);
+                // The list, the thumbnails and the details may all want it, one just after the other.
+                if (Try(() => _store.Read(imdbId)) is { Image: not null } stored && !IsDue(true, stored.SavedAt, RenewAfter))
+                {
+                    got = (new(CoverAnswer.Found, stored.Image, stored.Address), true, stored.SavedAt);
+                }
+                else
+                {
+                    var (answer, isSaved) = await GetAsync(imdbId, isSeries, default).ConfigureAwait(false);
+                    got = (answer, isSaved, now);
+                }
             }
             finally
             {
@@ -105,13 +118,13 @@ public sealed class CoverService(string dataFolder, ILookupSource lookups, TimeP
                 mine.SetResult(got);
             }
         }
-        var (found, isKept) = await running.ConfigureAwait(false);
+        var (found, isKept, savedAt) = await running.ConfigureAwait(false);
         if (found.Image is not { } image)
-            return new(null, true);
-        isKept |= place is not null && await Task.Run(() => SaveInFolder(place, imdbId, image, _time.GetUtcNow())).ConfigureAwait(false) == CoverFileResult.Saved;
+            return new(null, true, found.Answer);
+        isKept |= place is not null && await Task.Run(() => SaveInFolder(place, imdbId, image, savedAt)).ConfigureAwait(false) == CoverFileResult.Saved;
         if (!isKept && _unkept.Count < MostUnkept)
             _unkept[imdbId] = image;
-        return new(image, isKept);
+        return new(image, isKept, CoverAnswer.Found);
     }
 
     /// <returns>Whether the picture is in the database.</returns>

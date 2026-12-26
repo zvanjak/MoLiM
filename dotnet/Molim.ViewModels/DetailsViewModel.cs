@@ -29,6 +29,12 @@ public sealed record DetailsViewModel
 
     public bool IsSeries { get; init; }
 
+    // For the thumbnail; null and empty when unknown.
+    public string Genres { get; init; } = "";
+    public long? Year { get; init; }
+    public long? Runtime { get; init; }
+    public double? Rating { get; init; }
+
     public string? Plot { get; init; }
     public IReadOnlyList<Fact> Facts { get; init; } = [];
     public IReadOnlyList<SeasonRow> Seasons { get; init; } = [];
@@ -76,7 +82,7 @@ public sealed record DetailsViewModel
         string?[] subtitle = [Number(title.Year), title.SeasonCount is { } n ? $"{Number(n)} seasons" : null, title.Runtime is { } r ? $"{Number(r)} min" : null];
         Fact[] facts =
         [
-            new("Rating", title.Rating is { } rating ? $"{Rating(rating)}{(title.Votes is { } votes ? $"  ({votes.ToString("N0", CultureInfo.CurrentCulture)} votes)" : "")}" : ""),
+            new("Rating", title.Rating is { } rating ? $"{RatingText(rating)}{(title.Votes is { } votes ? $"  ({votes.ToString("N0", CultureInfo.CurrentCulture)} votes)" : "")}" : ""),
             new("Genres", string.Join(", ", title.Genres)), new("Directors", People("director")), new("Writers", People("writer")), new("Cast", People("actor")),
             new("Original title", title.ImdbName == title.Name ? "" : title.ImdbName ?? ""), new("Released", title.ReleaseDateText ?? ""),
             new("Countries", title.Countries ?? ""), new("Languages", title.Languages ?? ""), new("IMDb id", title.ImdbId ?? ""),
@@ -87,15 +93,19 @@ public sealed record DetailsViewModel
             HasCover = true,
             ImdbId = Core.Lookup.ImdbId.Normalize(title.ImdbId),
             IsSeries = title.Kind == TitleKind.Series,
+            Genres = string.Join(", ", title.Genres),
+            Year = title.Year,
+            Runtime = title.Runtime,
+            Rating = title.Rating,
             Subtitle = string.Join("  ·  ", subtitle.Where(s => !string.IsNullOrEmpty(s))),
             Plot = title.Plot,
             Facts = [.. facts.Where(f => f.Value.Length > 0)],
             Seasons = [.. title.Seasons.Select(s => new SeasonRow($"Season {Number(s.Number)}",
-                [.. s.Episodes.Select((e, i) => new EpisodeRow(Number(i + 1), e.Title ?? "", e.Rating is { } r ? Rating(r) : "", e.AirDate ?? e.AirDateText ?? ""))]))],
+                [.. s.Episodes.Select((e, i) => new EpisodeRow(Number(i + 1), e.Title ?? "", e.Rating is { } r ? RatingText(r) : "", e.AirDate ?? e.AirDateText ?? ""))]))],
         };
     }
 
     private static string Number(long? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "";
 
-    private static string Rating(double value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+    private static string RatingText(double value) => value.ToString("0.0", CultureInfo.InvariantCulture);
 }

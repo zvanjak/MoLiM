@@ -20,7 +20,7 @@ reference: folder names and text files must stay the same, byte for byte.
   can be tested.
 - `Molim.Desktop`: the window (WPF, Windows only), with LiMetA's colours.
 - `Molim.Screenshots`: opens the real window on a made-up library with made-up lookups and
-  saves the pictures in `docs/screenshots`.
+  saves the pictures in `docs/screenshots`. With `tiles` after the folder, only those of the thumbnail view.
 - `Molim.Core.Tests`: compares them with the files in `Golden/`, also under
   the Croatian and Turkish cultures. Needs no network and no API keys.
 - `golden/make_golden.py`, `make_lookup_golden.py`, `make_library_golden.py`,
@@ -76,6 +76,14 @@ do, and the other recent changes to choose from. It deletes a text file only if 
 as MoLiM wrote it, never overwrites anything, and changes nothing when something is in the
 way. Changes from before MoLiM had Undo get their old names back too, but keep their text
 files: the older logs do not say what was in them.
+
+"View" shows the folder as a list or as thumbnails; the window remembers which. A thumbnail has the cover, the genres, and
+the year, the length and the IMDb rating. They come from the text file, and from the name of the folder until that is read
+or when it lacks one; what is not known is left out. Without a cover the title stands in its place. The arrow keys, Enter,
+F2, Ctrl or Shift and a click, and the right-click menu work as in the list, which has the same titles in the same order.
+Only what is on the screen is made and read, and at most 200 pictures stay in memory. TMDb is asked for a missing cover only
+after its thumbnail was on the screen for a moment, for three at a time. After five failures in a row, or without a working
+key, MoLiM stops asking until Refresh or a new key.
 
 The details show the cover: `cover.jpg` in the title's folder, else the copy in the library database,
 else the one from TMDb (never from OMDb). What comes from TMDb is saved in both places, by Analyze,

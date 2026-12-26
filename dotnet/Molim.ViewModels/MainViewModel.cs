@@ -30,6 +30,9 @@ public sealed partial class MainViewModel : ObservableObject
     private CancellationTokenSource? _reading;
     private CancellationTokenSource? _readingDetails;
     private bool _starting = true;
+    private readonly TileLoader _tiles;
+    private string? _shownFolder;
+    private bool _isInDialog;
 
     public MainViewModel(
         string dataFolder, IDesktop desktop, ILookupSource lookups, TimeProvider? time = null, Func<string, CancellationToken, IReadOnlyList<LibraryItem>>? read = null)
@@ -39,15 +42,22 @@ public sealed partial class MainViewModel : ObservableObject
         _logFolder = Path.Combine(dataFolder, "logs");
         _covers = new CoverService(dataFolder, lookups, time);
         _read = read ?? LibraryContents.Read;
+        _tiles = new TileLoader(_covers, desktop.MakeThumbnail, problem => CoversNote = problem, () =>
+        {
+            if (!_saidNotKept)
+                (CoversNote, _saidNotKept) = (NotKept, true);
+        });
 
         Statistics = new StatisticsViewModel(dataFolder, desktop, () => [.. Sources?.Select(s => s.Path) ?? []], OpenTitleAsync, FixListedAsync, time);
 
         var settings = _settings.Load(out var problem);
         Problem = problem;
         IsDark = settings.DarkTheme;
+        View = settings.Thumbnails ? 1 : 0;
         Sources = [.. settings.Sources.Select(s => new SourceRow(s))];
         SelectedSource = Sources.FirstOrDefault(s => s.Path == settings.SelectedSource) ?? Sources.FirstOrDefault();
         _starting = false;
+        LoadTiles();
         _desktop.UseTheme(IsDark);
         ReadKeys();
         PendingChanges = ReadChangesAsync();
@@ -81,6 +91,7 @@ public sealed partial class MainViewModel : ObservableObject
             Screen = oldValue;
         else if (IsStatistics)
             _ = Statistics.ShowAsync();
+        LoadTiles();
     }
 
     /// <summary>Shows a title from the statistics in the Folders view.</summary>
@@ -209,7 +220,73 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (_starting)
             return;
-        Problem = _settings.Save(new AppSettings { Sources = [.. Sources.Select(s => s.Path)], SelectedSource = SelectedSource?.Path, DarkTheme = IsDark });
+        Problem = SaveSettings();
+    }
+
+    private string? SaveSettings() =>
+        _settings.Save(new AppSettings { Sources = [.. Sources.Select(s => s.Path)], SelectedSource = SelectedSource?.Path, DarkTheme = IsDark, Thumbnails = IsThumbnails });
+
+    // ----------------------------------------------------------------------- //
+    // The list or the thumbnails
+
+    public IReadOnlyList<string> Views { get; } = ["List", "Thumbnail"];
+
+    /// <summary>The place in <see cref="Views"/>. It is remembered.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsList), nameof(IsThumbnails))]
+    public partial int View { get; set; }
+
+    public bool IsList => View == 0;
+
+    public bool IsThumbnails => View == 1;
+
+    /// <summary>Why the thumbnails do not get their missing covers, or null. Said once.</summary>
+    [ObservableProperty]
+    public partial string? CoversNote { get; private set; }
+
+    internal TileLoader Tiles => _tiles;
+
+    partial void OnViewChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+        {
+            View = oldValue;
+            return;
+        }
+        if (_starting)
+            return;
+        CoversNote = null;
+        LoadTiles();
+        // What the window says already stays.
+        if (SaveSettings() is { } problem)
+            Problem = problem;
+    }
+
+    private void LoadTiles() => _tiles.SetActive(IsFolders && IsThumbnails && !_isInDialog);
+
+    /// <summary>The window tells which thumbnails are on the screen, and which come next.</summary>
+    public void ShowTiles(IReadOnlyList<ItemRow> visible, IReadOnlyList<ItemRow> ahead)
+    {
+        if (_shownFolder is { } folder)
+            _tiles.Show(folder, visible, ahead);
+    }
+
+    /// <summary>The window needs the pictures in another size.</summary>
+    public void RemakeThumbnails() => _tiles.Reload(_all);
+
+    /// <summary>Nothing reads the folders of the titles while a dialog may rename them.</summary>
+    private void InDialog(Action show)
+    {
+        _isInDialog = true;
+        LoadTiles();
+        try
+        {
+            show();
+        }
+        finally
+        {
+            _isInDialog = false;
+            LoadTiles();
+        }
     }
 
     // ----------------------------------------------------------------------- //
@@ -265,7 +342,9 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasSource))]
     private Task RefreshAsync()
     {
-        Done = null;
+        (Done, CoversNote) = (null, null);
+        _covers.ForgetFailures();
+        _tiles.Restart();
         return Pending = ReadAsync(SelectedItem?.Item.Name);
     }
 
@@ -275,9 +354,15 @@ public sealed partial class MainViewModel : ObservableObject
         _reading?.Cancel();
         if (Folder is not { } folder)
         {
-            (_all, IsReading) = ([], false);
+            (_all, IsReading, _shownFolder) = ([], false, null);
+            _tiles.Clear();
             Show(null);
             return;
+        }
+        if (folder != _shownFolder)
+        {
+            _tiles.Clear();
+            CoversNote = null;
         }
         using var reading = _reading = new CancellationTokenSource();
         IsReading = true;
@@ -297,7 +382,9 @@ public sealed partial class MainViewModel : ObservableObject
         if (_reading != reading)
             return; // Another folder was selected.
         (_reading, IsReading) = (null, false);
-        _all = rows;
+        if (folder == _shownFolder)
+            _tiles.Replace(_all, rows);
+        (_all, _shownFolder) = (rows, folder);
         Problem = problem;
         var untitled = rows.Count(r => r.IsUntitled);
         Status = problem is not null ? "" : string.Create(CultureInfo.CurrentCulture, $"{rows.Count(r => r.Item.State == ItemState.Titled):N0} with a title, {untitled:N0} without");
@@ -342,6 +429,9 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         (Details, Cover, CoverText, CoverNote) = (details, known.Image, "No cover", null);
         await FetchCoverAsync(details, known, place, reading);
+        // The thumbnail may have been given up before.
+        if (known.Image is null && value.Tile.HasNoPicture && _readingDetails == reading && Cover is not null)
+            _tiles.Reload([value]);
     }
 
     // ----------------------------------------------------------------------- //
@@ -361,7 +451,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     private bool _saidNotKept;
 
-    private static CoverPlace? PlaceOf(string folder, LibraryItem item) =>
+    private const string NotKept = "MoLiM could not keep this cover, so it will load it again after a restart. Its database, library.db, cannot be written.";
+
+    internal static CoverPlace? PlaceOf(string folder, LibraryItem item) =>
         item.State == ItemState.Titled && item.LooseFiles.Count == 0 ? new(folder, Path.Combine(folder, item.Name)) : null;
 
     /// <summary>Showing the selected title, with its cover; for tests and the screenshots.</summary>
@@ -391,7 +483,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         (Cover, CoverText) = (fetched.Image ?? Cover, "No cover");
         if (!fetched.IsKept && !_saidNotKept)
-            (CoverNote, _saidNotKept) = ("MoLiM could not keep this cover, so it will load it again after a restart. Its database, library.db, cannot be written.", true);
+            (CoverNote, _saidNotKept) = (NotKept, true);
     }
 
     // ----------------------------------------------------------------------- //
@@ -409,7 +501,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task AnalyzeAsync()
     {
         var analyze = new AnalyzeViewModel(Folder!, SelectedItem!.Item, _lookups, _logFolder, _time, _covers);
-        _desktop.ShowAnalyze(analyze);
+        InDialog(() => _desktop.ShowAnalyze(analyze));
         if (!analyze.IsApplied)
         {
             // Something may have been done all the same, when the drive went away.
@@ -492,8 +584,9 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task CoversAsync(string scopeText, Func<CancellationToken, UpdateRequest> scope)
     {
         var covers = new CoversViewModel(scopeText, scope, _covers);
-        _desktop.ShowCovers(covers);
+        InDialog(() => _desktop.ShowCovers(covers));
         await covers.Pending;
+        _tiles.Reload(_all);
         // The one that is shown may have its cover now.
         if (Details?.ImdbId is { } id && Cover is null && await Task.Run(() => _covers.Read(id, null)) is { Image: { } image } && Details?.ImdbId == id)
             Cover = image;
@@ -502,7 +595,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task UpdateAsync(UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope, bool isWholeDrive = false)
     {
         var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time, _covers) { Pace = Pace, IsWholeDrive = isWholeDrive };
-        _desktop.ShowUpdate(update);
+        InDialog(() => _desktop.ShowUpdate(update));
         if (!update.HasChanged)
         {
             await (PendingChanges = ReadChangesAsync());
@@ -539,7 +632,7 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task UndoAsync()
     {
         var undo = new UndoViewModel(_changes, LastChange!, _time, _covers.IsOurs);
-        _desktop.ShowUndo(undo);
+        InDialog(() => _desktop.ShowUndo(undo));
         await (PendingChanges = ReadChangesAsync());
         if (undo.UndoneRun is { } run)
         {
@@ -607,6 +700,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _desktop.ShowKeys(new KeysViewModel(_lookups.Keys!, _desktop));
         ReadKeys();
+        CoversNote = null;
+        _tiles.Restart();
+        _tiles.Reload(_all);
     }
 
     // ----------------------------------------------------------------------- //

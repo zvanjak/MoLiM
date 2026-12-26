@@ -44,6 +44,8 @@ internal sealed class DesktopServices(Window owner) : IDesktop
 
     public void UseTheme(bool dark) => Theme.Use(dark);
 
+    public object? MakeThumbnail(byte[] image) => Pictures.Thumbnail(image);
+
     public void ShowAnalyze(AnalyzeViewModel analyze) => new AnalyzeWindow { DataContext = analyze, Owner = Front }.ShowDialog();
 
     public void ShowUndo(UndoViewModel undo) => new UndoWindow { DataContext = undo, Owner = owner }.ShowDialog();
