@@ -154,12 +154,13 @@ public static class PlanApplier
                 moved = true;
             }
             if (folder.NewName is { } newName)
-                SaveAndRename(path, Path.Combine(root, newName), [.. folder.DataFiles.Select(f => new FileChange(f.Name, f.Text))], log);
+                SaveAndRename(path, Path.Combine(root, newName), [.. folder.DataFiles.Select(f => new FileChange(f.Name, f.Text, f.OldSha256 is null ? null : f.Name, f.OldSha256))], log);
             return new(folder, ApplyOutcome.Done);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new(folder, ApplyOutcome.Failed, moved ? $"the files were moved into '{folder.Name}', but it was not renamed: {e.Message}" : e.Message);
+            return new(folder, ApplyOutcome.Failed, moved ? $"the files were moved into '{folder.Name}', but it was not renamed: {e.Message}"
+                : UsedFile(path) is { } used ? $"a file is in use: {used}. Close the program that has it open, and try again" : e.Message);
         }
     }
 

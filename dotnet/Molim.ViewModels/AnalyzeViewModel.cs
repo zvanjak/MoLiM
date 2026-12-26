@@ -108,6 +108,18 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     [ObservableProperty]
     public partial string? NewName { get; private set; }
 
+    /// <summary>Text files that are there already get fresh data, so the question is another one.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ApplyText), nameof(StepsLabel), nameof(Question))]
+    public partial bool IsUpdate { get; private set; }
+
+    public string ApplyText => IsUpdate ? "_Update" : "_OK, rename it";
+    public string StepsLabel => IsUpdate ? "What Update will do" : "What OK will do";
+    public string Question => IsUpdate ? "The text file is there already. Nothing changes until you choose Update." : "Is this right? Nothing changes until you say OK.";
+
+    /// <summary>"Rating: 8.1 → 8.3", for a text file that is there already.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Differences { get; private set; } = [];
+
     /// <summary>What OK will do, one step a line.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<string> Steps { get; private set; } = [];
@@ -229,11 +241,21 @@ public sealed partial class AnalyzeViewModel : ObservableObject
                 Steps =
                 [
                     .. folder.LooseFiles.Count > 0 ? [$"Make the folder and move {Count(folder.LooseFiles.Count, "file")} into it: {string.Join(", ", folder.LooseFiles)}"] : Array.Empty<string>(),
-                    $"Write {string.Join(", ", folder.DataFiles.Select(f => f.Name))}",
+                    .. folder.Replaced.Count > 0 ? [$"Replace {string.Join(", ", folder.Replaced.Select(r => r.Name))} with the fresh data, and keep the old {(folder.Replaced.Count == 1 ? "one" : "ones")} for Undo"] : Array.Empty<string>(),
+                    .. folder.DataFiles.Any(f => f.OldSha256 is null) ? [$"Write {string.Join(", ", folder.DataFiles.Where(f => f.OldSha256 is null).Select(f => f.Name))}"] : Array.Empty<string>(),
                     folder.LooseFiles.Count > 0 ? "Give the folder the new name" : "Rename the folder",
                 ];
+                IsUpdate = folder.Replaced.Count > 0;
+                var old = folder.Replaced.Select(r => r.Old).FirstOrDefault(o => o is not null);
+                var seasons = folder.Replaced.Where(r => r.Name.StartsWith("Season ", StringComparison.OrdinalIgnoreCase)).Select(r => r.Name).ToList();
+                Differences = [.. old is null ? [] : Compare(old, analysis.Found!), .. seasons.Count > 0 ? [$"Other data about the episodes: {string.Join(", ", seasons)}"] : Array.Empty<string>()];
                 string[] notes =
                 [
+                    old?.ImdbId is { } oldId && ImdbId.Normalize(analysis.Found!.ImdbId) is { } newId && oldId != newId
+                        ? $"The text file in the folder is about another title: {oldId}, and this one is {newId}. Update only when you are sure that this is the right one." : "",
+                    .. folder.Replaced.SelectMany(r => r.Losses),
+                    old is { Added.Length: > 0 } ? "What somebody added at the end of the old text file is kept." : "",
+                    folder.OtherFiles.Count == 0 ? "" : $"{(folder.OtherFiles.Count == 1 ? "Another text file stays as it is" : "Other text files stay as they are")}: {string.Join(", ", folder.OtherFiles)}",
                     analysis.Found is { Rating: 0 } ? "There is no rating yet, so the name will have IMDB-0.0." : "",
                     failure is null ? "" : $"Something may be missing, because not every service answered: {_lookups.Redact(failure.Message)}",
                     folder.Message is null ? "" : $"Note: {folder.Message}.",
@@ -256,6 +278,22 @@ public sealed partial class AnalyzeViewModel : ObservableObject
                 Problem = $"This cannot be done: {folder.Message}.";
                 break;
         }
+    }
+
+    private static IReadOnlyList<string> Compare(TitleText old, TitleData found)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var lines = new List<string>();
+        void Add(string what, string? before, string? after)
+        {
+            if (before != after)
+                lines.Add($"{what}: {before ?? "none"} → {after ?? "none"}");
+        }
+        Add("Rating", old.Rating?.ToString("0.0", CultureInfo.InvariantCulture), found.Rating > 0 ? found.Rating.ToString("0.0", CultureInfo.InvariantCulture) : null);
+        Add("Votes", old.Votes?.ToString("N0", culture), found.Votes > 0 ? ((long)found.Votes).ToString("N0", culture) : null);
+        Add("IMDb id", old.ImdbId, ImdbId.Normalize(found.ImdbId));
+        lines.Add($"Saved on: {old.SavedOn?.ToString("d", culture) ?? "unknown"} → today");
+        return lines;
     }
 
     /// <summary>For a folder that has a title already.</summary>
@@ -291,7 +329,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         HasResult = false;
         (Problem, Note, Plot, NewName, Poster) = (null, null, null, null, null);
         (FoundTitle, FoundSummary, Progress) = ("", "", "");
-        (Facts, Steps) = ([], []);
+        (Facts, Steps, Differences, IsUpdate) = ([], [], [], false);
     }
 
     [RelayCommand(CanExecute = nameof(IsLookingUp))]
@@ -306,7 +344,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
         var apply = _apply!;
         _stop?.Cancel();
         IsApplying = true;
-        (Problem, Progress) = (null, "Renaming…");
+        (Problem, Progress) = (null, IsUpdate ? "Updating…" : "Renaming…");
         try
         {
             var log = Path.Combine(_logFolder, _logName(_time.GetLocalNow()));

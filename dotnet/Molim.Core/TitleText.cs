@@ -138,6 +138,9 @@ internal sealed partial class TitleText
         return _fields.Keys.FirstOrDefault(l => this[l].Length > 0 && other[l].Length == 0)?.TrimEnd(':');
     }
 
+    /// <summary>The file of a season starts with its number.</summary>
+    public static bool IsSeason(string text) => text.StartsWith("SeasonID:", StringComparison.Ordinal);
+
     /// <summary>Why the file of a season is better than the new data, or null.</summary>
     public static string? WhyKeepSeason(string oldText, SeasonData season)
     {

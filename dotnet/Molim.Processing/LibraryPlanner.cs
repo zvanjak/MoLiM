@@ -170,7 +170,7 @@ public sealed class LibraryPlanner(ITitleLookup lookup, TimeProvider? time = nul
                 foreach (var file in dataFiles)
                 {
                     TitleFiles.Encode(file.Text);
-                    if (item.LooseFiles.Contains(file.Name, LibraryFolder.Names) || LibraryFolder.Exists(Path.Combine(path, file.Name)))
+                    if (item.LooseFiles.Contains(file.Name, LibraryFolder.Names) || (corrected is null && LibraryFolder.Exists(Path.Combine(path, file.Name))))
                         return Blocked($"the folder already has a file '{file.Name}', which would be overwritten");
                 }
                 if (dataFiles.DistinctBy(f => f.Name, LibraryFolder.Names).Count() < dataFiles.Count)
@@ -180,10 +180,19 @@ public sealed class LibraryPlanner(ITitleLookup lookup, TimeProvider? time = nul
                 if (!taken.Add(cleanName))
                     return Blocked($"there is or will be another folder '{cleanName}'");
 
+                var longest = dataFiles.Max(f => f.Name.Length);
+                if (corrected is not null && !loose)
+                {
+                    // Somebody looks at this one title, and can decide about the files that are there.
+                    (var problem, item, dataFiles) = ReplaceOld(item, path, found, dataFiles, today);
+                    if (problem is not null)
+                        return Blocked(problem);
+                }
+
                 var notes = new List<string>();
                 if (cleanName != WindowsNames.TrimEnd(newName))
                     notes.Add("characters that Windows forbids in names were replaced");
-                if (Path.Combine(root, cleanName).Length + 1 + dataFiles.Max(f => f.Name.Length) > LongestUsualPath)
+                if (Path.Combine(root, cleanName).Length + 1 + longest > LongestUsualPath)
                     notes.Add("the path will be longer than 260 characters, which some programs cannot open");
                 return item with
                 {
@@ -204,5 +213,71 @@ public sealed class LibraryPlanner(ITitleLookup lookup, TimeProvider? time = nul
                 return item with { Status = PlanStatus.Blocked, LooseFiles = [], Message = $"cannot be read: {e.Message}" };
             }
         }
+    }
+
+    /// <summary>Makes the new text files replace those of MoLiM that are in the folder.</summary>
+    /// <returns>A problem when one of them is not from MoLiM or cannot be replaced.</returns>
+    private static (string? Problem, PlannedFolder Item, List<DataFile> Files) ReplaceOld(PlannedFolder item, string path, TitleData found, List<DataFile> files, DateOnly today)
+    {
+        var there = LibraryFolder.Entries(path).ToDictionary(e => e.Name, LibraryFolder.Names);
+        var (result, replaced) = (new List<DataFile>(), new List<ReplacedFile>());
+        for (var i = 0; i < files.Count; i++)
+        {
+            var (file, isSeason) = (files[i], i > 0);
+            if (!there.TryGetValue(file.Name, out var entry))
+            {
+                result.Add(file);
+                continue;
+            }
+            // As the disk writes it: another case is no other file.
+            var name = entry.Name;
+            if (entry is not FileInfo)
+                return Refuse($"there is a folder '{name}' in the place of the text file");
+            var bytes = File.ReadAllBytes(entry.FullName);
+            var text = TitleFiles.Decode(bytes) is { } decoded && !decoded.Contains('\0') ? decoded : null;
+            if (text is null || (bytes.Length > 0 && !(isSeason ? TitleText.IsSeason(text) : TitleText.Parse(text).IsTitle)))
+                return Refuse($"the folder already has a file '{name}', which is not from MoLiM and would be overwritten");
+            if (entry.Attributes.HasFlag(FileAttributes.ReadOnly))
+                return Refuse($"the text file '{name}' is read-only, so it cannot be replaced. Change that in its properties, and look again");
+
+            var losses = new List<string>();
+            var newText = file.Text;
+            TitleText? old = null;
+            if (isSeason)
+            {
+                if (text == newText)
+                    continue; // It has this data already.
+                if (bytes.Length > 0 && TitleText.WhyKeepSeason(text, ((SeriesData)found).Seasons[i - 1]) is { } why)
+                    losses.Add($"{name} will lose something: {why}.");
+            }
+            else if (bytes.Length > 0)
+            {
+                old = TitleText.Parse(text);
+                if (IsSame(old, found))
+                {
+                    // What the services do not know any more, but the old file does.
+                    old.FillGaps(found);
+                    newText = found is SeriesData series ? TitleFiles.ForSeries(series, today)[0].Text : TitleFiles.ForMovie((MovieData)found, today).Text;
+                    if (old.LostIn(newText) is { } lost)
+                        losses.Add($"{name} has a value for \"{lost}\", and the new data has none.");
+                }
+                if (old.Unknown is { } unknown)
+                    losses.Add($"{name} has a line that is not from MoLiM and will be lost: \"{(unknown.Length > 80 ? unknown[..80] + "…" : unknown)}\"");
+                newText = old.WithAdded(newText);
+                TitleFiles.Encode(newText);
+                if (text == newText)
+                    continue;
+            }
+            result.Add(new(name, newText) { OldSha256 = ChangeLog.HashOf(bytes) });
+            replaced.Add(new(name, old, losses));
+        }
+        var known = files.Select(f => f.Name).ToHashSet(LibraryFolder.Names);
+        return (null, item with { Replaced = replaced, OtherFiles = [.. there.Values.Where(e => e is FileInfo && IsDataFile(e.Name) && !known.Contains(e.Name)).Select(e => e.Name)] }, result);
+
+        (string?, PlannedFolder, List<DataFile>) Refuse(string problem) => (problem, item, files);
+        static bool IsSame(TitleText old, TitleData found) => old.ImdbId is not { } id || ImdbId.Normalize(found.ImdbId) is not { } now || id == now;
+        static bool IsDataFile(string name) => name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+            && (name.StartsWith("Film data - ", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Series data - ", StringComparison.OrdinalIgnoreCase)
+                || (name.StartsWith("Season ", StringComparison.OrdinalIgnoreCase) && name[7..^4].All(char.IsAsciiDigit)));
     }
 }

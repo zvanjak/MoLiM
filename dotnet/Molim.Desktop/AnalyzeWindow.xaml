@@ -27,8 +27,8 @@
             <TextBox x:Name="YearBox" Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" IsEnabled="{Binding IsMovie}" />
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom" Height="29" Margin="0,0,14,0">
-            <RadioButton Content="_Movie" IsChecked="{Binding IsMovie}" GroupName="Kind" VerticalAlignment="Center" Margin="0,0,12,0" />
-            <RadioButton Content="_Series" IsChecked="{Binding IsSeries}" GroupName="Kind" VerticalAlignment="Center" />
+            <RadioButton Content="_Movie" IsChecked="{Binding IsMovie}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <RadioButton Content="_Series" IsChecked="{Binding IsSeries}" VerticalAlignment="Center" />
           </StackPanel>
           <Button Grid.Column="3" Content="_Look again" Command="{Binding LookUpCommand}" IsDefault="True" VerticalAlignment="Bottom" ToolTip="Look up what the fields say now (Enter)" />
         </Grid>
@@ -40,10 +40,10 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button x:Name="CancelButton" Content="Cancel" Command="{Binding CloseCommand}" IsCancel="True" MinWidth="90" Margin="0,0,10,0" />
-          <Button Content="_OK, rename it" Command="{Binding ApplyCommand}" Style="{StaticResource AccentButton}" MinWidth="120" />
+          <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource AccentButton}" MinWidth="120" />
         </StackPanel>
         <Grid VerticalAlignment="Center" Margin="0,0,12,0">
-          <TextBlock Text="Is this right? Nothing changes until you say OK." TextWrapping="Wrap" Visibility="{Binding HasResult, Converter={StaticResource Show}}">
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" Visibility="{Binding HasResult, Converter={StaticResource Show}}">
             <TextBlock.Style>
               <Style TargetType="TextBlock">
                 <Style.Triggers>
@@ -53,7 +53,7 @@
               </Style>
             </TextBlock.Style>
           </TextBlock>
-          <TextBlock Text="You changed the fields. Look again before you say OK." TextWrapping="Wrap" Foreground="{DynamicResource WarnInkBrush}" Visibility="{Binding IsStale, Converter={StaticResource Show}}" />
+          <TextBlock Text="You changed the fields. Look again first." TextWrapping="Wrap" Foreground="{DynamicResource WarnInkBrush}" Visibility="{Binding IsStale, Converter={StaticResource Show}}" />
         </Grid>
       </DockPanel>
     </Border>
@@ -98,7 +98,15 @@
             <StackPanel>
               <TextBlock Text="New name" Style="{StaticResource FieldLabel}" Margin="0,0,0,1" />
               <TextBox Text="{Binding NewName, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" FontWeight="SemiBold" />
-              <TextBlock Text="What OK will do" Style="{StaticResource FieldLabel}" Margin="0,12,0,1" />
+              <StackPanel Visibility="{Binding IsUpdate, Converter={StaticResource Show}}" Margin="0,12,0,0">
+                <TextBlock Text="New in the text file" Style="{StaticResource FieldLabel}" Margin="0,0,0,1" />
+                <ItemsControl x:Name="DifferenceList" ItemsSource="{Binding Differences}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock Text="{Binding StepsLabel}" Style="{StaticResource FieldLabel}" Margin="0,12,0,1" />
               <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>

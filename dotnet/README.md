@@ -65,6 +65,12 @@ or a double-click): it looks the title up, shows what it found with the new name
 Only OK changes anything, and only that one title. A wrong match can be corrected there:
 change the title or the year, or switch between movie and series, and look again.
 
+When the folder already has MoLiM's text file, the button is Update: it replaces that file (for
+a series also the files of its seasons) with the fresh data and gives the folder its name. The
+window shows what differs from the old file, and warns when that is about another title or has
+lines that would be lost. Undo brings the old files back exactly. A file that is not from MoLiM
+is never replaced, and plans for many titles still only report such folders.
+
 Undo (Ctrl+Z) puts the last change back, also after a restart: it first shows what it will
 do, and the other recent changes to choose from. It deletes a text file only if it is still
 as MoLiM wrote it, never overwrites anything, and changes nothing when something is in the

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Molim.Core;
 
 namespace Molim.Processing;
 
@@ -24,7 +25,20 @@ public enum PlanStatus
 }
 
 /// <summary>A text file to write into a title's folder, with its line endings.</summary>
-public sealed record DataFile(string Name, string Text);
+public sealed record DataFile(string Name, string Text)
+{
+    /// <summary>
+    /// The hash of the file with this name that it replaces; null for a new one. Only for one title that somebody looks at,
+    /// and therefore never in a saved plan.
+    /// </summary>
+    [JsonIgnore]
+    public string? OldSha256 { get; init; }
+}
+
+/// <summary>A text file of MoLiM in the folder that gets fresh data.</summary>
+/// <param name="Old">What it says now; null for the file of a season.</param>
+/// <param name="Losses">What the new one will not have.</param>
+internal sealed record ReplacedFile(string Name, TitleText? Old, IReadOnlyList<string> Losses);
 
 /// <summary>What will happen to one folder of the library.</summary>
 public sealed record PlannedFolder
@@ -41,6 +55,13 @@ public sealed record PlannedFolder
     public string? NewName { get; init; }
 
     public IReadOnlyList<DataFile> DataFiles { get; init; } = [];
+
+    [JsonIgnore]
+    internal IReadOnlyList<ReplacedFile> Replaced { get; init; } = [];
+
+    /// <summary>Other text files with the data of a title, which stay.</summary>
+    [JsonIgnore]
+    internal IReadOnlyList<string> OtherFiles { get; init; } = [];
 
     /// <summary>Why the folder is not renamed, or something worth knowing about a rename.</summary>
     public string? Message { get; init; }

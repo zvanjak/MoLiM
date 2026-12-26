@@ -2,6 +2,13 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
+## 1.0.2 - 2026-12-26
+
+- When the folder already has MoLiM's text file, Analyze offers Update: it replaces the file with the fresh data and gives
+  the folder its name. Before, it only complained that the file is there. The window shows what is different from the old
+  file and warns when that is about another title. Undo brings the old file back exactly.
+- Analyze always shows whether it looks for a movie or a series. The mark could be missing the second time it was opened.
+
 ## 1.0.1 - 2026-12-26
 
 - A whole drive, a mapped network drive or a network share now works like any other source: Analyze, Undo and Update

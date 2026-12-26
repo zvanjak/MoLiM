@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -160,6 +161,40 @@ internal static class Program
             Expect(main.SelectedItem?.Title == "Zvjezdani brod" && main.SelectedItem.Kind == "Movie", "after-ok", "the renamed title is not selected");
             Save(window, "after-ok-" + theme);
             await main.PendingChanges;
+
+            // A folder that has its text file already, from another version of the data and with a line of somebody.
+            var there = Path.Combine(films, "Prozor.na.istok.1991.DVDRip");
+            var older = MadeUp.Movie("Prozor na istok", 1991, 7.4, "Drama, ", "Ana Primjer");
+            older.Votes = 41_020;
+            TitleFiles.WriteMovie(older, films, Path.GetFileName(there), new DateOnly(2024, 3, 9));
+            desktop.Show = async dialog =>
+            {
+                await Settle(700);
+                var analyze = (AnalyzeViewModel)dialog.DataContext;
+                Expect(analyze is { IsUpdate: true, Problem: null }, "update", "there is no Update");
+                Expect(FindAll<RadioButton>(dialog).Count(b => b.IsChecked == true) == 1, "update", $"neither movie nor series is marked: {string.Join(" ", FindAll<RadioButton>(dialog).Select(b => $"{b.Content}={b.IsChecked} {BindingOperations.GetBindingExpression(b, RadioButton.IsCheckedProperty)?.Status}"))} series={analyze.IsSeries}");
+                Expect(!FindAll<Button>(dialog).Single(b => b.Content is "_Update").IsDefault, "update", "Update is the default button");
+                Save(dialog, "analyze-update-" + theme);
+                Find<ScrollViewer>(dialog)!.ScrollToEnd();
+                await Settle();
+                Save(dialog, "analyze-update-end-" + theme);
+                older.ImdbId = "tt0000009";
+                TitleFiles.WriteMovie(older, films, Path.GetFileName(there), new DateOnly(2024, 3, 9));
+                File.WriteAllText(Path.Combine(there, "Film data - Prozor (1990).txt"), "made up");
+                await analyze.LookUpCommand.ExecuteAsync(null);
+                Find<ScrollViewer>(dialog)!.ScrollToTop();
+                await Settle();
+                Save(dialog, "analyze-update-other-" + theme);
+                dialog.Close();
+            };
+            desktop.Closed = new();
+            var selected = main.SelectedItem;
+            main.SelectedItem = main.Items.First(r => r.Item.Name == Path.GetFileName(there));
+            Press(list, Key.Enter);
+            await desktop.Closed.Task;
+            main.SelectedItem = selected;
+            foreach (var text in Directory.GetFiles(there, "*.txt"))
+                File.Delete(text);
 
             // Undo: a video that is open stands in the way, and then it does not.
             var video = Directory.GetFiles(Path.Combine(films, main.SelectedItem!.Item.Name), "*.mkv")[0];
@@ -466,6 +501,10 @@ internal static class Program
         return null;
     }
 
+    private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject =>
+        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent)).Select(i => VisualTreeHelper.GetChild(parent, i))
+            .SelectMany(c => c is T found ? FindAll<T>(c).Prepend(found) : FindAll<T>(c));
+
     private static int Rows(DependencyObject parent) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent))
         .Select(i => VisualTreeHelper.GetChild(parent, i)).Sum(c => c is DataGridRow ? 1 : Rows(c));
 
@@ -473,7 +512,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.1", IsDark = dark, Pace = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.2", IsDark = dark, Pace = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);
@@ -524,7 +563,7 @@ internal static class Program
     private sealed class HiddenDesktop : IDesktop
     {
         public Func<AnalyzeWindow, Task> Show { get; set; } = _ => Task.CompletedTask;
-        public TaskCompletionSource Closed { get; } = new();
+        public TaskCompletionSource Closed { get; set; } = new();
 
         public string? PickFolder(string title) => null;
         public string? Saved { get; set; }
