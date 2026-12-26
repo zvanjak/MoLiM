@@ -15,7 +15,7 @@ public sealed class KeysTests : IDisposable
     private Protector _protector = new(1);
     private FakeHttp _http = new(_ => FakeHttp.Json("{}"));
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => TestFolder.Delete(_root);
 
     /// <summary>Turns the bytes round, and refuses those of another "user".</summary>
     private sealed class Protector(byte user) : IProtector

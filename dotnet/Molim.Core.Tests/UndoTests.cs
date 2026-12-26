@@ -19,7 +19,7 @@ public sealed class UndoTests : IDisposable
 
     public UndoTests() => Directory.CreateDirectory(Films);
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => TestFolder.Delete(_root);
 
     private string Put(string path, string text = "video")
     {

@@ -160,11 +160,28 @@ public sealed class CoverStore(string path, TimeProvider? time = null)
         return (long)command.ExecuteScalar()! > 0;
     }
 
-    private List<T> Query<T>(string table, string sql, Func<SqliteDataReader, T> read, params (string Name, object Value)[] values) => Guard<List<T>>(() =>
+    private List<T> Query<T>(string table, string sql, Func<SqliteDataReader, T> read, params (string Name, object Value)[] values) 
+    {
+        // In turn with the saves of this program. A save can wait long for the library while the folders are read into it,
+        // and the window must not wait with it: reading beside it works too.
+        var isAlone = Writing.TryEnter(TimeSpan.FromMilliseconds(500));
+        try
+        {
+            return Guard(() => QueryNow(table, sql, read, values));
+        }
+        finally
+        {
+            if (isAlone)
+                Writing.Exit();
+        }
+    }
+
+    private List<T> QueryNow<T>(string table, string sql, Func<SqliteDataReader, T> read, (string Name, object Value)[] values)
     {
         if (!File.Exists(path))
             return [];
-        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, Mode = SqliteOpenMode.ReadOnly }.ToString());
+        // Not read-only: a reader that meets the journal of a save, or of a crash, must be able to deal with it.
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, Mode = SqliteOpenMode.ReadWrite }.ToString());
         connection.Open();
         // First, because a library that is just being made is still empty.
         if (!HasTable(connection, table))
@@ -179,7 +196,7 @@ public sealed class CoverStore(string path, TimeProvider? time = null)
         while (reader.Read())
             rows.Add(read(reader));
         return rows;
-    });
+    }
 
     private T Guard<T>(Func<T> run)
     {

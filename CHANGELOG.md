@@ -10,8 +10,8 @@ What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Des
 - Your own `cover.jpg` is shown and never changed. MoLiM replaces or removes only a file that it wrote and that nobody
   changed. Undo of Analyze removes it, and other renames take it along.
 - Analyze used to load the cover again every time. Now it uses the one that MoLiM has.
+- A cover that was looked at just while another one was saved could be loaded again. It no longer is.
 - When a cover cannot be kept, MoLiM says so once.
-
 - About… shows the logo of TMDB beside its notice, as TMDB asks.
 
 ## 1.0.3 - 2026-12-26

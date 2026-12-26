@@ -24,7 +24,7 @@ public sealed class UpdateTests : IDisposable
 
     public UpdateTests() => Directory.CreateDirectory(Films);
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => TestFolder.Delete(_root);
 
     // ----------------------------------------------------------------------- //
     // Made-up titles

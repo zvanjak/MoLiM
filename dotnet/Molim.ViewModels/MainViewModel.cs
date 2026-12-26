@@ -320,7 +320,9 @@ public sealed partial class MainViewModel : ObservableObject
             : "Everything here has a title.";
     }
 
-    async partial void OnSelectedItemChanged(ItemRow? value)
+    async partial void OnSelectedItemChanged(ItemRow? value) => await (PendingCover = ShowDetailsAsync(value));
+
+    private async Task ShowDetailsAsync(ItemRow? value)
     {
         _readingDetails?.Cancel();
         _readingDetails = null;
@@ -339,7 +341,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (_readingDetails != reading)
             return;
         (Details, Cover, CoverText, CoverNote) = (details, known.Image, "No cover", null);
-        await (PendingCover = FetchCoverAsync(details, known, place, reading));
+        await FetchCoverAsync(details, known, place, reading);
     }
 
     // ----------------------------------------------------------------------- //
@@ -362,7 +364,7 @@ public sealed partial class MainViewModel : ObservableObject
     private static CoverPlace? PlaceOf(string folder, LibraryItem item) =>
         item.State == ItemState.Titled && item.LooseFiles.Count == 0 ? new(folder, Path.Combine(folder, item.Name)) : null;
 
-    /// <summary>For tests and the screenshots.</summary>
+    /// <summary>Showing the selected title, with its cover; for tests and the screenshots.</summary>
     internal Task PendingCover { get; private set; } = Task.CompletedTask;
 
     /// <summary>Whoever goes quickly through the list does not want a request for each line.</summary>

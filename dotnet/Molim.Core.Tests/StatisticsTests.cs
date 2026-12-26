@@ -31,7 +31,7 @@ public sealed class StatisticsTests : IDisposable
     public void Dispose()
     {
         CultureInfo.CurrentCulture = _culture;
-        Directory.Delete(_root, recursive: true);
+        TestFolder.Delete(_root);
     }
 
     /// <returns>The title folder.</returns>

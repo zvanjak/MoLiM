@@ -22,7 +22,7 @@ public sealed class CoverTests : IDisposable
     private string Database => Path.Combine(Data, "library.db");
     private CoverStore Store => new(Database, _clock);
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => TestFolder.Delete(_root);
 
     private sealed class Clock : TimeProvider
     {
@@ -520,6 +520,20 @@ public sealed class CoverTests : IDisposable
         Assert.Equal(1L, Scalar("PRAGMA user_version"));
     }
 
+    [Fact]
+    public async Task A_cover_can_be_read_while_others_are_saved()
+    {
+        Store.Save("tt0000001", TitleKind.Movie, Picture(), Address);
+        var saving = Task.Run(() =>
+        {
+            for (var i = 0; i < 300; i++)
+                Store.Save($"tt{i % 7 + 2:0000000}", TitleKind.Movie, Picture(i), Address);
+        });
+        while (!saving.IsCompleted)
+            Assert.NotNull(Store.Read("tt0000001")?.Image);
+        await saving;
+    }
+
     private object? Scalar(string sql)
     {
         using var connection = new SqliteConnection($"Data Source={Database};Pooling=False;Mode=ReadOnly");
@@ -567,10 +581,8 @@ public sealed class CoverTests : IDisposable
     private static async Task SelectAsync(MainViewModel main, string title)
     {
         main.SelectedItem = main.Items.Single(i => i.Title == title);
-        for (var i = 0; i < 500 && main.Details?.Title != title; i++)
-            await Task.Delay(10);
-        Assert.Equal(title, main.Details?.Title);
         await main.PendingCover;
+        Assert.Equal(title, main.Details?.Title);
     }
 
     private string[] Snapshot() => [.. Directory.EnumerateFileSystemEntries(Films, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
