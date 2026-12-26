@@ -78,9 +78,17 @@ public sealed class LibraryStore : IDisposable
     {
         if (Number("SELECT count(*) FROM sqlite_master") == 0)
         {
+            // Alone, because a cover can be saved while the folders are read for the first time.
+            Run("BEGIN IMMEDIATE");
+            if (Number("SELECT count(*) FROM sqlite_master") > 0)
+            {
+                Run("ROLLBACK");
+                CheckVersion(Connection, path);
+                return;
+            }
             using var schema = new StreamReader(typeof(LibraryStore).Assembly.GetManifestResourceStream("schema.sql")!);
             // The database keeps this text; with \n it is the same as from the Python version.
-            Run($"BEGIN;\n{schema.ReadToEnd().Replace("\r\n", "\n")}\nCOMMIT;");
+            Run($"{schema.ReadToEnd().Replace("\r\n", "\n")}\nCOMMIT;");
             return;
         }
         CheckVersion(Connection, path);

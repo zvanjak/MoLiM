@@ -38,7 +38,6 @@ internal sealed class ImageConverter : IValueConverter
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 400;
             image.StreamSource = new MemoryStream(bytes);
             image.EndInit();
             image.Freeze();

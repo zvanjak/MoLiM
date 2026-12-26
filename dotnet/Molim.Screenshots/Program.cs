@@ -105,7 +105,35 @@ internal static class Program
             await main.Pending;
             main.SelectedItem = main.Items.First(r => r.Title == "Šuma u snijegu");
             await Settle();
+            await main.PendingCover;
+            await Settle();
+            Expect(window.FindName("CoverImage") is Image { Source: not null }, "cover", "there is no cover");
             Save(window, "main-" + theme);
+            // Without a network, one from the database and one that is not there.
+            main.SelectedSource = main.Sources[1];
+            await main.Pending;
+            lookups.Offline = true;
+            var post = Path.Combine(root, "Series", main.Items.First(r => r.Kind == "Series").Item.Name);
+            var seriesFile = Directory.GetFiles(post, "Series data*")[0];
+            var was = File.ReadAllText(seriesFile);
+            File.WriteAllText(seriesFile, was.Replace("tt0000200", "tt0000077"));
+            main.SelectedItem = main.Items.First(r => r.Kind == "Series");
+            await Settle();
+            await main.PendingCover;
+            await Settle();
+            Expect(main.Cover is null && main.CoverText == "No cover", "no cover", "a cover came from nowhere");
+            Save(window, "no-cover-" + theme);
+            File.WriteAllText(seriesFile, was);
+            lookups.Offline = false;
+            main.SelectedSource = main.Sources[0];
+            await main.Pending;
+            var about = new AboutWindow { DataContext = main, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false };
+            about.Show();
+            await Settle();
+            Save(about, "about-" + theme);
+            about.Close();
+            main.SelectedItem = main.Items.First(r => r.Title == "Šuma u snijegu");
+            await Settle();
 
             var list = (DataGrid)window.FindName("ItemList");
             main.SelectedItem = main.Items.First(r => r.Title.StartsWith("Zvjezdani", StringComparison.Ordinal));
@@ -307,6 +335,31 @@ internal static class Program
         Expect(menu.Items.OfType<MenuItem>().All(i => i.IsEnabled), "update menu", "a command is not enabled");
         Save(window, "update-menu-" + theme, menu, button.TransformToAncestor(window).Transform(new Point(0, button.ActualHeight)));
         menu.IsOpen = false;
+
+        lookups.CoversLeft = 5;
+        desktop.Covers = async dialog =>
+        {
+            var covers = (CoversViewModel)dialog.DataContext;
+            await Settle(500);
+            Save(dialog, "covers-running-" + theme);
+            covers.CancelCommand.Execute(null);
+            await covers.Pending;
+            await Settle();
+            if (!dark)
+                Save(dialog, "covers-stopped-light");
+            covers.CloseCommand.Execute(null);
+        };
+        await main.FolderCoversCommand.ExecuteAsync(null);
+        lookups.CoversLeft = int.MaxValue;
+        desktop.Covers = async dialog =>
+        {
+            var covers = (CoversViewModel)dialog.DataContext;
+            await covers.Pending;
+            await Settle();
+            Save(dialog, "covers-done-" + theme);
+            covers.CloseCommand.Execute(null);
+        };
+        await main.FolderCoversCommand.ExecuteAsync(null);
 
         desktop.Update = async dialog =>
         {
@@ -512,7 +565,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.2", IsDark = dark, Pace = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.3", IsDark = dark, Pace = TimeSpan.Zero, CoverDelay = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);
@@ -584,6 +637,10 @@ internal static class Program
         public Func<UndoWindow, Task> Undo { get; set; } = _ => Task.CompletedTask;
 
         public void ShowUndo(UndoViewModel undo) => ShowHidden(new UndoWindow { DataContext = undo }, Undo, () => undo.Problem);
+
+        public Func<CoversWindow, Task> Covers { get; set; } = _ => Task.CompletedTask;
+
+        public void ShowCovers(CoversViewModel covers) => ShowHidden(new CoversWindow { DataContext = covers }, Covers, () => covers.Problem);
 
         public void ShowAnalyze(AnalyzeViewModel analyze)
         {

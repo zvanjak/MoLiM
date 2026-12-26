@@ -71,6 +71,22 @@ WHERE b.kind = 'gross_worldwide'
 ORDER BY b.amount DESC;
 ```
 
+## Covers
+
+MoLiM's window adds one table that is not in `schema.sql`. The Python version does not use it and does not
+mind it, so the schema version stays 1. It is made with the first cover; a library that already has titles is
+copied to `backups/library.before-covers-<time>.db` first. An import never touches it.
+
+| `covers` | |
+|---|---|
+| `imdb_id` | the key, `tt` and digits; the title may not be in the library (yet) |
+| `kind` | `movie` or `series` |
+| `image` | the JPEG or PNG file, 342 pixels wide; `NULL` when TMDb had none |
+| `width`, `height`, `source_url` | of the picture |
+| `fetched_at` | UTC; the terms of TMDb allow 6 months, so older ones are deleted |
+
+A cover takes about 50 KB, so 1,000 titles take about 50 MB.
+
 ## Limits that come from the text files
 
 - People are stored by name only, so two people with the same name become one.

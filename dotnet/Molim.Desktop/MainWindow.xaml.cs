@@ -126,6 +126,8 @@ public partial class MainWindow : Window
 
     private void OnListSelection(object sender, SelectionChangedEventArgs e) => Main.SelectedItems = [.. ItemList.SelectedItems.OfType<ItemRow>()];
 
+    private void OnAbout(object sender, RoutedEventArgs e) => new AboutWindow { DataContext = Main, Owner = this }.ShowDialog();
+
     private void OnUpdateMenu(object sender, RoutedEventArgs e)
     {
         var menu = UpdateButton.ContextMenu!;

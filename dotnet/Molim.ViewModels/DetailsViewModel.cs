@@ -21,6 +21,14 @@ public sealed record DetailsViewModel
     /// <summary>Why there is not more to show.</summary>
     public string? Message { get; init; }
 
+    /// <summary>It has a name from MoLiM, so there is a place for its cover.</summary>
+    public bool HasCover { get; init; }
+
+    /// <summary>For the cover; null when unknown.</summary>
+    public string? ImdbId { get; init; }
+
+    public bool IsSeries { get; init; }
+
     public string? Plot { get; init; }
     public IReadOnlyList<Fact> Facts { get; init; } = [];
     public IReadOnlyList<SeasonRow> Seasons { get; init; } = [];
@@ -46,6 +54,7 @@ public sealed record DetailsViewModel
                 return plain with { Subtitle = "In the way", Message = new ItemRow(item).WhyNoAnalyze };
         }
 
+        plain = plain with { HasCover = true };
         try
         {
             var folder = new DirectoryInfo(Path.Combine(source, item.Name));
@@ -75,6 +84,9 @@ public sealed record DetailsViewModel
         return new()
         {
             Title = title.Name,
+            HasCover = true,
+            ImdbId = Core.Lookup.ImdbId.Normalize(title.ImdbId),
+            IsSeries = title.Kind == TitleKind.Series,
             Subtitle = string.Join("  ·  ", subtitle.Where(s => !string.IsNullOrEmpty(s))),
             Plot = title.Plot,
             Facts = [.. facts.Where(f => f.Value.Length > 0)],

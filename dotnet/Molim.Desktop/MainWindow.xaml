@@ -7,6 +7,7 @@
         Style="{StaticResource MolimWindow}">
   <Window.Resources>
     <local:ShowConverter x:Key="Show" />
+    <local:ImageConverter x:Key="Image" />
   </Window.Resources>
   <Window.InputBindings>
     <!-- Those of the shown screen are added in the code. -->
@@ -40,7 +41,10 @@
             <TextBlock Text="Movies and series" Style="{StaticResource Subtle}" FontSize="11.5" />
           </StackPanel>
         </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" Style="{StaticResource Subtle}" FontSize="11" Margin="6,6,0,0" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="6,8,0,0">
+          <Button DockPanel.Dock="Right" Content="About…" Click="OnAbout" Padding="8,2" FontSize="11.5" ToolTip="The version, and where the data and the covers come from" />
+          <TextBlock Text="{Binding Version}" Style="{StaticResource Subtle}" FontSize="11" VerticalAlignment="Center" />
+        </DockPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
           <Button DockPanel.Dock="Right" Content="API _keys…" Command="{Binding SetKeysCommand}" Padding="8,4" ToolTip="The keys for OMDb and TMDb" />
           <CheckBox Content="_Dark theme" IsChecked="{Binding IsDark}" Margin="6,0,0,0" VerticalAlignment="Center" />
@@ -93,6 +97,8 @@
                     <MenuItem Header="Fix _prefixes…" Command="{Binding UpdateFolderCommand}" CommandParameter="{x:Static p:UpdateKind.Prefixes}" />
                     <MenuItem Header="Find missing IMDb _ids…" Command="{Binding UpdateFolderCommand}" CommandParameter="{x:Static p:UpdateKind.Ids}" />
                     <MenuItem Header="_Refresh data…" Command="{Binding UpdateFolderCommand}" CommandParameter="{x:Static p:UpdateKind.Refresh}" />
+                    <Separator Style="{StaticResource MenuLine}" />
+                    <MenuItem Header="Get missing _covers…" Command="{Binding FolderCoversCommand}" />
                   </ContextMenu>
                 </Button.ContextMenu>
               </Button>
@@ -131,6 +137,7 @@
                   <MenuItem Header="Fix _prefixes…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Prefixes}" />
                   <MenuItem Header="Find missing IMDb _ids…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Ids}" />
                   <MenuItem Header="_Refresh data…" Command="{Binding UpdateSelectedCommand}" CommandParameter="{x:Static p:UpdateKind.Refresh}" />
+                  <MenuItem Header="Get missing _covers…" Command="{Binding SelectedCoversCommand}" />
                 </ContextMenu>
               </DataGrid.ContextMenu>
               <DataGrid.Columns>
@@ -194,6 +201,13 @@
           </StackPanel>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14,10,0" Focusable="True" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="Details">
             <StackPanel DataContext="{Binding Details}">
+              <!-- Its place stays when there is no cover, so that the text does not jump. -->
+              <Border Width="150" Height="225" HorizontalAlignment="Left" Margin="0,2,0,14" CornerRadius="6" Background="{DynamicResource BarBackBrush}" Visibility="{Binding HasCover, Converter={StaticResource Show}}">
+                <Grid DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <TextBlock Text="{Binding CoverText}" Style="{StaticResource Subtle}" TextAlignment="Center" TextWrapping="Wrap" Margin="12" VerticalAlignment="Center" Visibility="{Binding Cover, Converter={StaticResource Show}, ConverterParameter=not}" />
+                  <Image x:Name="CoverImage" Source="{Binding Cover, Converter={StaticResource Image}}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Cover" />
+                </Grid>
+              </Border>
               <TextBox Text="{Binding Title, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" FontSize="18" FontWeight="SemiBold" />
               <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Subtle}" Margin="0,2,0,0" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Message, Converter={StaticResource Show}}" />

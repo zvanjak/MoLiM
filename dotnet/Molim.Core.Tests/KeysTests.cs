@@ -89,6 +89,7 @@ public sealed class KeysTests : IDisposable
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) { }
+        public void ShowCovers(CoversViewModel covers) => Assert.Fail("no covers were expected");
         public void ShowUndo(UndoViewModel undo) { }
         public void ShowUpdate(UpdateViewModel update) { }
     }

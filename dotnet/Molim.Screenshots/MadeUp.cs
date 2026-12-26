@@ -24,19 +24,21 @@ internal static class MadeUp
         ("Vrt bez sunca", 2015, 6.6, "Drama, ", "Ivo Uzorak"), ("Winter Has a Number", 1983, 7.7, "Sci-Fi, Drama, ", "Jane Example"),
     ];
 
+    public const string PosterAddress = "https://image.tmdb.org/t/p/w342/madeup.png";
+
     private const string Cast = "Mia Uzorak, Žarko Primjer, Čedo Izmišljeni, Šime Nitko, Alex Sample, Đuro Primjerić, ";
 
     public static MovieData Movie(string title, int year, double rating, string genres, string director) => new()
     {
-        Name = title, ImdbName = title, Year = year, Rating = rating, Votes = 48_213, Genres = genres, Directors = director, Writers = "Čedo Izmišljeni", ImdbId = "tt0000000",
+        Name = title, ImdbName = title, Year = year, Rating = rating, Votes = 48_213, Genres = genres, Directors = director, Writers = "Čedo Izmišljeni", ImdbId = "tt0000100",
         CastLeads = "Mia Uzorak, Žarko Primjer, ", CastComplete = Cast, Runtime = "112", Countries = "Croatia", Languages = "Croatian", Released = "12 Nov " + year,
         Plot = "A made-up story for this picture: two neighbours find a map in an old piano and follow it through a town where every clock shows a different time.",
-        CoverUrl = "made-up",
+        CoverUrl = PosterAddress,
     };
 
     public static SeriesData Series(string title) => new()
     {
-        Name = title, ImdbName = title, Year = 2018, SeasonCount = 2, Rating = 8.4, Votes = 9_120, Genres = "Drama, Comedy, ", CastLeads = "Mia Uzorak, ", CastComplete = Cast, ImdbId = "tt0000000",
+        Name = title, ImdbName = title, Year = 2018, SeasonCount = 2, Rating = 8.4, Votes = 9_120, Genres = "Drama, Comedy, ", CastLeads = "Mia Uzorak, ", CastComplete = Cast, ImdbId = "tt0000200",
         Runtime = "45", Writers = "Čedo Izmišljeni", Plot = "A made-up series about a small post office that delivers letters to the past.",
         Seasons = [.. Enumerable.Range(1, 2).Select(s => new SeasonData
         {
@@ -208,6 +210,16 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
     public Task<SeriesData?> FindSeriesAsync(string title, CancellationToken cancel = default) => Task.FromResult<SeriesData?>(MadeUp.Series(title));
 
     public string Redact(string text) => text;
+
+    /// <summary>The number of answers before the others wait.</summary>
+    public int CoversLeft { get; set; } = int.MaxValue;
+
+    public async Task<FoundCover> FindCoverAsync(string imdbId, bool isSeries, CancellationToken cancel)
+    {
+        if (CoversLeft-- <= 0)
+            await Task.Delay(Timeout.Infinite, cancel);
+        return Offline ? new(CoverAnswer.Failed) : new(CoverAnswer.Found, await LoadPosterAsync("", cancel), MadeUp.PosterAddress);
+    }
 
     /// <summary>A drawn poster.</summary>
     public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel)

@@ -628,6 +628,7 @@ public sealed class UpdateTests : IDisposable
         public void OpenFolder(string path) { }
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Analyze(analyze);
+        public void ShowCovers(CoversViewModel covers) => Assert.Fail("no covers were expected");
         public void ShowUndo(UndoViewModel undo) => Undo(undo);
         public void ShowUpdate(UpdateViewModel update) => Update(update);
     }

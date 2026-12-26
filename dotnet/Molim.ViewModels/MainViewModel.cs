@@ -24,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly SettingsStore _settings;
     private readonly string _logFolder;
     private readonly TimeProvider _time;
+    private readonly CoverService _covers;
     private readonly Func<string, CancellationToken, IReadOnlyList<LibraryItem>> _read;
     private IReadOnlyList<ItemRow> _all = [];
     private CancellationTokenSource? _reading;
@@ -36,6 +37,7 @@ public sealed partial class MainViewModel : ObservableObject
         (_desktop, _lookups, _time) = (desktop, lookups, time ?? TimeProvider.System);
         _settings = new SettingsStore(dataFolder, time);
         _logFolder = Path.Combine(dataFolder, "logs");
+        _covers = new CoverService(dataFolder, lookups, time);
         _read = read ?? LibraryContents.Read;
 
         Statistics = new StatisticsViewModel(dataFolder, desktop, () => [.. Sources?.Select(s => s.Path) ?? []], OpenTitleAsync, FixListedAsync, time);
@@ -49,6 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
         _desktop.UseTheme(IsDark);
         ReadKeys();
         PendingChanges = ReadChangesAsync();
+        _ = Task.Run(_covers.RemoveOld);
     }
 
     internal Task PendingChanges { get; private set; }
@@ -102,12 +105,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool HasNoSources => Sources.Count == 0;
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(UpdateFolderCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(UpdateFolderCommand), nameof(FolderCoversCommand))]
     [NotifyPropertyChangedFor(nameof(Notice), nameof(FolderName), nameof(Folder), nameof(AnalyzeHint))]
     public partial SourceRow? SelectedSource { get; set; }
 
     /// <summary>A folder inside the source that is shown in its place, because a title in it was opened; otherwise null.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderName), nameof(Folder), nameof(Notice)), NotifyCanExecuteChangedFor(nameof(UpdateFolderCommand))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderName), nameof(Folder), nameof(Notice)), NotifyCanExecuteChangedFor(nameof(UpdateFolderCommand), nameof(FolderCoversCommand))]
     public partial string? Group { get; private set; }
 
     /// <summary>The folder whose contents are shown.</summary>
@@ -216,7 +219,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<ItemRow> Items { get; private set; } = [];
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand), nameof(UpdateSelectedCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand), nameof(UpdateSelectedCommand), nameof(SelectedCoversCommand))]
     [NotifyPropertyChangedFor(nameof(AnalyzeHint))]
     public partial ItemRow? SelectedItem { get; set; }
 
@@ -226,7 +229,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool OnlyUntitled { get; set; }
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(UpdateFolderCommand), nameof(UpdateSelectedCommand)), NotifyPropertyChangedFor(nameof(AnalyzeHint))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(UpdateFolderCommand), nameof(FolderCoversCommand), nameof(UpdateSelectedCommand), nameof(SelectedCoversCommand)), NotifyPropertyChangedFor(nameof(AnalyzeHint))]
     public partial bool IsReading { get; private set; }
 
     /// <summary>"120 titles, 3 need a title"</summary>
@@ -323,13 +326,50 @@ public sealed partial class MainViewModel : ObservableObject
         _readingDetails = null;
         if (value is null || Folder is not { } folder)
         {
-            Details = null;
+            (Details, Cover, CoverText) = (null, null, "");
             return;
         }
         var reading = _readingDetails = new CancellationTokenSource();
-        var details = await Task.Run(() => DetailsViewModel.Read(folder, value.Item));
+        var (details, stored) = await Task.Run(() =>
+        {
+            var read = DetailsViewModel.Read(folder, value.Item);
+            return (read, read.ImdbId is null ? null : _covers.Read(read.ImdbId));
+        });
+        if (_readingDetails != reading)
+            return;
+        (Details, Cover, CoverText) = (details, stored?.Image, "No cover");
+        await (PendingCover = FetchCoverAsync(details, stored, reading));
+    }
+
+    // ----------------------------------------------------------------------- //
+    // The cover of the selected title
+
+    /// <summary>The picture file, or null.</summary>
+    [ObservableProperty]
+    public partial byte[]? Cover { get; private set; }
+
+    /// <summary>In the place of a cover that is not there.</summary>
+    [ObservableProperty]
+    public partial string CoverText { get; private set; } = "";
+
+    /// <summary>For tests and the screenshots.</summary>
+    internal Task PendingCover { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Whoever goes quickly through the list does not want a request for each line.</summary>
+    internal TimeSpan CoverDelay { get; init; } = TimeSpan.FromMilliseconds(300);
+
+    private async Task FetchCoverAsync(DetailsViewModel details, Store.StoredCover? stored, CancellationTokenSource reading)
+    {
+        if (details.ImdbId is not { } id || !_covers.ShouldFetch(id, stored))
+            return;
+        await Task.Delay(CoverDelay);
+        if (_readingDetails != reading)
+            return;
+        CoverText = "Looking for the cover…";
+        // It is saved also when another title is selected meanwhile.
+        var image = await Task.Run(() => _covers.FetchAsync(id, details.IsSeries));
         if (_readingDetails == reading)
-            Details = details;
+            (Cover, CoverText) = (image ?? Cover, "No cover");
     }
 
     // ----------------------------------------------------------------------- //
@@ -346,7 +386,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAnalyze))]
     private async Task AnalyzeAsync()
     {
-        var analyze = new AnalyzeViewModel(Folder!, SelectedItem!.Item, _lookups, _logFolder, _time);
+        var analyze = new AnalyzeViewModel(Folder!, SelectedItem!.Item, _lookups, _logFolder, _time, _covers);
         _desktop.ShowAnalyze(analyze);
         if (!analyze.IsApplied)
         {
@@ -376,6 +416,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             field = value;
             UpdateSelectedCommand.NotifyCanExecuteChanged();
+            SelectedCoversCommand.NotifyCanExecuteChanged();
         }
     } = [];
 
@@ -406,9 +447,39 @@ public sealed partial class MainViewModel : ObservableObject
     private Task FixListedAsync(UpdateKind kind, string root, IReadOnlyList<string> titles) =>
         UpdateAsync(kind, root, $"{UpdateViewModel.Titles(titles.Count)} from the list, in {new SourceRow(root).Name}", _ => new UpdateRequest(kind, root, titles));
 
+    /// <summary>Gets the missing covers for all titles in the shown folder, also those in its groups.</summary>
+    [RelayCommand(CanExecute = nameof(CanGetCovers))]
+    private Task FolderCoversAsync() => CoversInAsync(Folder!, FolderName!);
+
+    // It writes nothing in the folder, so it may also be on the drive of Windows.
+    private bool CanGetCovers => HasSource && !IsReading;
+
+    /// <summary>The same for the selected titles, or for all titles in the selected group.</summary>
+    [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
+    private Task SelectedCoversAsync()
+    {
+        var (root, items) = (Folder!, Selection);
+        if (items is [{ Item.State: ItemState.Group } group])
+            return CoversInAsync(Path.Combine(root, group.Item.Name), $"{FolderName} › {group.Item.Name}");
+        var titles = items.Select(i => Path.Combine(root, i.Item.Name)).ToList();
+        return CoversAsync(titles.Count == 1 ? items[0].Title : $"{UpdateViewModel.Titles(titles.Count)} that you selected in {FolderName}", _ => new UpdateRequest(UpdateKind.Refresh, root, titles));
+    }
+
+    private Task CoversInAsync(string folder, string name) => CoversAsync($"All titles in {name}", cancel => UpdateScope.In(UpdateKind.Refresh, folder, cancel: cancel));
+
+    private async Task CoversAsync(string scopeText, Func<CancellationToken, UpdateRequest> scope)
+    {
+        var covers = new CoversViewModel(scopeText, scope, _covers);
+        _desktop.ShowCovers(covers);
+        await covers.Pending;
+        // The one that is shown may have its cover now.
+        if (Details?.ImdbId is { } id && Cover is null && await Task.Run(() => _covers.Read(id)) is { Image: { } image } && Details?.ImdbId == id)
+            Cover = image;
+    }
+
     private async Task UpdateAsync(UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope, bool isWholeDrive = false)
     {
-        var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time) { Pace = Pace, IsWholeDrive = isWholeDrive };
+        var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time, _covers) { Pace = Pace, IsWholeDrive = isWholeDrive };
         _desktop.ShowUpdate(update);
         if (!update.HasChanged)
         {

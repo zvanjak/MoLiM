@@ -2,6 +2,15 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
+## 1.0.3 - 2026-12-26
+
+- Covers are kept in MoLiM's library database and shown next to the details of every movie and series, also without a
+  network. Analyze, Update and Refresh data save them. For titles from before, MoLiM gets the cover the first time you
+  select one, and "Get missing covers…" under Update titles gets them for a whole folder or the selected titles.
+  Nothing is written in your folders, and no OMDb lookups are used.
+- About… shows the version and where the data comes from, with the notice that TMDB asks for.
+- An existing library database is copied to `backups` next to it before the place for covers is added.
+
 ## 1.0.2 - 2026-12-26
 
 - When the folder already has MoLiM's text file, Analyze offers Update: it replaces the file with the fresh data and gives

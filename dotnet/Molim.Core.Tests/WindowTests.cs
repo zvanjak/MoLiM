@@ -450,6 +450,7 @@ public sealed class WindowTests : IDisposable
         public void OpenFolder(string path) => Assert.True(Directory.Exists(path));
         public void UseTheme(bool dark) { }
         public void ShowAnalyze(AnalyzeViewModel analyze) => Dialog(analyze);
+        public void ShowCovers(CoversViewModel covers) => Assert.Fail("no covers were expected");
         public void ShowUndo(UndoViewModel undo) => Assert.Fail("no undo was expected");
         public void ShowUpdate(UpdateViewModel update) => Assert.Fail("no update was expected");
     }

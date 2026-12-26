@@ -50,6 +50,8 @@ internal sealed class DesktopServices(Window owner) : IDesktop
 
     public void ShowUpdate(UpdateViewModel update) => new UpdateWindow { DataContext = update, Owner = owner }.ShowDialog();
 
+    public void ShowCovers(CoversViewModel covers) => new CoversWindow { DataContext = covers, Owner = owner }.ShowDialog();
+
     public void ShowKeys(KeysViewModel keys) => new KeysWindow { DataContext = keys, Owner = owner }.ShowDialog();
 
     /// <summary>The dialog from which another one is opened, or the main window.</summary>

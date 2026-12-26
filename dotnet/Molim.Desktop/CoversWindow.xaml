@@ -1,0 +1,34 @@
+<Window x:Class="Molim.Desktop.CoversWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Molim.Desktop"
+        Title="Get missing covers - MoLiM" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{StaticResource MolimWindow}">
+  <Window.Resources>
+    <local:ShowConverter x:Key="Show" />
+  </Window.Resources>
+  <StackPanel>
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+      <StackPanel>
+        <TextBlock Text="Get missing covers" Style="{StaticResource PageTitle}" FontSize="17" />
+        <TextBlock Text="{Binding ScopeText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding ScopeText}" Margin="0,3,0,0" />
+        <TextBlock Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,3,0,0"
+                   Text="The covers come from TMDB and are kept in MoLiM's own database. Nothing in your folders changes, and no OMDb lookups are used." />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="20,16" MinHeight="44">
+      <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource Show}}">
+        <ProgressBar IsIndeterminate="{Binding IsCounting}" Maximum="{Binding ProgressTotal}" Value="{Binding ProgressDone, Mode=OneWay}" AutomationProperties.Name="Progress" />
+        <TextBlock Text="{Binding Progress}" Style="{StaticResource Subtle}" Margin="0,6,0,0" />
+      </StackPanel>
+      <ContentControl Style="{StaticResource ErrorBanner}" Content="{Binding Problem}" Margin="0,0,0,8" />
+      <ContentControl Style="{StaticResource DoneBanner}" Content="{Binding Done}" />
+    </StackPanel>
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+      <Grid HorizontalAlignment="Right">
+        <Button Content="Cancel" Command="{Binding CancelCommand}" MinWidth="90" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" ToolTip="Ends it. The covers it already has stay." />
+        <Button Content="Close" Command="{Binding CloseCommand}" MinWidth="90" IsCancel="True" IsDefault="True" Visibility="{Binding IsBusy, Converter={StaticResource Show}, ConverterParameter=not}" />
+      </Grid>
+    </Border>
+  </StackPanel>
+</Window>

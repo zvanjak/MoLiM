@@ -77,6 +77,12 @@ as MoLiM wrote it, never overwrites anything, and changes nothing when something
 way. Changes from before MoLiM had Undo get their old names back too, but keep their text
 files: the older logs do not say what was in them.
 
+The details show the cover. It is kept in the library database, so it is there without a network
+too. Analyze, Update and Refresh data save it, and a title without one is looked up at TMDb when it
+is selected, never at OMDb. "Get missing covers…" under Update titles does that for a folder or the
+selected titles; it changes nothing in the folders. TMDb allows its pictures to be kept for 6 months:
+MoLiM renews a cover after 5 months when the title is looked at, and deletes it after 6.
+
 "Update titles" changes many titles at once: all in the shown folder and its groups, or the
 selected ones (Ctrl or Shift and a click, then a right-click):
 

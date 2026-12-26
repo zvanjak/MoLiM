@@ -95,6 +95,15 @@ public sealed class TmdbClient
         throw new LookupNotFoundException($"TMDb has nothing for {imdbId}");
     }
 
+    /// <summary>The address of the poster of a title, or null when it has none.</summary>
+    public async Task<string?> FindPosterAsync(string imdbId, bool isSeries, CancellationToken cancel = default)
+    {
+        ImdbId.Require(imdbId);
+        var data = await GetAsync($"/find/{imdbId}", [("external_source", "imdb_id")], cancel).ConfigureAwait(false);
+        string[] results = isSeries ? ["tv_results", "movie_results"] : ["movie_results", "tv_results"];
+        return results.SelectMany(r => data.Items(r)).Select(t => t.Text("poster_path")).FirstOrDefault(p => !string.IsNullOrEmpty(p)) is { } poster ? Posters + poster : null;
+    }
+
     public async Task<TmdbTitle> GetMovieAsync(int id, CancellationToken cancel = default)
     {
         var data = await GetAsync($"/movie/{PythonText.Format(id)}", [("append_to_response", "credits")], cancel).ConfigureAwait(false);

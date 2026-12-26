@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Molim.Core;
 using Molim.Core.Lookup;
 using Molim.Processing;
 
@@ -110,6 +111,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     private readonly IDesktop _desktop;
     private readonly string _logFolder;
     private readonly TimeProvider _time;
+    private readonly CoverService? _covers;
     private UpdatePlan? _plan;
     private CancellationTokenSource? _stop;
     private bool _ticking;
@@ -119,9 +121,9 @@ public sealed partial class UpdateViewModel : ObservableObject
     /// <param name="scopeText">"Films, 3 selected titles"</param>
     /// <param name="scope">Lists the titles; runs in the background.</param>
     internal UpdateViewModel(
-        UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope, ILookupSource lookups, IDesktop desktop, string logFolder, TimeProvider? time = null)
+        UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope, ILookupSource lookups, IDesktop desktop, string logFolder, TimeProvider? time = null, CoverService? covers = null)
     {
-        (Kind, Root, ScopeText, _scope, _lookups, _desktop, _logFolder, _time) = (kind, root, scopeText, scope, lookups, desktop, logFolder, time ?? TimeProvider.System);
+        (Kind, Root, ScopeText, _scope, _lookups, _desktop, _logFolder, _time, _covers) = (kind, root, scopeText, scope, lookups, desktop, logFolder, time ?? TimeProvider.System, covers);
         Age = Ages[2];
         if (kind == UpdateKind.Prefixes)
             Pending = LookUpAsync();
@@ -415,7 +417,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     private void Analyze()
     {
         var row = SelectedRow!;
-        var analyze = new AnalyzeViewModel(System.IO.Path.GetDirectoryName(row.Path)!, LibraryContents.Titled(row.Name), _lookups, _logFolder, _time);
+        var analyze = new AnalyzeViewModel(System.IO.Path.GetDirectoryName(row.Path)!, LibraryContents.Titled(row.Name), _lookups, _logFolder, _time, _covers);
         _desktop.ShowAnalyze(analyze);
         if (!analyze.IsApplied)
             return;
@@ -497,8 +499,32 @@ public sealed partial class UpdateViewModel : ObservableObject
             failure is null && results.Count < rows.Count ? $"It was stopped before the other {Titles(rows.Count - results.Count)}. They are still ticked." : "",
         ];
         Notice = string.Join("\n", notices.Where(n => n.Length > 0)) is { Length: > 0 } notice ? notice : null;
+        if (IsLookup && done > 0 && !stop.IsCancellationRequested)
+            await GetCoversAsync(rows.Zip(results).Where(r => r.Second.Outcome == ApplyOutcome.Done).Select(r => r.First), stop.Token);
         (_stop, IsApplying) = (null, false);
         TicksChanged();
+    }
+
+    /// <summary>The titles are done by now. This only fills or renews their covers, and Stop ends it.</summary>
+    private async Task GetCoversAsync(IEnumerable<UpdateRow> rows, CancellationToken cancel)
+    {
+        if (_covers is not { } covers)
+            return;
+        var titles = rows.Where(r => r.Update.ImdbId is not null)
+            .Select(r => (r.Update.ImdbId!, FolderNames.IsSeries(r.Name) || r.Update.Files.Any(f => f.Name.StartsWith("Series data", StringComparison.OrdinalIgnoreCase)))).ToList();
+        (Progress, ProgressDone, ProgressTotal) = ("Getting the covers…", 0, 0);
+        IReadOnlyList<(string ImdbId, bool IsSeries)> missing;
+        try
+        {
+            missing = await Task.Run(() => covers.Missing(titles, renewAfter: CoverService.AskAgainAfter), CancellationToken.None);
+        }
+        catch (Store.StoreException)
+        {
+            return;
+        }
+        ProgressTotal = missing.Count;
+        var progress = new Progress<int>(n => (Progress, ProgressDone) = (string.Create(CultureInfo.CurrentCulture, $"Getting the covers: {n:N0} of {missing.Count:N0}"), n));
+        await Task.Run(() => covers.FetchAllAsync(missing, ((IProgress<int>)progress).Report, cancel), CancellationToken.None);
     }
 
     // A change on the disk is never left half done because a window closed.

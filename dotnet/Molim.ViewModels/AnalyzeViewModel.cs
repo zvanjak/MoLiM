@@ -16,6 +16,8 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     private readonly ILookupSource _lookups;
     private readonly string _logFolder;
     private readonly TimeProvider _time;
+    private readonly CoverService? _covers;
+    private TitleData? _found;
     private readonly string _source;
     private readonly LibraryItem _item;
     private CancellationTokenSource? _stop;
@@ -25,9 +27,9 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     // What the shown result was looked up with.
     private (string Title, string Year, bool Series) _shown;
 
-    public AnalyzeViewModel(string source, LibraryItem item, ILookupSource lookups, string logFolder, TimeProvider? time = null)
+    public AnalyzeViewModel(string source, LibraryItem item, ILookupSource lookups, string logFolder, TimeProvider? time = null, CoverService? covers = null)
     {
-        (_source, _item, _lookups, _logFolder, _time) = (source, item, lookups, logFolder, time ?? TimeProvider.System);
+        (_source, _item, _lookups, _logFolder, _time, _covers) = (source, item, lookups, logFolder, time ?? TimeProvider.System, covers);
         var (title, year) = IsTitled ? (item.Title, item.Year ?? 0) : FolderNames.GuessTitle(item.Name, _time.GetLocalNow().Year + 1);
         (Title, Year, IsSeries) = (title, year == 0 ? "" : year.ToString(CultureInfo.InvariantCulture), item.IsSeries);
     }
@@ -173,6 +175,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
                 Show(analysis, failures, title, yearText, series);
                 data = analysis.Found;
             }
+            _found = data;
             if (data is { CoverUrl.Length: > 0 } found)
             {
                 Progress = "Loading the poster…";
@@ -327,6 +330,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     {
         _apply = null;
         HasResult = false;
+        _found = null;
         (Problem, Note, Plot, NewName, Poster) = (null, null, null, null, null);
         (FoundTitle, FoundSummary, Progress) = ("", "", "");
         (Facts, Steps, Differences, IsUpdate) = ([], [], [], false);
@@ -353,6 +357,9 @@ public sealed partial class AnalyzeViewModel : ObservableObject
             if (result.Outcome == ApplyOutcome.Done)
             {
                 IsApplied = true;
+                // Whatever comes of it, the title has its name.
+                if (_covers is not null && _found is not null)
+                    await _covers.SaveAsync(_found, Poster);
                 return;
             }
             Problem = result.Outcome == ApplyOutcome.Changed

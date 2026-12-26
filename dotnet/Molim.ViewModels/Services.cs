@@ -32,6 +32,9 @@ public interface IDesktop
     /// <summary>The same for changing many titles.</summary>
     void ShowUpdate(UpdateViewModel update);
 
+    /// <summary>The same for getting covers.</summary>
+    void ShowCovers(CoversViewModel covers);
+
     /// <summary>The same for the API keys.</summary>
     void ShowKeys(KeysViewModel keys);
 }
@@ -51,15 +54,16 @@ public interface ILookupSource
 
     /// <summary>The poster as an image file, or null when there is none or it cannot be loaded.</summary>
     Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel);
+
+    /// <summary>Gets the cover of a title by its IMDb id, without using up lookups of OMDb.</summary>
+    Task<FoundCover> FindCoverAsync(string imdbId, bool isSeries, CancellationToken cancel) => Task.FromResult(new FoundCover(CoverAnswer.Failed));
 }
 
 /// <summary>The real services.</summary>
-public sealed class LookupSource(string dataFolder, ApiKeySource keys) : ILookupSource, IDisposable
+public sealed class LookupSource(string dataFolder, ApiKeySource keys, HttpMessageHandler? handler = null) : ILookupSource, IDisposable
 {
-    private const int LargestPoster = 5_000_000;
-
-    private readonly Lookups _lookups = new(keys.Load, Path.Combine(dataFolder, "cache"));
-    private readonly HttpClient _posters = new() { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = LargestPoster };
+    private readonly Lookups _lookups = new(keys.Load, Path.Combine(dataFolder, "cache"), handler);
+    private readonly CoverSource _covers = new(keys.Load, Path.Combine(dataFolder, "cache"), handler);
 
     public ApiKeySource? Keys => keys;
 
@@ -67,23 +71,13 @@ public sealed class LookupSource(string dataFolder, ApiKeySource keys) : ILookup
 
     public string Redact(string text) => _lookups.Redact(text);
 
-    public async Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel)
-    {
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
-            return null;
-        try
-        {
-            return await _posters.GetByteArrayAsync(uri, cancel).ConfigureAwait(false);
-        }
-        catch (Exception e) when (e is HttpRequestException || (e is TaskCanceledException && !cancel.IsCancellationRequested))
-        {
-            return null;
-        }
-    }
+    public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => _covers.LoadAsync(address, cancel);
+
+    public Task<FoundCover> FindCoverAsync(string imdbId, bool isSeries, CancellationToken cancel) => _covers.FindAsync(imdbId, isSeries, cancel);
 
     public void Dispose()
     {
         _lookups.Dispose();
-        _posters.Dispose();
+        _covers.Dispose();
     }
 }
