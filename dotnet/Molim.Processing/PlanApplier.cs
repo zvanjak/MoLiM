@@ -44,13 +44,14 @@ public static class PlanApplier
     {
         plan.Check();
         var root = LibraryFolder.Require(plan.Root);
-        LibraryFolder.RequireOutside(logPath, root, "log");
+        LibraryFolder.RequireNoSystem(root, plan.Titles.Select(t => t.Folder));
+        LibraryFolder.RequireOutside(logPath, root, "log", plan.Titles.Select(t => t.Folder));
         var results = new List<AppliedUpdate>();
         var todo = plan.Titles.Where(t => t.Status == UpdateStatus.Ready && t.ChangesSomething).ToList();
         if (todo.Count == 0)
             return results;
 
-        using var log = new ChangeLog(logPath, time ?? TimeProvider.System);
+        using var log = new ChangeLog(logPath, time ?? TimeProvider.System) { Root = root };
         foreach (var title in todo)
         {
             if (cancel.IsCancellationRequested)
@@ -58,8 +59,17 @@ public static class PlanApplier
             var result = Apply(root, title, log);
             results.Add(result);
             report?.Invoke(result);
+            RequireConnected(root, title.Name, result.Outcome);
         }
         return results;
+    }
+
+    /// <summary>When the drive went away, the other titles would only fail one by one.</summary>
+    private static void RequireConnected(string root, string name, ApplyOutcome outcome)
+    {
+        if (outcome != ApplyOutcome.Done && !Directory.Exists(root))
+            throw new LibraryLostException(
+                $"The connection to {root} was lost, so MoLiM stopped at '{name}'. What was done before that is done. Connect the drive again. If this title is then in Undo, undo it there first: MoLiM finds out how far it came.");
     }
 
     private static AppliedUpdate Apply(string root, TitleUpdate title, ChangeLog log)
@@ -104,18 +114,20 @@ public static class PlanApplier
     /// <param name="report">Receives each result at once, so that nothing is lost when the run is stopped.</param>
     /// <param name="cancel">Stops between two folders, never inside one.</param>
     /// <exception cref="ProcessingException">Nothing was changed.</exception>
+    /// <exception cref="LibraryLostException">The drive went away in the middle of the run. What was done was reported.</exception>
     /// <exception cref="ChangeLogException">The log could not be written any more; the run was stopped.</exception>
     public static IReadOnlyList<AppliedFolder> Apply(
         ProcessingPlan plan, string logPath, Action<AppliedFolder>? report = null, TimeProvider? time = null, CancellationToken cancel = default)
     {
         plan.Check();
         var root = LibraryFolder.Require(plan.Root);
-        LibraryFolder.RequireOutside(logPath, root, "log");
+        LibraryFolder.RequireNoSystem(root, plan.Folders.Select(f => f.Name));
+        LibraryFolder.RequireOutside(logPath, root, "log", plan.Folders.Select(f => f.Name));
         var results = new List<AppliedFolder>();
         if (!plan.Folders.Any(f => f.ChangesSomething))
             return results;
 
-        using var log = new ChangeLog(logPath, time ?? TimeProvider.System);
+        using var log = new ChangeLog(logPath, time ?? TimeProvider.System) { Root = root };
         foreach (var folder in plan.Folders.Where(f => f.ChangesSomething))
         {
             if (cancel.IsCancellationRequested)
@@ -123,6 +135,7 @@ public static class PlanApplier
             var result = Apply(root, folder, log);
             results.Add(result);
             report?.Invoke(result);
+            RequireConnected(root, folder.Name, result.Outcome);
         }
         return results;
     }
@@ -174,7 +187,13 @@ public static class PlanApplier
     private static void MoveIntoFolder(string root, PlannedFolder folder, ChangeLog log)
     {
         var path = Path.Combine(root, folder.Name);
-        var created = log.Create(path, () => Directory.CreateDirectory(path));
+        var created = log.Create(path, () =>
+        {
+            // It would make the library folder too, when that is gone.
+            if (!Directory.Exists(root))
+                throw new DirectoryNotFoundException($"The folder is gone: {root}");
+            Directory.CreateDirectory(path);
+        });
         var moved = new Stack<(int Id, string From, string To)>();
         try
         {
@@ -291,6 +310,11 @@ public static class PlanApplier
             {
                 // Never merges or overwrites: it fails when the new name is taken.
                 Directory.Move(path, newPath);
+                return;
+            }
+            catch (Exception e) when (e is IOException && attempt == 1 && !Directory.Exists(path) && Directory.Exists(newPath))
+            {
+                // The network lost only the answer.
                 return;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException

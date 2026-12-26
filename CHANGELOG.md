@@ -2,6 +2,16 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
+## 1.0.1 - 2026-12-26
+
+- A whole drive, a mapped network drive or a network share now works like any other source: Analyze, Undo and Update
+  titles. Before, MoLiM only showed what is in it. The drive where Windows is installed stays protected, and folders of
+  Windows and of network disks, such as the recycle bin, are not shown.
+- When a drive goes away in the middle of a change, MoLiM stops and says so, and Undo finds out how far it came.
+- A mapped drive and its network path count as one place, and a source is not added twice under both names.
+- When Analyze is not available, its tooltip says why. That a folder with the same name is in the way is also shown on
+  the right.
+
 ## 1.0.0 - 2026-12-25
 
 The first version with a setup. It is the new MoLiM in C#; the Python version stays in the repository.

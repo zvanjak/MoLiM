@@ -1,3 +1,4 @@
+using Molim.Core;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -102,7 +103,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool HasNoSources => Sources.Count == 0;
 
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RemoveSourceCommand), nameof(RefreshCommand), nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(UpdateFolderCommand))]
-    [NotifyPropertyChangedFor(nameof(Notice), nameof(FolderName), nameof(Folder))]
+    [NotifyPropertyChangedFor(nameof(Notice), nameof(FolderName), nameof(Folder), nameof(AnalyzeHint))]
     public partial SourceRow? SelectedSource { get; set; }
 
     /// <summary>A folder inside the source that is shown in its place, because a title in it was opened; otherwise null.</summary>
@@ -138,12 +139,18 @@ public sealed partial class MainViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Why nothing can be changed here, or null.</summary>
-    public string? Notice => IsRoot
-        ? "This is the root of a drive or of a network share. MoLiM shows what is in it, but changes nothing here. To give titles, add a folder inside it as a source."
+    /// <summary>What to know about this source, or null.</summary>
+    public string? Notice => IsProtected ? WindowsDrive
+        : SelectedSource is not { } source ? null
+        : Sources.FirstOrDefault(s => s != source && Roots.IsSame(s.Path, source.Path)) is { } same
+            ? $"{source.Path} is the same place as {same.Path}, which is also in the list. Remove one of them. MoLiM counts its titles once."
+        : Sources.FirstOrDefault(s => s != source && Roots.MayBeSame(s.Path, source.Path)) is { } maybe
+            ? $"{source.Path} may be the same place as {maybe.Path}. MoLiM cannot tell. If it is, remove one of them."
         : null;
 
-    private bool IsRoot => Folder is { } folder && LibraryContents.IsRoot(folder);
+    private const string WindowsDrive = "Windows is installed on this drive, so MoLiM changes nothing directly in it. Add the folder that has your movies or series as a source.";
+
+    private bool IsProtected => Folder is { } folder && LibraryContents.IsWindowsDrive(folder);
 
     partial void OnSelectedSourceChanged(SourceRow? value)
     {
@@ -164,7 +171,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Add(string folder)
     {
         folder = Path.TrimEndingDirectorySeparator(folder);
-        var source = Sources.FirstOrDefault(s => string.Equals(s.Path, folder, StringComparison.OrdinalIgnoreCase));
+        var source = Sources.FirstOrDefault(s => string.Equals(s.Path, folder, StringComparison.OrdinalIgnoreCase)) ?? Sources.FirstOrDefault(s => Roots.IsSame(s.Path, folder));
         if (source is null)
         {
             source = new SourceRow(folder);
@@ -174,6 +181,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
         SelectedSource = source;
         Save();
+        OnPropertyChanged(nameof(Notice));
+        if (!string.Equals(source.Path, folder, StringComparison.OrdinalIgnoreCase))
+            Done = $"{folder} is the same place as {source.Path}, which is already a source.";
     }
 
     private bool HasSource => SelectedSource is not null;
@@ -187,6 +197,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedSource = Sources.Count == 1 ? null : Sources[index == Sources.Count - 1 ? index - 1 : index + 1];
         Sources.RemoveAt(index);
         OnPropertyChanged(nameof(HasNoSources));
+        OnPropertyChanged(nameof(Notice));
         Statistics.SourcesChanged();
         Save();
     }
@@ -206,6 +217,7 @@ public sealed partial class MainViewModel : ObservableObject
     public partial IReadOnlyList<ItemRow> Items { get; private set; } = [];
 
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(OpenFolderCommand), nameof(AddAsSourceCommand), nameof(UpdateSelectedCommand))]
+    [NotifyPropertyChangedFor(nameof(AnalyzeHint))]
     public partial ItemRow? SelectedItem { get; set; }
 
     [ObservableProperty]
@@ -214,7 +226,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool OnlyUntitled { get; set; }
 
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(UpdateFolderCommand), nameof(UpdateSelectedCommand))]
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AnalyzeCommand), nameof(UpdateFolderCommand), nameof(UpdateSelectedCommand)), NotifyPropertyChangedFor(nameof(AnalyzeHint))]
     public partial bool IsReading { get; private set; }
 
     /// <summary>"120 titles, 3 need a title"</summary>
@@ -323,7 +335,13 @@ public sealed partial class MainViewModel : ObservableObject
     // ----------------------------------------------------------------------- //
     // What can be done with the selected item
 
-    private bool CanAnalyze => SelectedItem is { IsUntitled: true } && !IsReading && !IsRoot;
+    private bool CanAnalyze => SelectedItem is { IsUntitled: true } && !IsReading && !IsProtected;
+
+    /// <summary>What Analyze does or, when it is not available, why.</summary>
+    public string AnalyzeHint => IsReading ? "The folder is still being read."
+        : IsProtected ? WindowsDrive
+        : SelectedItem is not { } item ? "Select a line that needs a title first."
+        : item.WhyNoAnalyze ?? "Look the selected title up (F2, or Enter in the list)";
 
     [RelayCommand(CanExecute = nameof(CanAnalyze))]
     private async Task AnalyzeAsync()
@@ -331,7 +349,11 @@ public sealed partial class MainViewModel : ObservableObject
         var analyze = new AnalyzeViewModel(Folder!, SelectedItem!.Item, _lookups, _logFolder, _time);
         _desktop.ShowAnalyze(analyze);
         if (!analyze.IsApplied)
+        {
+            // Something may have been done all the same, when the drive went away.
+            await (PendingChanges = ReadChangesAsync());
             return;
+        }
         Pending = ReadAsync(analyze.NewName);
         await Pending;
         await (PendingChanges = ReadChangesAsync());
@@ -357,17 +379,17 @@ public sealed partial class MainViewModel : ObservableObject
         }
     } = [];
 
-    private bool CanUpdateFolder => HasSource && !IsReading && !IsRoot;
+    private bool CanUpdateFolder => HasSource && !IsReading && !IsProtected;
 
     /// <summary>For all titles in the shown folder, also those in its groups.</summary>
     [RelayCommand(CanExecute = nameof(CanUpdateFolder))]
     private Task UpdateFolderAsync(UpdateKind kind) => UpdateIn(kind, Folder!, FolderName!);
 
-    private Task UpdateIn(UpdateKind kind, string folder, string name) => UpdateAsync(kind, folder, $"All titles in {name}", cancel => UpdateScope.In(kind, folder, cancel: cancel));
+    private Task UpdateIn(UpdateKind kind, string folder, string name) => UpdateAsync(kind, folder, LibraryContents.IsRoot(folder) ? $"All titles on the whole drive {name}" : $"All titles in {name}", cancel => UpdateScope.In(kind, folder, cancel: cancel), LibraryContents.IsRoot(folder));
 
     private IReadOnlyList<ItemRow> Selection => SelectedItems.Count > 1 ? SelectedItems : SelectedItem is { } one ? [one] : [];
 
-    private bool CanUpdateSelected => !IsReading && !IsRoot && (IsGroup || (Selection.Count > 0 && Selection.All(r => r.Item.State == ItemState.Titled)));
+    private bool CanUpdateSelected => !IsReading && !IsProtected && (IsGroup || (Selection.Count > 0 && Selection.All(r => r.Item.State == ItemState.Titled)));
 
     /// <summary>For the selected titles, or for all titles in the selected group.</summary>
     [RelayCommand(CanExecute = nameof(CanUpdateSelected))]
@@ -382,14 +404,17 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>For the titles in a list of the statistics.</summary>
     private Task FixListedAsync(UpdateKind kind, string root, IReadOnlyList<string> titles) =>
-        UpdateAsync(kind, root, $"{UpdateViewModel.Titles(titles.Count)} from the list, in {Path.GetFileName(root)}", _ => new UpdateRequest(kind, root, titles));
+        UpdateAsync(kind, root, $"{UpdateViewModel.Titles(titles.Count)} from the list, in {new SourceRow(root).Name}", _ => new UpdateRequest(kind, root, titles));
 
-    private async Task UpdateAsync(UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope)
+    private async Task UpdateAsync(UpdateKind kind, string root, string scopeText, Func<CancellationToken, UpdateRequest> scope, bool isWholeDrive = false)
     {
-        var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time) { Pace = Pace };
+        var update = new UpdateViewModel(kind, root, scopeText, scope, _lookups, _desktop, _logFolder, _time) { Pace = Pace, IsWholeDrive = isWholeDrive };
         _desktop.ShowUpdate(update);
         if (!update.HasChanged)
+        {
+            await (PendingChanges = ReadChangesAsync());
             return;
+        }
         await (Pending = ReadAsync(SelectedItem?.Item.Name));
         await (PendingChanges = ReadChangesAsync());
         DoneLog = update.LogPath;

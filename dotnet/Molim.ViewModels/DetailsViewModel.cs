@@ -43,7 +43,7 @@ public sealed record DetailsViewModel
             case ItemState.Group:
                 return plain with { Subtitle = "Folder that holds titles", Message = "Add it as a source to see what is in it." };
             case ItemState.Blocked:
-                return plain with { Subtitle = "Cannot be processed", Message = item.Message };
+                return plain with { Subtitle = "In the way", Message = new ItemRow(item).WhyNoAnalyze };
         }
 
         try

@@ -370,11 +370,12 @@ public sealed class ProcessingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(@"C:\"), InlineData("C:/"), InlineData("C:"), InlineData(@"C:\x\.."), InlineData(@"\\server\share"), InlineData(@"\\server\share\")]
-    [InlineData("//server/share"), InlineData(@"\\server"), InlineData(@"\\server\share\x\.."), InlineData(@"\\?\C:\"), InlineData(@"\\?\UNC\server\share"), InlineData(@"\\.\C:\")]
+    [InlineData(@"C:\"), InlineData("C:/"), InlineData("C:"), InlineData(@"C:\x\..")]
+    [InlineData(@"\\?\C:\"), InlineData(@"\\?\UNC\server\share"), InlineData(@"\\.\C:\")]
     [InlineData(@"\"), InlineData(@"\Movies"), InlineData("C:Movies"), InlineData(""), InlineData(" ")]
-    public void Roots_and_unclear_paths_are_refused(string folder)
+    public void The_drive_of_Windows_and_unclear_paths_are_refused(string folder)
     {
+        folder = folder.Replace("C:", Path.GetPathRoot(Environment.SystemDirectory)?[..2], StringComparison.Ordinal);
         // Only the check of the text: if it ever fails, no test may reach a real drive.
         if (OperatingSystem.IsWindows())
             Assert.Throws<ProcessingException>(() => LibraryFolder.FullPath(folder));

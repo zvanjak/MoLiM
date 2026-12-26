@@ -96,7 +96,7 @@
                   </ContextMenu>
                 </Button.ContextMenu>
               </Button>
-              <Button Content="Analy_ze…" Command="{Binding AnalyzeCommand}" Style="{StaticResource AccentButton}" ToolTip="Look the selected title up (F2, or Enter in the list)" ToolTipService.ShowOnDisabled="True" />
+              <Button Content="Analy_ze…" Command="{Binding AnalyzeCommand}" Style="{StaticResource AccentButton}" ToolTip="{Binding AnalyzeHint}" ToolTipService.ShowOnDisabled="True" />
             </StackPanel>
             <Button DockPanel.Dock="Left" Command="{Binding LeaveGroupCommand}" Padding="9,8" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="{Binding Group, Converter={StaticResource Show}}"
                     ToolTip="Back to the whole source" AutomationProperties.Name="Back to the whole source">

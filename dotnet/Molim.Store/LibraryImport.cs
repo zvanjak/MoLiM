@@ -1,3 +1,4 @@
+using Molim.Core;
 using System.Globalization;
 
 namespace Molim.Store;
@@ -178,11 +179,12 @@ public static class LibraryImport
             report.Errors.Add((folder, e.Message));
             yield break;
         }
+        var isRoot = Roots.IsRoot(folder);
         entries.Sort((a, b) => CodePoints.Compare(a.Name, b.Name));
 
         foreach (var file in entries.Where(e => e is FileInfo && TitleFileReader.IsTitleFile(e.Name)))
             yield return Path.Combine(folder, file.Name);
-        foreach (var subfolder in entries.OfType<DirectoryInfo>().Where(d => !NotLibrary.Contains(d.Name)))
+        foreach (var subfolder in entries.OfType<DirectoryInfo>().Where(d => !NotLibrary.Contains(d.Name) && !(isRoot && Roots.IsSystem(d))))
         {
             var path = Path.Combine(folder, subfolder.Name);
             if (subfolder.LinkTarget is not null)

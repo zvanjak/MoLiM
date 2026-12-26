@@ -473,7 +473,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.0", IsDark = dark, Pace = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.1", IsDark = dark, Pace = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);

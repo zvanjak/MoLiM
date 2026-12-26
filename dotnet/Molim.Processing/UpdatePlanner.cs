@@ -6,7 +6,7 @@ using Molim.Core.Lookup;
 namespace Molim.Processing;
 
 /// <summary>What to look through.</summary>
-/// <param name="Root">The library folder, or a folder in it. Never the root of a drive.</param>
+/// <param name="Root">The library folder, or a folder in it.</param>
 /// <param name="Titles">The full paths of the title folders, in the root or in the groups in it.</param>
 public sealed record UpdateRequest(UpdateKind Kind, string Root, IReadOnlyList<string> Titles)
 {
@@ -96,6 +96,9 @@ public sealed class UpdatePlanner(Func<Action<LookupException>, ITitleLookup> lo
             }
         }
 
+        if (titles.Count > 0 && !Directory.Exists(root))
+            throw new LibraryLostException($"The connection to {root} was lost. Nothing was changed.");
+
         // The oldest first: when the daily limit ends it, the next run goes on with the others.
         var inARow = 0;
         foreach (var (path, _) in request.Kind == UpdateKind.Refresh ? [.. todo.OrderBy(t => t.SavedOn ?? DateOnly.MinValue)] : todo)
@@ -123,6 +126,11 @@ public sealed class UpdatePlanner(Func<Action<LookupException>, ITitleLookup> lo
             if (Failure<LookupAuthException>() is { } auth)
             {
                 stopped = $"The API key was not accepted: {auth.Message}";
+                break;
+            }
+            if (update.Status == UpdateStatus.Skipped && !Directory.Exists(root))
+            {
+                stopped = $"The connection to {root} was lost.";
                 break;
             }
             titles.Add(update);
@@ -168,8 +176,10 @@ public sealed class UpdatePlanner(Func<Action<LookupException>, ITitleLookup> lo
 
     private static void RequireInside(string path, string root)
     {
-        if (!Path.GetFullPath(path).StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        var full = Path.GetFullPath(path);
+        if (!Roots.IsInside(full, root) || full.Length <= Path.TrimEndingDirectorySeparator(root).Length + 1)
             throw new ProcessingException($"This title is not in {root}: {path}");
+        LibraryFolder.RequireNoSystem(root, [Path.GetRelativePath(root, full)]);
     }
 
     private static TitleUpdate Skipped(string folder, string message) => new() { Folder = folder, Status = UpdateStatus.Skipped, Message = message };

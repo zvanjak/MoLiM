@@ -107,7 +107,14 @@ changes nothing in them. It never runs by itself. A source that is not connected
 known about it, and the screen says from when that is. After Analyze or Undo it says that the
 numbers are out of date. The data is in `library.db` and `library.json` in MoLiM's own folder.
 
-A whole drive or share can be shown, but nothing in it is renamed: add the folder inside it.
+A whole drive, a mapped network drive or a share is a source like any other. The question for all its titles says that it
+is for the whole drive, and how many titles that are. Only titles that MoLiM named are updated. The drive where Windows
+is installed is only shown. Hidden folders, and those of Windows and of network disks, are left out.
+
+When the drive goes away in the middle of a change, MoLiM stops there. The log marks the step as unsure, and Undo looks at
+the disk to find out whether it was done. A mapped drive and its `\\server\share` are one place: they are added and counted
+once, and Undo refuses when the letter belongs to another share than when the change was made. Two server names for one
+computer cannot be told apart; MoLiM says so and does not guess.
 Removing a source only takes it off the list. The list is in `%LOCALAPPDATA%\MoLiM\window.json`,
 next to the cache and the logs of changes; `--data FOLDER` uses another folder, for a trial.
 `.env` can also be in that folder.
@@ -258,7 +265,10 @@ In processing:
 - A name longer than 255 characters is reported. A failure in one folder, such as a
   file in use, does not stop the others, and the folder is put back as it was.
 - Links to other folders are reported and not processed.
-- The root of a network share is refused too, not only the root of a drive.
+- The root of a drive or of a network share can be the library: a preview first, and then `--apply` with that saved plan
+  (`--plan FILE`). `--apply` alone is refused there. The drive where Windows is stays refused.
+- In a root, hidden folders and the known folders of Windows and of network disks (`$RECYCLE.BIN`, `Windows`, `@eaDir`,
+  `#recycle` and so on, only with exactly these names) are left out.
 
 In the commands:
 

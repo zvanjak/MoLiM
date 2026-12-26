@@ -177,24 +177,71 @@ public sealed class WindowTests : IDisposable
     }
 
     [Fact]
-    public async Task Nothing_can_be_changed_in_a_root()
+    public async Task A_whole_drive_is_a_source_like_any_other()
     {
-        // The name of a share that cannot exist, and a made-up list: nothing is read.
-        LibraryItem[] items = [new() { Name = "Heat.1995", Title = "Heat.1995", State = ItemState.Untitled }];
-        new SettingsStore(Data).Save(new AppSettings { Sources = [@"\\molim.invalid\share", @"\\molim.invalid\share\Films"] });
-        var main = new MainViewModel(Data, _desktop, _lookups, read: (_, _) => items);
-        await main.Pending;
-        if (!OperatingSystem.IsWindows())
-            return;
-        main.SelectedItem = main.Items[0];
-        Assert.Contains("changes nothing here", main.Notice);
-        Assert.False(main.AnalyzeCommand.CanExecute(null));
-
-        main.SelectedSource = main.Sources[1];
-        await main.Pending;
-        main.SelectedItem = main.Items[0];
+        Put("Heat.1995/a.mkv");
+        Put("$RECYCLE.BIN/a.mkv");
+        Molim.Core.Roots.ForTest.Value = new() { Root = Films };
+        var main = await MainAsync(Films);
         Assert.Null(main.Notice);
+        main.SelectedItem = Assert.Single(main.Items);
         Assert.True(main.AnalyzeCommand.CanExecute(null));
+        Assert.Contains("F2", main.AnalyzeHint);
+        Assert.True(main.UpdateFolderCommand.CanExecute(Molim.Processing.UpdateKind.Prefixes));
+        _desktop.Dialog = analyze =>
+        {
+            analyze.LookUpCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+            analyze.ApplyCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        };
+        await Task.Run(() => main.AnalyzeCommand.ExecuteAsync(null));
+        Assert.Contains("has its title now", main.Done);
+        Assert.NotNull(main.LastChange);
+    }
+
+    [Fact]
+    public async Task On_the_drive_of_Windows_the_window_says_why_nothing_can_be_changed()
+    {
+        Put("Heat.1995/a.mkv");
+        Molim.Core.Roots.ForTest.Value = new() { Root = Films, IsWindows = true };
+        var main = await MainAsync(Films);
+        main.SelectedItem = Assert.Single(main.Items);
+        Assert.Contains("Windows is installed", main.Notice);
+        Assert.Contains("Windows is installed", main.AnalyzeHint);
+        Assert.False(main.AnalyzeCommand.CanExecute(null));
+        Assert.False(main.UpdateFolderCommand.CanExecute(Molim.Processing.UpdateKind.Prefixes));
+    }
+
+    [Fact]
+    public async Task Says_why_Analyze_is_not_available()
+    {
+        Put("Heat.1995.mkv");
+        Put("Heat.1995/readme.txt");
+        Put("__Ronin  (1998) IMDB-8.0/a.mkv");
+        Put("Actors/__Ronin  (1998) IMDB-8.0/a.mkv");
+        var main = await MainAsync(Films);
+        Assert.Contains("Select a line", main.AnalyzeHint);
+        string Hint(Func<ItemRow, bool> which)
+        {
+            main.SelectedItem = main.Items.Single(which);
+            return main.AnalyzeHint;
+        }
+        Assert.Contains("folder or file with that name is already here", Hint(r => r.Item.State == ItemState.Blocked));
+        Assert.Contains("has its title already", Hint(r => r.Item.State == ItemState.Titled));
+        Assert.Contains("holds titles", Hint(r => r.Item.State == ItemState.Group));
+        Assert.Contains("F2", Hint(r => r.IsUntitled));
+    }
+
+    [Fact]
+    public async Task The_same_place_under_two_names_is_added_once()
+    {
+        Directory.CreateDirectory(Films);
+        Molim.Core.Roots.ForTest.Value = new() { Root = Films, Shares = { [Films] = @"\\molim.invalid\video" } };
+        var main = await MainAsync(Films);
+        _desktop.Picked = @"\\molim.invalid\video";
+        main.AddSourceCommand.Execute(null);
+        await main.Pending;
+        Assert.Single(main.Sources);
+        Assert.Contains("is the same place as", main.Done);
     }
 
     [Fact]

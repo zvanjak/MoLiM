@@ -31,6 +31,17 @@ public sealed class ItemRow(LibraryItem item)
 
     public bool IsUntitled => Item.State == ItemState.Untitled;
 
+    /// <summary>Why Analyze is not for this line, or null.</summary>
+    public string? WhyNoAnalyze => Item.State switch
+    {
+        ItemState.Untitled => null,
+        ItemState.Titled => "This one has its title already.",
+        ItemState.Group => "This folder holds titles and is no title itself. Add it as a source to analyze what is in it.",
+        _ when Item.LooseFiles.Count > 0 && !LibraryContents.IsNameless(Item) =>
+            "Analyze would put this file into a new folder with the same name, but a folder or file with that name is already here. Move or rename one of them, then choose Refresh.",
+        _ => $"This cannot be analyzed: {Item.Message}.",
+    };
+
     /// <summary>What a screen reader says for the line.</summary>
     public override string ToString() => string.Join(", ", new[] { Title, Year, Status.Length > 0 ? Status : $"{Kind}, rating {Rating}" }.Where(t => t.Length > 0));
 }

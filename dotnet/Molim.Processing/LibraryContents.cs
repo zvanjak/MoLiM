@@ -44,8 +44,14 @@ public sealed record LibraryItem
 /// <summary>Lists what is in a library folder. It only reads names, and no file.</summary>
 public static class LibraryContents
 {
-    /// <summary>True for the root of a drive or of a network share, where nothing may be changed. Does not touch the disk.</summary>
+    /// <summary>True for the root of a drive or of a network share. Does not touch the disk.</summary>
     public static bool IsRoot(string folder) => LibraryFolder.IsRoot(folder);
+
+    /// <summary>True for the root of the drive where Windows is, where nothing may be changed. Does not touch the disk.</summary>
+    public static bool IsWindowsDrive(string folder) => Roots.IsWindowsDrive(folder);
+
+    /// <summary>A loose video whose name cannot be the name of a folder.</summary>
+    public static bool IsNameless(LibraryItem item) => item.LooseFiles.Count > 0 && WindowsNames.TrimEnd(WindowsNames.Split(item.LooseFiles[0]).Stem).Length == 0;
 
     /// <exception cref="ProcessingException">The folder does not exist or cannot be read.</exception>
     public static IReadOnlyList<LibraryItem> Read(string folder, CancellationToken cancel = default)
@@ -56,6 +62,9 @@ public static class LibraryContents
             if (!Directory.Exists(root))
                 throw new ProcessingException($"The folder does not exist, or its drive is not connected: {root}");
             var entries = LibraryFolder.Entries(root).ToList();
+            var taken = entries.Select(e => e.Name).ToHashSet(LibraryFolder.Names);
+            if (LibraryFolder.IsRoot(root))
+                entries.RemoveAll(Roots.IsSystem);
             var items = new List<LibraryItem>();
             // Hidden folders are the recycle bin and the like.
             foreach (var entry in entries.OfType<DirectoryInfo>().Where(d => !d.Attributes.HasFlag(FileAttributes.Hidden)))
@@ -63,7 +72,7 @@ public static class LibraryContents
                 cancel.ThrowIfCancellationRequested();
                 items.Add(LibraryPlanner.IsProcessed(entry.Name) ? Titled(entry.Name) : Untitled(entry));
             }
-            foreach (var loose in LibraryPlanner.LooseVideos(entries, entries.Select(e => e.Name).ToHashSet(LibraryFolder.Names)))
+            foreach (var loose in LibraryPlanner.LooseVideos(entries, taken))
             {
                 items.Add(new LibraryItem
                 {

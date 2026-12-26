@@ -113,6 +113,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     private UpdatePlan? _plan;
     private CancellationTokenSource? _stop;
     private bool _ticking;
+    private int _found;
 
     /// <param name="root">The folder that the question names.</param>
     /// <param name="scopeText">"Films, 3 selected titles"</param>
@@ -134,6 +135,9 @@ public sealed partial class UpdateViewModel : ObservableObject
     public string ScopeText { get; }
 
     internal TimeSpan Pace { get; init; } = UpdatePlanner.UsualPace;
+
+    /// <summary>It is for all titles of a whole drive or network share.</summary>
+    internal bool IsWholeDrive { get; init; }
 
     /// <summary>What runs now, for tests and the screenshots.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
@@ -280,8 +284,12 @@ public sealed partial class UpdateViewModel : ObservableObject
         try
         {
             var age = Age.Value;
-            var plan = await Task.Run(() => new UpdatePlanner(_lookups.Create, _time) { Pace = Pace }
-                .PlanAsync(_scope(stop.Token) with { OlderThanMonths = IsRefresh ? age : null }, ((IProgress<UpdateProgress>)progress).Report, stop.Token), stop.Token);
+            var plan = await Task.Run(() =>
+            {
+                var request = _scope(stop.Token) with { OlderThanMonths = IsRefresh ? age : null };
+                _found = request.Titles.Count;
+                return new UpdatePlanner(_lookups.Create, _time) { Pace = Pace }.PlanAsync(request, ((IProgress<UpdateProgress>)progress).Report, stop.Token);
+            }, stop.Token);
             Show(plan);
         }
         catch (OperationCanceledException)
@@ -376,8 +384,11 @@ public sealed partial class UpdateViewModel : ObservableObject
             texts > 0 ? $"write the text files of {Titles(texts)}" : "",
         ];
         var what = string.Join(" and ", parts.Where(p => p.Length > 0));
-        Question = what.Length == 0 ? "" : $"{char.ToUpperInvariant(what[0])}{what[1..]} in {Root}? Undo can put it back.";
+        Question = what.Length == 0 ? "" : $"{char.ToUpperInvariant(what[0])}{what[1..]} in {Root}? Undo can put it back.{WholeDrive}";
     }
+
+    private string WholeDrive => IsWholeDrive && _plan is not null
+        ? $"\nThis covers the whole drive {Root}, where MoLiM found {Titles(_found)} that it named. Nothing else on it is changed." : "";
 
     private bool CanTickAny => CanChoose && HasPreview;
 

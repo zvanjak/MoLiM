@@ -1,3 +1,4 @@
+using Molim.Core;
 namespace Molim.Processing;
 
 /// <summary>What undoing a change will do. Making it changes nothing.</summary>
@@ -19,6 +20,9 @@ public sealed record UndoPlan
 
     /// <summary>Replaced files that stay, because somebody changed them.</summary>
     internal IReadOnlyList<LogStep> Kept { get; init; } = [];
+
+    /// <summary>What was never done, because the drive went away.</summary>
+    internal IReadOnlyList<LogStep> Missed { get; init; } = [];
 
     /// <summary>What the folder held when the plan was made.</summary>
     internal string Contents { get; init; } = "";
@@ -75,6 +79,12 @@ public static class ChangeUndoer
     private static UndoPlan PrepareChecked(RecordedChange change)
     {
         var root = LibraryFolder.Require(change.Root);
+        LibraryFolder.RequireNoSystem(root, [change.OldName, change.NewName]);
+        if (change.Share is { } share && !Roots.IsSame(root, share))
+        {
+            throw new ProcessingException(
+                $"{change.Root} was {share} when this was changed, and now it is {Roots.Share(root) ?? "another drive"}. MoLiM cannot tell whether that is the same place, so nothing was changed. Connect it as it was before.");
+        }
         try
         {
             return Prepare(change, root);
@@ -87,6 +97,17 @@ public static class ChangeUndoer
 
     private static UndoPlan Prepare(RecordedChange change, string root)
     {
+        var missed = change.Steps.Where(s => s.IsUnsure && DidNotHappen(s)).ToList();
+        if (missed.Count > 0)
+            change = change with { Steps = [.. change.Steps.Except(missed)] };
+        if (change.Steps.Count == 0)
+        {
+            return new UndoPlan
+            {
+                Change = change, CurrentName = change.OldName, Notes = [], Missed = missed,
+                Steps = ["Nothing has to be put back: the drive went away before anything was changed. This only takes the change off the list."],
+            };
+        }
         var rename = change.Steps.FirstOrDefault(s => s.Action == "rename");
         var moves = change.Steps.Where(s => s.Action == "move").Reverse().ToList();
         var create = change.Steps.FirstOrDefault(s => s.Action == "create");
@@ -153,7 +174,7 @@ public static class ChangeUndoer
             }
         }
 
-        if (rename is null && moves.Count == 0 && restore.Count == 0 && delete.Count == 0)
+        if (rename is null && moves.Count == 0 && restore.Count == 0 && delete.Count == 0 && create is null)
             throw new ProcessingException($"There is nothing left to undo. {string.Join(" ", notes)}");
 
         var steps = new List<string>();
@@ -170,17 +191,28 @@ public static class ChangeUndoer
 
         return new UndoPlan
         {
-            Change = change, CurrentName = name, Steps = steps, Notes = notes, Contents = LibraryFolder.ContentsOf(folder), Kept = kept,
+            Change = change, CurrentName = name, Steps = steps, Notes = notes, Contents = LibraryFolder.ContentsOf(folder), Kept = kept, Missed = missed,
             // What cannot be put back by a rename comes last.
             Order = [.. rename is null ? [] : new[] { rename }, .. moves, .. restore, .. delete, .. create is null ? [] : new[] { create }],
         };
     }
 
+    /// <summary>Whether the disk shows that an unsure step was not done.</summary>
+    private static bool DidNotHappen(LogStep step) => step.Action switch
+    {
+        "rename" or "move" => LibraryFolder.Exists(step.From) && !LibraryFolder.Exists(step.To),
+        "create" => !Directory.Exists(step.Path),
+        // Its folder may not have been renamed or may have been, but a text file comes before the new name.
+        "write" => !File.Exists(step.Path) && Directory.Exists(Path.GetDirectoryName(step.Path)),
+        "replace" => File.Exists(step.From) && ChangeLog.HashOf(File.ReadAllBytes(step.From)) == step.OldSha256,
+        _ => false,
+    };
+
     /// <summary>Does what the plan says: all of it or, when a step fails, none. Each step is recorded in the log of the change.</summary>
     /// <exception cref="ProcessingException">It was not undone. The message says why, and whether something could not be put back.</exception>
     public static void Undo(UndoPlan shown, TimeProvider? time = null)
     {
-        using var log = ChangeLog.Reopen(shown.Change.LogPath, time ?? TimeProvider.System);
+        using var log = ChangeLog.Reopen(shown.Change.LogPath, shown.Change.Root, time ?? TimeProvider.System);
         var plan = Prepare(shown.Change);
         RequireSame(plan, shown);
         Undo(plan, log);
@@ -196,7 +228,7 @@ public static class ChangeUndoer
     public static IReadOnlyList<(UndoPlan Title, string? Problem)> UndoAll(
         UndoBatchPlan shown, Action<UndoPlan, string?>? report = null, TimeProvider? time = null, CancellationToken cancel = default)
     {
-        using var log = ChangeLog.Reopen(shown.LogPath, time ?? TimeProvider.System);
+        using var log = ChangeLog.Reopen(shown.LogPath, shown.Titles.Count > 0 ? shown.Titles[0].Change.Root : "", time ?? TimeProvider.System);
         // Nobody else can write to the log now, so that one look at it is enough.
         var changes = ChangeHistory.ReadLog(shown.LogPath).Where(c => !c.IsUndone).ToDictionary(c => (c.Root, c.OldName));
         var results = new List<(UndoPlan, string?)>();
@@ -205,6 +237,7 @@ public static class ChangeUndoer
             if (cancel.IsCancellationRequested)
                 break;
             string? problem = null;
+            log.Root = title.Change.Root;
             try
             {
                 var plan = PrepareChecked(changes.GetValueOrDefault((title.Change.Root, title.Change.OldName)) ?? throw new ProcessingException("This change was already undone."));
@@ -215,8 +248,13 @@ public static class ChangeUndoer
             {
                 problem = e.Message;
             }
+            var isLost = problem is not null && !Directory.Exists(title.Change.Root);
+            if (isLost)
+                problem = $"The connection to {title.Change.Root} was lost, so MoLiM stopped here. Connect the drive again and use Undo again for this title and the others. ({problem})";
             results.Add((title, problem));
             report?.Invoke(title, problem);
+            if (isLost)
+                break;
         }
         return results;
     }
@@ -232,6 +270,8 @@ public static class ChangeUndoer
         var done = new Stack<Action>();
         try
         {
+            foreach (var step in plan.Missed)
+                log.DidNotHappen(step.Id);
             foreach (var step in plan.Order)
                 done.Push(PutBack(step, plan.Change.LogPath, log));
             foreach (var step in plan.Kept)

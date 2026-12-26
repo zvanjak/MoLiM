@@ -1,3 +1,4 @@
+using Molim.Core;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -16,6 +17,7 @@ namespace Molim.Processing;
 /// {"id":5,"time":"...","action":"replace","from":"...\\old.txt","path":"...\\new.txt","sha256":"...","old":"...","written":"...","backup":"5.txt"}
 /// {"id":4,"failed":"..."}
 /// {"id":3,"undone":true}
+/// {"id":7,"unsure":"..."}
 /// {"id":6,"time":"...","action":"rename","from":"D:\\Films\\__Heat  (1995) ...","to":"D:\\Films\\Heat.1995","undoes":4}
 /// </code>
 /// A line is on the disk before its change starts, so that no change can be missing. To undo, go from the last
@@ -25,7 +27,9 @@ namespace Molim.Processing;
 /// an empty folder. "replace" gives a text file new content and perhaps another name; "sha256" is of the new content,
 /// "old" of the old one, "written" is when the old one was written, and "backup" is its copy in the folder beside the
 /// log that has the name of the log with "-old". "restore" puts it back, and "keep" says that an undo left the new one,
-/// because somebody changed it. Older logs have no "sha256", the hash of the file as it was written.
+/// because somebody changed it. "unsure" says that the drive went away during the change, so that only a look at the disk can
+/// tell whether it was made. "share" is the network share of the drive, whose letter can belong to another one later.
+/// Older logs have no "sha256", the hash of the file as it was written.
 /// </summary>
 internal sealed class ChangeLog : IDisposable
 {
@@ -34,6 +38,14 @@ internal sealed class ChangeLog : IDisposable
     private readonly FileStream _file;
     private readonly TimeProvider _time;
     private int _id;
+    private string? _share;
+
+    /// <summary>The library folder of the changes that follow.</summary>
+    public required string Root
+    {
+        get;
+        set => (field, _share) = (value, Roots.Share(value));
+    }
 
     /// <summary>Where the old versions of replaced files are, for the log with this path.</summary>
     public static string BackupFolder(string logPath) =>
@@ -41,7 +53,7 @@ internal sealed class ChangeLog : IDisposable
 
     /// <summary>Opens an existing log to add to it. Nobody else can write to it meanwhile.</summary>
     /// <exception cref="ProcessingException">It cannot be opened.</exception>
-    public static ChangeLog Reopen(string path, TimeProvider time)
+    public static ChangeLog Reopen(string path, string root, TimeProvider time)
     {
         try
         {
@@ -55,7 +67,7 @@ internal sealed class ChangeLog : IDisposable
                 var last = ChangeHistory.LastId(Encoding.UTF8.GetString(content, 0, length));
                 file.SetLength(length);
                 file.Seek(0, SeekOrigin.End);
-                return new ChangeLog(file, time, last);
+                return new ChangeLog(file, time, last) { Root = root };
             }
             catch
             {
@@ -121,21 +133,35 @@ internal sealed class ChangeLog : IDisposable
     /// <summary>Puts back a change of this run.</summary>
     public void Undo(int id, Action undo)
     {
-        undo();
+        try
+        {
+            undo();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException && !Directory.Exists(Root))
+        {
+            Append(new { id, unsure = e.Message });
+            throw;
+        }
         Append(new { id, undone = true });
     }
+
+    /// <summary>A look at the disk showed that an unsure change was never made.</summary>
+    public void DidNotHappen(int id) => Append(new { id, failed = "The drive went away before it." });
 
     private int Run(Func<int, object> describe, Action change)
     {
         var id = ++_id;
-        Append(describe(id));
+        var line = JsonSerializer.SerializeToNode(describe(id), Json)!.AsObject();
+        if (_share is not null)
+            line["share"] = _share;
+        Append(line);
         try
         {
             change();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Append(new { id, failed = e.Message });
+            Append(Directory.Exists(Root) ? new { id, failed = e.Message } : (object)new { id, unsure = e.Message });
             throw;
         }
         return id;

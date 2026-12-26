@@ -1,3 +1,4 @@
+using Molim.Core;
 using System.Globalization;
 using System.Text.Json;
 using Molim.Processing;
@@ -68,7 +69,14 @@ public sealed class LibraryData(string dataFolder, TimeProvider? time = null)
     }
 
     /// <exception cref="StoreException">The database cannot be read.</exception>
-    public IReadOnlyList<LibraryTitle> ReadTitles() => File.Exists(_database) ? LibraryReader.Read(_database) : [];
+    public IReadOnlyList<LibraryTitle> ReadTitles() => File.Exists(_database) ? OnePlaceOnce(LibraryReader.Read(_database)) : [];
+
+    /// <summary>A folder that was read under a drive letter and under its share is one folder.</summary>
+    private static List<LibraryTitle> OnePlaceOnce(IReadOnlyList<LibraryTitle> titles)
+    {
+        var real = Roots.Resolver();
+        return [.. titles.Select(t => t.Folders.Count < 2 ? t : t with { Folders = [.. t.Folders.DistinctBy(real, Paths)] })];
+    }
 
     /// <summary>
     /// Reads all sources into the database. What is known about a source that is not connected stays.
@@ -83,13 +91,27 @@ public sealed class LibraryData(string dataFolder, TimeProvider? time = null)
         var connected = sources.Where(Directory.Exists).ToList();
         cancel.ThrowIfCancellationRequested();
 
-        var scan = LibraryScan.Run(connected, cancel);
+        // The same place under two names is read once, or every title in it would be there twice.
+        var read = new List<string>();
+        foreach (var source in connected)
+        {
+            if (read.Find(r => !Paths.Equals(r, source) && Roots.IsSame(r, source)) is { } same)
+            {
+                problems.Add($"{source} is the same place as {same}, so it was read once.");
+                continue;
+            }
+            if (read.Find(r => Roots.MayBeSame(r, source)) is { } maybe)
+                problems.Add($"{source} may be the same place as {maybe}. MoLiM cannot tell. If it is, remove one of them, or its titles are counted twice.");
+            read.Add(source);
+        }
+
+        var scan = LibraryScan.Run(read, cancel);
         ImportReport report;
         Directory.CreateDirectory(dataFolder);
         try
         {
             using var store = new LibraryStore(_database, time);
-            report = LibraryImport.Run(store, connected, progress, cancel);
+            report = LibraryImport.Run(store, read, progress, cancel);
         }
         catch (DirectoryNotFoundException e)
         {

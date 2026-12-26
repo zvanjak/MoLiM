@@ -371,6 +371,7 @@ public sealed class StatisticsTests : IDisposable
         Assert.Equal(["1|Rare Person|9.50|1", "2|Ivo Ivić|8.00|3", "3|Đurđa Anić|7.73|11"], Lines());
         directors.Average = null!;
         Assert.Equal("All titles", directors.Average.Name);
+        await statistics.Pending; // A count that ends later would clear the selection below.
 
         directors.People.Filter = "durda";
         Assert.Equal("1 of 3", directors.People.Shown);

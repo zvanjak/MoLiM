@@ -1,3 +1,4 @@
+using Molim.Core;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,16 +15,23 @@ internal static class LibraryFolder
     public static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
 
     /// <summary>The full path of a folder that may be processed.</summary>
-    /// <exception cref="ProcessingException">It does not exist, or is the root of a drive or of a network share.</exception>
+    /// <exception cref="ProcessingException">It does not exist, or is the root of the drive where Windows is.</exception>
     public static string Require(string folder)
     {
         var full = FullPath(folder);
         if (!Directory.Exists(full))
-            throw new ProcessingException($"The folder does not exist: {full}");
+            throw new ProcessingException($"The folder does not exist, or its drive is not connected: {full}");
+        if (IsRoot(full))
+        {
+            // Also under another letter or as a share.
+            if (Directory.Exists(Path.Combine(full, "Windows", "System32")))
+                RefuseWindows(full);
+            return full;
+        }
         try
         {
-            if (Directory.ResolveLinkTarget(full, returnFinalTarget: true) is { } target)
-                RefuseRoot(target.FullName);
+            if (Directory.ResolveLinkTarget(full, returnFinalTarget: true) is { } target && IsRoot(target.FullName))
+                throw new ProcessingException($"The folder is a link to a whole drive. Choose the drive itself: {full}");
         }
         catch (IOException e)
         {
@@ -33,21 +41,22 @@ internal static class LibraryFolder
     }
 
     /// <summary>The full path, without a look at the disk.</summary>
-    /// <exception cref="ProcessingException">It is unclear, or the root of a drive or of a network share.</exception>
+    /// <exception cref="ProcessingException">It is unclear, or the root of the drive where Windows is.</exception>
     internal static string FullPath(string folder)
     {
         var full = Normalize(folder);
-        RefuseRoot(full);
+        if (Roots.IsWindowsDrive(full))
+            RefuseWindows(full);
         return full;
     }
 
-    /// <summary>The full path, also of a root: enough to look at a folder, but not to change it.</summary>
+    /// <summary>The full path, also of the drive of Windows: enough to look at a folder, but not to change it.</summary>
     /// <exception cref="ProcessingException">It is unclear.</exception>
     internal static string Normalize(string folder)
     {
         if (string.IsNullOrWhiteSpace(folder))
             throw new ProcessingException("No folder was given.");
-        // "\\?\Z:\" would get around the check for a root, and "Z:" and "\Movies" depend on the current drive.
+        // "\\?\Z:\" would get around the checks for a root, and "Z:" and "\Movies" depend on the current drive.
         if (folder.Replace('/', '\\') is var p && (p.StartsWith(@"\\?\", StringComparison.Ordinal) || p.StartsWith(@"\\.\", StringComparison.Ordinal)))
             throw new ProcessingException($"Write the folder without the prefix: {folder}");
         if (Path.IsPathRooted(folder) && !Path.IsPathFullyQualified(folder))
@@ -56,21 +65,41 @@ internal static class LibraryFolder
         return Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
     }
 
-    private static void RefuseRoot(string path)
+    private static void RefuseWindows(string path) =>
+        throw new ProcessingException($"Windows is installed on this drive, so MoLiM changes nothing directly in {path}. Choose the folder in it that has the movies or series.");
+
+    internal static bool IsRoot(string path) => Roots.IsRoot(path);
+
+    /// <summary>A plan can come from a file: in a root it must not name a folder of Windows or of the disk.</summary>
+    /// <param name="names">Paths inside the root.</param>
+    /// <exception cref="ProcessingException">It does.</exception>
+    public static void RequireNoSystem(string root, IEnumerable<string> names)
     {
-        if (IsRoot(path))
-            throw new ProcessingException($"Refusing to process the root of a drive or of a network share: {path}");
+        if (IsRoot(root) && names.FirstOrDefault(n => Roots.IsSystemName(n.Split('\\', '/')[0])) is { } name)
+            throw new ProcessingException($"'{name}' belongs to Windows or to the disk, and is no title.");
     }
 
-    internal static bool IsRoot(string path) =>
-        Path.GetPathRoot(path) is { } root
-        && Path.TrimEndingDirectorySeparator(path).Length <= Path.TrimEndingDirectorySeparator(root).Length;
-
     /// <summary>A plan or a log must not become a part of the library.</summary>
-    public static void RequireOutside(string path, string root, string what)
+    /// <param name="titles">The folders inside the root that will be changed.</param>
+    public static void RequireOutside(string path, string root, string what, IEnumerable<string>? titles = null)
     {
-        if (Names.Equals(Path.GetFullPath(path), root) || Path.GetFullPath(path).StartsWith(Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            throw new ProcessingException($"Choose a place for the {what} outside the library folder: {path}");
+        path = Path.GetFullPath(path);
+        if (IsInLibrary(path, root) || (titles ?? []).Any(t => Roots.IsInside(path, Path.Combine(root, t))))
+            throw new ProcessingException($"Choose a place for the {what} outside the library folder{(IsRoot(root) ? ", or in a folder of its own" : "")}: {path}");
+    }
+
+    /// <summary>
+    /// Whether a file would be among the titles. When a whole drive is the library, other folders on it are not: only what is
+    /// directly on the drive or in the folder of a title.
+    /// </summary>
+    public static bool IsInLibrary(string path, string root)
+    {
+        if (!Roots.IsInside(path, root))
+            return false;
+        if (!IsRoot(root))
+            return true;
+        var parts = path[Path.TrimEndingDirectorySeparator(root).Length..].Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length < 2 || parts[..^1].Any(LibraryPlanner.IsProcessed);
     }
 
     public static IEnumerable<FileSystemInfo> Entries(string folder) =>

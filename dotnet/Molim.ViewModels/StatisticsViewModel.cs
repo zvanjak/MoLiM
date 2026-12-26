@@ -342,7 +342,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
         if (table.Table is null || _desktop.PickNewFile($"Save \"{table.Name}\" as CSV", $"MoLiM {table.Name}.csv") is not { } path)
             return;
         (Done, Problem) = (null, null);
-        if (_sources().Any(s => LibraryReports.IsInside(path, s)))
+        if (_sources().Any(s => LibraryFolder.IsInLibrary(path, s)))
         {
             Problem = "Choose a place outside your source folders. MoLiM does not put such files among your movies.";
             return;

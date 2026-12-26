@@ -15,6 +15,8 @@ public static class UpdateScope
         var scan = LibraryScan.Run([root], cancel);
         if (scan.Problems.Find(p => p.Path == root) is { Reason: { } reason })
             throw new ProcessingException(reason);
+        if (!Directory.Exists(root))
+            throw new LibraryLostException($"The connection to {root} was lost. Nothing was changed.");
         if (names is null)
             return new(kind, root, scan.TitleFolders) { Problems = scan.Problems };
         var titles = scan.TitleFolders.Where(t => names.Contains(Path.GetFileName(t), LibraryFolder.Names)).ToList();

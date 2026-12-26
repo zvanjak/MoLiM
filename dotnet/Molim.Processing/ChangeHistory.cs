@@ -12,6 +12,12 @@ internal sealed record LogStep(int Id, DateTimeOffset Time, string Action, strin
 
     public DateTime Written { get; init; }
     public string Backup { get; init; } = "";
+
+    /// <summary>The network share where it was, if any.</summary>
+    public string? Share { get; init; }
+
+    /// <summary>The drive went away meanwhile, so nobody knows whether it was done.</summary>
+    public bool IsUnsure { get; init; }
 }
 
 /// <summary>What an earlier run did with one title, from its log.</summary>
@@ -35,6 +41,8 @@ public sealed record RecordedChange
 
     /// <summary>It gave the folder another name, or moved files into it. Otherwise only text files changed.</summary>
     public required bool IsRenamed { get; init; }
+
+    internal string? Share { get; init; }
 
     /// <summary>What is still to be put back, in the order in which it was done.</summary>
     internal IReadOnlyList<LogStep> Steps { get; init; } = [];
@@ -106,6 +114,7 @@ public static class ChangeHistory
             changes.Add(new RecordedChange
             {
                 LogPath = path, Time = all[0].Time, Root = Path.GetDirectoryName(group.Key)!, OldName = name, NewName = newName,
+                Share = all[0].Share,
                 Title = LibraryPlanner.IsProcessed(newName) ? LibraryContents.Titled(newName).Title : newName,
                 IsRenamed = all.Any(s => s.Action is "rename" or "move"), IsUndone = !left.Any(isMain), Steps = left,
             });
@@ -135,6 +144,7 @@ public static class ChangeHistory
     {
         var steps = new List<LogStep>();
         var dropped = new HashSet<int>();
+        var unsure = new HashSet<int>();
         var last = 0;
         try
         {
@@ -150,12 +160,17 @@ public static class ChangeHistory
                     dropped.Add(id);
                     continue;
                 }
+                if (root.TryGetProperty("unsure", out _))
+                {
+                    unsure.Add(id);
+                    continue;
+                }
                 string Text(string name) => root.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
                 steps.Add(new LogStep(
                     id, DateTimeOffset.Parse(Text("time"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), Text("action"), Text("path"), Text("from"), Text("to"),
                     Text("sha256") is { Length: > 0 } hash ? hash : null, root.TryGetProperty("undoes", out var undoes) ? undoes.GetInt32() : null)
                 {
-                    OldSha256 = Text("old") is { Length: > 0 } old ? old : null, Backup = Text("backup"),
+                    OldSha256 = Text("old") is { Length: > 0 } old ? old : null, Backup = Text("backup"), Share = Text("share") is { Length: > 0 } share ? share : null,
                     Written = Text("written") is { Length: > 0 } written ? DateTime.Parse(written, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) : default,
                 });
             }
@@ -164,7 +179,13 @@ public static class ChangeHistory
         {
             throw new ProcessingException($"The log is damaged: {path}");
         }
-        return ([.. steps.Where(s => !dropped.Contains(s.Id))], last);
+        // Whether something was put back is unsure: then it is unsure whether it is still there.
+        foreach (var undo in steps.Where(s => s.Undoes is not null && unsure.Contains(s.Id) && !dropped.Contains(s.Id)))
+        {
+            dropped.Add(undo.Id);
+            unsure.Add(undo.Undoes!.Value);
+        }
+        return ([.. steps.Where(s => !dropped.Contains(s.Id)).Select(s => unsure.Contains(s.Id) ? s with { IsUnsure = true } : s)], last);
     }
 
     /// <summary>A log is a file that anybody can edit, so nothing in it may lead out of the title's folder and its library.</summary>

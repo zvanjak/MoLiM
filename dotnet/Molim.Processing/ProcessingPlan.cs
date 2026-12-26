@@ -101,4 +101,7 @@ public sealed record ProcessingPlan
 }
 
 /// <summary>Processing could not start. Nothing in the library was changed.</summary>
-public sealed class ProcessingException(string message) : Exception(message);
+public class ProcessingException(string message) : Exception(message);
+
+/// <summary>The drive of the library went away. Unlike with the others, something may have been changed before that; the message says so.</summary>
+public sealed class LibraryLostException(string message) : ProcessingException(message);

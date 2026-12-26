@@ -115,6 +115,19 @@ public sealed class UpdateTests : IDisposable
 
     private void UndoRun() => Assert.All(ChangeUndoer.UndoAll(ChangeUndoer.PrepareAll(LastLog)), r => Assert.Null(r.Problem));
 
+    [Fact]
+    public async Task The_question_for_a_whole_drive_says_so_with_the_number_of_titles()
+    {
+        Folder("Heat  (1995) IMDB-8.3 Crime");
+        Folder("__Ronin  (1998) IMDB-8.0 Crime");
+        Molim.Core.Roots.ForTest.Value = new() { Root = Films };
+        var update = new UpdateViewModel(UpdateKind.Prefixes, Films, "All", c => UpdateScope.In(UpdateKind.Prefixes, Films, cancel: c), new Source(this), null!, Logs) { IsWholeDrive = true };
+        await update.Pending;
+        Assert.Contains("covers the whole drive", update.Question);
+        Assert.Contains("found 2 titles", update.Question);
+        Assert.Contains("Rename 1 folder", update.Question);
+    }
+
     // ----------------------------------------------------------------------- //
     // Prefixes
 

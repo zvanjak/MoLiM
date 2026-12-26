@@ -76,6 +76,8 @@ public sealed class LibraryPlanner(ITitleLookup lookup, TimeProvider? time = nul
         var planned = new List<PlannedFolder>();
         var todo = new List<PlannedFolder>();
         var processed = 0;
+        if (LibraryFolder.IsRoot(root))
+            entries.RemoveAll(Roots.IsSystem);
 
         foreach (var entry in entries.OfType<DirectoryInfo>())
         {

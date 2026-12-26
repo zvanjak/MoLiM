@@ -49,15 +49,15 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
             errors.WriteLine($"ERROR: {e.Message} Set them as environment variables, or in a file named .env in the current folder.");
             return NothingDone;
         }
+        catch (Exception e) when (e is ChangeLogException or LibraryLostException)
+        {
+            errors.WriteLine($"ERROR: {e.Message}");
+            return NeedsALook;
+        }
         catch (Exception e) when (e is ProcessingException or StoreException or ReportException or DirectoryNotFoundException)
         {
             errors.WriteLine($"ERROR: {e.Message}");
             return NothingDone;
-        }
-        catch (ChangeLogException e)
-        {
-            errors.WriteLine($"ERROR: {e.Message}");
-            return NeedsALook;
         }
         catch (OperationCanceledException)
         {
@@ -78,6 +78,7 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
 
     private async Task<int> ProcessAsync(ProcessCommand command, CancellationToken cancel)
     {
+        RequirePlanForRoot(command.Folder, command.Apply, command.PlanFile);
         ProcessingPlan plan;
         if (command is { Apply: true, PlanFile: { } saved })
         {
@@ -107,6 +108,13 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
         else if (plan.Folders.Any(f => f.ChangesSomething))
             output.WriteLine("Run the same command with --apply to do it. To apply exactly this preview, save it first with --plan FILE.");
         return plan.Folders.Any(NeedsAttention) ? NeedsALook : Done;
+    }
+
+    /// <summary>A whole drive is a lot to change without having seen it.</summary>
+    private static void RequirePlanForRoot(string folder, bool apply, string? plan)
+    {
+        if (apply && plan is null && LibraryFolder.IsRoot(LibraryFolder.Normalize(folder)))
+            throw new ProcessingException($"{folder} is a whole drive or network share. First save a preview with --plan FILE and look at it, and then run the same command with --apply.");
     }
 
     private static void RequireNew(string? file, string root, string what)
@@ -172,6 +180,7 @@ internal sealed class Application(TextWriter output, TextWriter errors, Lookups 
 
     private async Task<int> UpdateAsync(UpdateCommand command, CancellationToken cancel)
     {
+        RequirePlanForRoot(command.Folder, command.Apply, command.PlanFile);
         UpdatePlan plan;
         if (command is { Apply: true, PlanFile: { } saved })
         {

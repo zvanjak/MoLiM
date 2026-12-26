@@ -48,6 +48,22 @@ public sealed class CommandLineTests : IDisposable
         return await new Application(_output, _errors, lookups, Logs) { Pace = TimeSpan.Zero }.RunAsync(args);
     }
 
+    [Fact]
+    public async Task Only_a_saved_plan_is_applied_to_a_whole_drive()
+    {
+        Put("Matrix.1999/a.mkv");
+        Molim.Core.Roots.ForTest.Value = new() { Root = Library };
+        var before = Directory.GetDirectories(Library);
+        var plan = Path.Combine(_root, "plan.json");
+        Assert.Equal(Application.NothingDone, await RunAsync("movies", Library, "--apply"));
+        Assert.Contains("--plan FILE", _errors.ToString());
+        Assert.Equal(Application.NothingDone, await RunAsync("prefixes", Library, "--apply"));
+        Assert.Equal(Application.Done, await RunAsync("movies", Library, "--plan", plan));
+        Assert.Equal(before, Directory.GetDirectories(Library));
+        Assert.Equal(Application.Done, await RunAsync("movies", Library, "--apply", "--plan", plan));
+        Assert.Contains("IMDB-8.7", Assert.Single(Directory.GetDirectories(Library)));
+    }
+
     private void Put(string path, string content = "x")
     {
         var full = Path.Combine(Library, path);
@@ -208,13 +224,13 @@ public sealed class CommandLineTests : IDisposable
     }
 
     [Fact]
-    public async Task A_root_is_refused()
+    public async Task A_share_that_is_not_there_is_refused()
     {
         if (!OperatingSystem.IsWindows())
             return;
         // A share that cannot exist, and never a real drive.
         Assert.Equal(2, await RunAsync("movies", @"\\molim.invalid\share"));
-        Assert.Contains("Refusing to process the root", _errors.ToString());
+        Assert.Contains("not connected", _errors.ToString());
         Assert.Empty(_http.Requests);
     }
 

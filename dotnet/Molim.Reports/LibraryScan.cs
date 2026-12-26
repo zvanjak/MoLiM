@@ -33,6 +33,7 @@ public sealed class LibraryScan
     private const int DeepestGroup = 4;
 
     private readonly HashSet<string> _visited = new(LibraryFolder.Names);
+    private readonly Func<string, string> _real = Roots.Resolver();
 
     /// <summary>The paths of the folders that have a proper title.</summary>
     public List<string> TitleFolders { get; } = [];
@@ -58,8 +59,8 @@ public sealed class LibraryScan
 
     private void Visit(string folder, int depth, CancellationToken cancel)
     {
-        if (!_visited.Add(folder))
-            return; // one of the folders is inside another
+        if (!_visited.Add(_real(folder)))
+            return; // one of the folders is inside another, or the same under another name
         IReadOnlyList<LibraryItem> items;
         try
         {
