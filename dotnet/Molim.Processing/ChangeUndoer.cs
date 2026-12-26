@@ -24,6 +24,9 @@ public sealed record UndoPlan
     /// <summary>What was never done, because the drive went away.</summary>
     internal IReadOnlyList<LogStep> Missed { get; init; } = [];
 
+    /// <summary>Tells by its hash whether MoLiM wrote a cover.jpg.</summary>
+    internal Func<string, bool>? IsOurCover { get; init; }
+
     /// <summary>What the folder held when the plan was made.</summary>
     internal string Contents { get; init; } = "";
 }
@@ -35,27 +38,30 @@ public sealed record UndoBatchPlan(string LogPath, IReadOnlyList<UndoPlan> Title
 
 /// <summary>
 /// Puts back what a log says that was done with one title. Everything is checked before the first change. It overwrites
-/// and merges nothing, and deletes only text files that are still as MoLiM wrote them, and its own folder when that is empty.
+/// and merges nothing, and deletes only files that are still as MoLiM wrote them, and its own folder when that is empty.
 /// </summary>
 public static class ChangeUndoer
 {
     private const int SharingViolation = unchecked((int)0x80070020);
     private const int LockViolation = unchecked((int)0x80070021);
 
+    internal static string HashOf(byte[] content) => ChangeLog.HashOf(content);
+
+    /// <param name="isOurCover">Tells by its hash whether MoLiM wrote a cover.jpg. Without it, every cover stays.</param>
     /// <exception cref="ProcessingException">It cannot be undone; the message says why.</exception>
-    public static UndoPlan Prepare(RecordedChange change)
+    public static UndoPlan Prepare(RecordedChange change, Func<string, bool>? isOurCover = null)
     {
         // The log again: the change may have been undone meanwhile, also from another window.
         change = ChangeHistory.ReadLog(change.LogPath).FirstOrDefault(c => c.Root == change.Root && c.OldName == change.OldName)
             ?? throw new ProcessingException("The change is no longer in its log.");
         if (change.IsUndone)
             throw new ProcessingException("This change was already undone.");
-        return PrepareChecked(change);
+        return PrepareChecked(change, isOurCover);
     }
 
     /// <summary>The same for everything that one run did and that is not undone yet.</summary>
     /// <exception cref="ProcessingException">The log cannot be read, or everything in it is undone.</exception>
-    public static UndoBatchPlan PrepareAll(string logPath, CancellationToken cancel = default)
+    public static UndoBatchPlan PrepareAll(string logPath, Func<string, bool>? isOurCover = null, CancellationToken cancel = default)
     {
         var changes = ChangeHistory.ReadLog(logPath).Where(c => !c.IsUndone).Reverse().ToList();
         if (changes.Count == 0)
@@ -66,7 +72,7 @@ public static class ChangeUndoer
             cancel.ThrowIfCancellationRequested();
             try
             {
-                plans.Add(PrepareChecked(change));
+                plans.Add(PrepareChecked(change, isOurCover));
             }
             catch (ProcessingException e)
             {
@@ -76,7 +82,7 @@ public static class ChangeUndoer
         return new(logPath, plans, problems);
     }
 
-    private static UndoPlan PrepareChecked(RecordedChange change)
+    private static UndoPlan PrepareChecked(RecordedChange change, Func<string, bool>? isOurCover)
     {
         var root = LibraryFolder.Require(change.Root);
         LibraryFolder.RequireNoSystem(root, [change.OldName, change.NewName]);
@@ -87,7 +93,7 @@ public static class ChangeUndoer
         }
         try
         {
-            return Prepare(change, root);
+            return Prepare(change, root, isOurCover);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -95,7 +101,7 @@ public static class ChangeUndoer
         }
     }
 
-    private static UndoPlan Prepare(RecordedChange change, string root)
+    private static UndoPlan Prepare(RecordedChange change, string root, Func<string, bool>? isOurCover)
     {
         var missed = change.Steps.Where(s => s.IsUnsure && DidNotHappen(s)).ToList();
         if (missed.Count > 0)
@@ -163,6 +169,11 @@ public static class ChangeUndoer
             else
                 delete.Add(write);
         }
+        // With its text file the folder is no longer a title, and the cover goes too. It can also be from later, when the title was
+        // looked at. It is put back like the text file, so it has the same number in the log.
+        if (isOurCover is not null && delete.Find(d => CoverFile.IsTitleText(Path.GetFileName(d.Path))) is { } text
+            && CoverFile.Read(folder) is { Image: not null } cover && isOurCover(cover.Hash))
+            delete.Add(text with { Path = Path.Combine(Path.GetDirectoryName(text.Path)!, CoverFile.Name), Sha256 = cover.Hash });
         if (create is not null)
         {
             var goes = moves.Select(m => m.To).Concat(delete.Select(d => d.Path)).Select(p => Path.GetFileName(p)!).ToHashSet(LibraryFolder.Names);
@@ -191,7 +202,7 @@ public static class ChangeUndoer
 
         return new UndoPlan
         {
-            Change = change, CurrentName = name, Steps = steps, Notes = notes, Contents = LibraryFolder.ContentsOf(folder), Kept = kept, Missed = missed,
+            Change = change, CurrentName = name, Steps = steps, Notes = notes, Contents = LibraryFolder.ContentsOf(folder), Kept = kept, Missed = missed, IsOurCover = isOurCover,
             // What cannot be put back by a rename comes last.
             Order = [.. rename is null ? [] : new[] { rename }, .. moves, .. restore, .. delete, .. create is null ? [] : new[] { create }],
         };
@@ -213,7 +224,7 @@ public static class ChangeUndoer
     public static void Undo(UndoPlan shown, TimeProvider? time = null)
     {
         using var log = ChangeLog.Reopen(shown.Change.LogPath, shown.Change.Root, time ?? TimeProvider.System);
-        var plan = Prepare(shown.Change);
+        var plan = Prepare(shown.Change, shown.IsOurCover);
         RequireSame(plan, shown);
         Undo(plan, log);
     }
@@ -240,7 +251,7 @@ public static class ChangeUndoer
             log.Root = title.Change.Root;
             try
             {
-                var plan = PrepareChecked(changes.GetValueOrDefault((title.Change.Root, title.Change.OldName)) ?? throw new ProcessingException("This change was already undone."));
+                var plan = PrepareChecked(changes.GetValueOrDefault((title.Change.Root, title.Change.OldName)) ?? throw new ProcessingException("This change was already undone."), title.IsOurCover);
                 RequireSame(plan, title);
                 Undo(plan, log);
             }
@@ -266,6 +277,12 @@ public static class ChangeUndoer
     }
 
     private static void Undo(UndoPlan plan, ChangeLog log)
+    {
+        lock (CoverFile.Changing)
+            PutBackAll(plan, log);
+    }
+
+    private static void PutBackAll(UndoPlan plan, ChangeLog log)
     {
         var done = new Stack<Action>();
         try

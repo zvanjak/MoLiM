@@ -39,6 +39,9 @@ internal sealed class ImageConverter : IValueConverter
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
             image.StreamSource = new MemoryStream(bytes);
+            // Somebody's own cover.jpg can be a very large picture.
+            if (bytes.Length > 500_000)
+                image.DecodePixelWidth = 600;
             image.EndInit();
             image.Freeze();
             return image;

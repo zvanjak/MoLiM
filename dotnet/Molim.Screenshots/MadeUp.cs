@@ -222,22 +222,24 @@ internal sealed class MadeUpLookups : ILookupSource, ITitleLookup
     }
 
     /// <summary>A drawn poster.</summary>
-    public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel)
+    public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(Draw(Color.FromRgb(120, 80, 140), Brushes.MidnightBlue));
+
+    public static byte[] Draw(Color sky, Brush hills)
     {
         var drawing = new DrawingVisual();
         using (var context = drawing.RenderOpen())
         {
-            context.DrawRectangle(new LinearGradientBrush(Color.FromRgb(24, 40, 72), Color.FromRgb(120, 80, 140), 90), null, new Rect(0, 0, 300, 450));
+            context.DrawRectangle(new LinearGradientBrush(Color.FromRgb(24, 40, 72), sky, 90), null, new Rect(0, 0, 300, 450));
             context.DrawEllipse(Brushes.Bisque, null, new Point(205, 120), 46, 46);
-            context.DrawGeometry(Brushes.MidnightBlue, null, Geometry.Parse("M0,330 L90,250 L170,320 L240,270 L300,330 L300,450 L0,450 Z"));
+            context.DrawGeometry(hills, null, Geometry.Parse("M0,330 L90,250 L170,320 L240,270 L300,330 L300,450 L0,450 Z"));
         }
         var bitmap = new RenderTargetBitmap(300, 450, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(drawing);
-        var png = new PngBitmapEncoder();
-        png.Frames.Add(BitmapFrame.Create(bitmap));
+        var jpeg = new JpegBitmapEncoder { QualityLevel = 90 };
+        jpeg.Frames.Add(BitmapFrame.Create(bitmap));
         using var stream = new MemoryStream();
-        png.Save(stream);
-        return Task.FromResult<byte[]?>(stream.ToArray());
+        jpeg.Save(stream);
+        return stream.ToArray();
     }
 }
 

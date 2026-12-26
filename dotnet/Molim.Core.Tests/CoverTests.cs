@@ -31,8 +31,15 @@ public sealed class CoverTests : IDisposable
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
-    /// <summary>The start of a PNG file, which is all that is looked at, and then a number to tell it from others.</summary>
-    private static byte[] Picture(int number = 1, int width = 342, int height = 513)
+    /// <summary>The start of a picture file, which is all that is looked at, and then a number to tell it from others.</summary>
+    private static byte[] Picture(int number = 1)
+    {
+        var file = Jpeg(342, 513);
+        file[^1] = (byte)number;
+        return file;
+    }
+
+    private static byte[] Png(int number = 1, int width = 342, int height = 513)
     {
         var file = new byte[200];
         byte[] start = [0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0, (byte)(width >> 8), (byte)width, 0, 0, (byte)(height >> 8), (byte)height];
@@ -65,9 +72,9 @@ public sealed class CoverTests : IDisposable
     [Fact]
     public void Only_real_pictures_of_a_sensible_size_are_taken()
     {
-        Assert.Equal((342, 513), Cover.SizeOf(Picture()));
+        Assert.Equal((342, 513), Cover.SizeOf(Png()));
         Assert.Equal((342, 512), Cover.SizeOf(Jpeg(342, 512)));
-        Assert.Null(Cover.SizeOf(Picture(width: 1, height: 1)));
+        Assert.Null(Cover.SizeOf(Png(width: 1, height: 1)));
         Assert.Null(Cover.SizeOf(Jpeg(9000, 9000)));
         Assert.Null(Cover.SizeOf([]));
         Assert.Null(Cover.SizeOf(System.Text.Encoding.UTF8.GetBytes(new string('<', 500))));
@@ -160,7 +167,7 @@ public sealed class CoverTests : IDisposable
         var copy = Assert.Single(Directory.GetFiles(Path.Combine(Data, "backups")));
         Assert.Equal("library.before-covers-20260301-120000.db", Path.GetFileName(copy));
         Assert.Equal(before, Dump(copy));
-        Assert.Equal(before, Dump(Database).Where(l => !l.Contains("covers", StringComparison.Ordinal)));
+        Assert.Equal(before, Dump(Database).Where(l => !l.Contains("cover", StringComparison.Ordinal)));
         Assert.Equal(Picture(2), Store.Read("tt0000002")!.Image);
         Assert.Equal((Address, _clock.Now), (Store.Read("tt0000001")!.Address, Store.Read("tt0000001")!.SavedAt));
         // The Python version looks at this number and nothing else.
@@ -198,9 +205,9 @@ public sealed class CoverTests : IDisposable
         Assert.Throws<StoreException>(() => Store.Save("tt0000001", TitleKind.Movie, Picture(), Address));
         var covers = new CoverService(Data, _source, _clock);
         covers.RemoveOld();
-        Assert.Null(covers.Read("tt0000001"));
-        await covers.FetchAsync("tt0000001", false);
-        Assert.False(covers.ShouldFetch("tt0000001", null));
+        Assert.Null(covers.Read("tt0000001", null).Image);
+        await covers.FetchAsync("tt0000001", false, null);
+        Assert.False(covers.ShouldFetch("tt0000001", covers.Read("tt0000001", null)));
         Assert.Equal("somebody's file", await File.ReadAllTextAsync(Database));
     }
 
@@ -257,6 +264,260 @@ public sealed class CoverTests : IDisposable
         Assert.Contains("library.db", covers.Problem);
         Assert.Null(covers.Done);
         Assert.Empty(_source.Asked);
+    }
+
+    // ----------------------------------------------------------------------- //
+    // cover.jpg in the folder
+
+    private string CoverOf(string title) => Path.Combine(Directory.GetDirectories(Films).Single(d => LibraryContents.Read(Films).Any(i => i.Title == title && i.Name == Path.GetFileName(d))), "cover.jpg");
+
+    [Fact]
+    public async Task A_kept_cover_goes_to_the_folder_without_a_download()
+    {
+        PutTitled("Luka", "tt0000001");
+        PutTitled("Most", "tt0000002");
+        Store.Save("tt0000001", TitleKind.Movie, Picture(1), Address);
+        Store.Save("tt0000002", TitleKind.Movie, Picture(2), Address);
+        var kept = _clock.Now;
+        _clock.Now += TimeSpan.FromDays(100);
+        CoversViewModel? shown = null;
+        var main = Main(new Desktop { Covers = c => shown = c });
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        Assert.Equal(Picture(1), File.ReadAllBytes(CoverOf("Luka")));
+        await main.FolderCoversCommand.ExecuteAsync(null);
+        Assert.Equal("1 cover saved. 1 of them was in MoLiM's database already.", shown!.Done);
+        Assert.Equal(Picture(2), File.ReadAllBytes(CoverOf("Most")));
+        Assert.Empty(_source.Asked);
+        // Its age is that of the picture, not of the file.
+        Assert.Equal(kept, Assert.Single(Store.ReadFiles(ChangeUndoer.HashOf(Picture(1)))).SavedAt);
+    }
+
+    [Theory, InlineData("other"), InlineData("large"), InlineData("broken"), InlineData("folder"), InlineData("changed")]
+    public async Task Somebodys_own_cover_is_never_touched(string kind)
+    {
+        PutTitled("Luka", "tt0000001");
+        var path = CoverOf("Luka");
+        byte[] own = kind switch { "large" => [.. Picture(60), .. new byte[Cover.LargestOwnFile]], "broken" => new byte[500], _ => Picture(60) };
+        if (kind == "changed")
+        {
+            var first = Main();
+            await first.Pending;
+            await SelectAsync(first, "Luka");
+        }
+        if (kind == "folder")
+            Directory.CreateDirectory(path);
+        else
+            await File.WriteAllBytesAsync(path, own);
+        var before = Snapshot();
+        for (var i = 0; i < 2; i++)
+        {
+            var main = Main(new Desktop { Covers = _ => { } });
+            await main.Pending;
+            await SelectAsync(main, "Luka");
+            Assert.Equal(kind is "other" or "changed" ? Picture(60) : Picture(1), main.Cover);
+            await main.FolderCoversCommand.ExecuteAsync(null);
+            _clock.Now += TimeSpan.FromDays(160);
+        }
+        Assert.Equal(before, Snapshot());
+        if (kind == "other")
+            Assert.Empty(_source.Asked);
+    }
+
+    [Fact]
+    public async Task Our_own_file_is_renewed_and_stays_when_that_fails()
+    {
+        PutTitled("Luka", "tt0000001");
+        var main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        var path = CoverOf("Luka");
+        foreach (var answer in new[] { CoverAnswer.Failed, CoverAnswer.None })
+        {
+            // Longer than the database keeps it.
+            _clock.Now += TimeSpan.FromDays(200);
+            _source.Answer = _ => new(answer);
+            main = Main();
+            await main.Pending;
+            Assert.Equal(Picture(1), await Shown());
+            Assert.Equal(Picture(1), File.ReadAllBytes(path));
+            var asked = _source.Asked.Count;
+            main.SelectedItem = null;
+            await Shown();
+            Assert.Equal(asked, _source.Asked.Count);
+        }
+        _clock.Now += TimeSpan.FromDays(1);
+        _source.Answer = _ => new(CoverAnswer.Found, Picture(8), Address);
+        Assert.Equal(Picture(8), await Shown());
+        Assert.Equal(Picture(8), File.ReadAllBytes(path));
+        var count = _source.Asked.Count;
+        await Shown();
+        Assert.Equal(count, _source.Asked.Count);
+        Assert.Equal(["cover.jpg", "Film data - Luka (1995).txt"], Directory.GetFiles(Path.GetDirectoryName(path)!).Select(Path.GetFileName));
+
+        async Task<byte[]?> Shown()
+        {
+            main.SelectedItem = null;
+            await SelectAsync(main, "Luka");
+            return main.Cover;
+        }
+    }
+
+    [Fact]
+    public async Task A_folder_that_cannot_be_written_uses_the_kept_copy()
+    {
+        PutTitled("Luka", "tt0000001");
+        var path = CoverOf("Luka");
+        // The name is taken by a file that nobody may read or write.
+        await using (new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                var main = Main();
+                await main.Pending;
+                await SelectAsync(main, "Luka");
+                Assert.Equal(Picture(1), main.Cover);
+                Assert.Null(main.CoverNote);
+            }
+        }
+        Assert.Single(_source.Asked);
+    }
+
+    [Fact]
+    public async Task A_cover_that_cannot_be_kept_is_said_once_and_not_loaded_again()
+    {
+        PutTitled("Luka", "tt0000001");
+        PutTitled("Most", "tt0000002");
+        Directory.CreateDirectory(Data);
+        await File.WriteAllTextAsync(Database, "somebody's file, long enough to be read as something");
+        var main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        Assert.Contains("could not keep", main.CoverNote);
+        await SelectAsync(main, "Most");
+        Assert.Null(main.CoverNote);
+        await SelectAsync(main, "Luka");
+        Assert.Equal(Picture(1), main.Cover);
+        Assert.Equal(2, _source.Asked.Count);
+        Assert.False(File.Exists(CoverOf("Luka")));
+    }
+
+    [Fact]
+    public void A_cover_is_written_only_in_the_folder_of_a_title()
+    {
+        var titled = Path.Combine(Films, PutTitled("Luka", "tt0000001"));
+        var untitled = Directory.CreateDirectory(Path.Combine(Films, "Most.1995")).FullName;
+        File.Copy(Directory.GetFiles(titled)[0], Path.Combine(untitled, "Film data - Most (1995).txt"));
+        var noText = Directory.CreateDirectory(Path.Combine(Films, PutTitled("Nema", "tt0000003"))).FullName;
+        File.Delete(Directory.GetFiles(noText).Single());
+        File.Copy(Directory.GetFiles(titled)[0], Path.Combine(Films, "Film data - Luka (1995).txt"));
+        var service = new CoverService(Data, _source, _clock);
+        CoverFileResult Save(string root, string folder, byte[]? image = null) => service.SaveInFolder(new(root, folder), "tt0000001", image ?? Picture(), _clock.Now);
+        Assert.Equal(CoverFileResult.NotPossible, Save(Films, untitled));
+        Assert.Equal(CoverFileResult.NotPossible, Save(Films, noText));
+        Assert.Equal(CoverFileResult.NotPossible, Save(Films, Films));
+        Assert.Equal(CoverFileResult.NotPossible, Save(titled, titled));
+        Assert.Equal(CoverFileResult.NotPossible, Save(untitled, titled));
+        Assert.Equal(CoverFileResult.NotPossible, Save(Films, Path.Combine(Films, "gone")));
+        Assert.Equal(CoverFileResult.NotOurs, Save(Films, titled, Png()));
+        Assert.Empty(Directory.GetFiles(Films, "*.jpg", SearchOption.AllDirectories));
+        Assert.Equal(CoverFileResult.Saved, Save(Films, titled));
+        Assert.Empty(Directory.GetFiles(Films, "*.molim-new", SearchOption.AllDirectories));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Undo_of_Analyze_takes_our_cover_away_and_no_other(bool isOwn)
+    {
+        Directory.CreateDirectory(Films);
+        await File.WriteAllTextAsync(Path.Combine(Films, "Luka.1995.mkv"), "a video");
+        var before = Snapshot();
+        var covers = new CoverService(Data, _source, _clock);
+        // Without a poster, so that the cover comes when the title is looked at.
+        var analyze = new AnalyzeViewModel(Films, LibraryContents.Read(Films).Single(), _source, Path.Combine(Data, "logs"), _clock);
+        await analyze.LookUpCommand.ExecuteAsync(null);
+        await analyze.ApplyCommand.ExecuteAsync(null);
+        Assert.True(analyze.IsApplied, analyze.Problem);
+        var main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        Assert.True(File.Exists(CoverOf("Luka")));
+        if (isOwn)
+            await File.WriteAllBytesAsync(CoverOf("Luka"), Picture(99));
+
+        var change = ChangeHistory.Read(Path.Combine(Data, "logs")).Single();
+        var plan = ChangeUndoer.Prepare(change, covers.IsOurs);
+        Assert.Equal(!isOwn, plan.Steps.Any(s => s.Contains("cover.jpg", StringComparison.Ordinal)));
+        ChangeUndoer.Undo(plan);
+        Assert.True(ChangeHistory.Read(Path.Combine(Data, "logs")).Single().IsUndone);
+        if (isOwn)
+            Assert.Equal(Picture(99), await File.ReadAllBytesAsync(Path.Combine(Films, "Luka.1995", "cover.jpg")));
+        else
+            Assert.Equal(before, Snapshot());
+    }
+
+    [Fact]
+    public async Task A_cover_that_comes_between_the_preview_and_the_change_is_no_change()
+    {
+        PutTitled("Luka", "tt0000005");
+        var analyze = new AnalyzeViewModel(Films, LibraryContents.Read(Films).Single(), _source, Path.Combine(Data, "logs"), _clock, new CoverService(Data, _source, _clock));
+        await analyze.LookUpCommand.ExecuteAsync(null);
+        var main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        await analyze.ApplyCommand.ExecuteAsync(null);
+        Assert.True(analyze.IsApplied, analyze.Problem);
+        Assert.Equal(Picture(77), File.ReadAllBytes(CoverOf("Luka")));
+        // Undo of an update leaves a title, and so its cover.
+        var covers = new CoverService(Data, _source, _clock);
+        ChangeUndoer.Undo(ChangeUndoer.Prepare(ChangeHistory.Read(Path.Combine(Data, "logs")).Single(), covers.IsOurs));
+        Assert.True(File.Exists(CoverOf("Luka")));
+    }
+
+    [Fact]
+    public async Task Analyze_does_not_load_a_poster_that_is_kept()
+    {
+        PutTitled("Luka", "tt0000005");
+        for (var i = 0; i < 2; i++)
+        {
+            var analyze = new AnalyzeViewModel(Films, LibraryContents.Read(Films).Single(), _source, Path.Combine(Data, $"logs{i}"), _clock, new CoverService(Data, _source, _clock));
+            await analyze.LookUpCommand.ExecuteAsync(null);
+            Assert.Equal(Picture(77), analyze.Poster);
+            await analyze.ApplyCommand.ExecuteAsync(null);
+            Assert.True(analyze.IsApplied, analyze.Problem);
+            Assert.Equal(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero), Store.Read("tt0000005")!.SavedAt);
+            _clock.Now += TimeSpan.FromDays(1);
+        }
+        Assert.Equal(1, _source.Posters);
+    }
+
+    [Fact]
+    public async Task The_cover_of_a_wrong_match_makes_place_for_the_right_one()
+    {
+        var folder = Path.Combine(Films, PutTitled("Luka", "tt0000001"));
+        Assert.Equal(CoverFileResult.Saved, new CoverService(Data, _source, _clock).SaveInFolder(new(Films, folder), "tt0000002", Picture(2), _clock.Now));
+        var main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Luka");
+        Assert.Equal(Picture(1), main.Cover);
+        Assert.Equal(Picture(1), File.ReadAllBytes(CoverOf("Luka")));
+    }
+
+    [Fact]
+    public void A_library_of_1_0_3_gets_the_second_table()
+    {
+        Store.Save("tt0000001", TitleKind.Movie, Picture(), Address);
+        using (var connection = new SqliteConnection($"Data Source={Database};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE cover_files";
+            command.ExecuteNonQuery();
+        }
+        Assert.Empty(Store.ReadFiles("x"));
+        Store.SaveFile("x", "tt0000001", _clock.Now);
+        Assert.Equal("tt0000001", Assert.Single(Store.ReadFiles("x")).ImdbId);
+        Assert.Equal(Picture(), Store.Read("tt0000001")!.Image);
+        Assert.Equal(1L, Scalar("PRAGMA user_version"));
     }
 
     private object? Scalar(string sql)
@@ -326,6 +587,7 @@ public sealed class CoverTests : IDisposable
         await main.Pending;
         await SelectAsync(main, "Luka");
         Assert.Equal(Picture(1), main.Cover);
+        Assert.Null(main.CoverNote);
         await SelectAsync(main, "Most");
         Assert.Equal(Picture(2), main.Cover);
         await SelectAsync(main, "Bez broja");
@@ -338,7 +600,20 @@ public sealed class CoverTests : IDisposable
         await SelectAsync(main, "Luka");
         Assert.Equal(Picture(1), main.Cover);
         Assert.Equal(2, _source.Asked.Count);
-        Assert.Equal(before, Snapshot());
+        // One file more in each folder, and nothing else.
+        Assert.Equal(before, Snapshot().Where(l => !l.Contains("cover.jpg", StringComparison.Ordinal)));
+        Assert.Equal([Picture(1), Picture(2)], new[] { "Luka", "Most" }.Select(t => File.ReadAllBytes(CoverOf(t))));
+
+        // Not even the database is needed any more, nor an id.
+        File.Delete(Database);
+        main = Main();
+        await main.Pending;
+        await SelectAsync(main, "Most");
+        Assert.Equal(Picture(2), main.Cover);
+        await File.WriteAllBytesAsync(CoverOf("Bez broja"), Png(9));
+        await SelectAsync(main, "Bez broja");
+        Assert.Equal(Png(9), main.Cover);
+        Assert.Equal(2, _source.Asked.Count);
     }
 
     [Fact]
@@ -421,7 +696,7 @@ public sealed class CoverTests : IDisposable
         Assert.True(analyze.IsApplied, analyze.Problem);
         if (!isBroken)
             Assert.Equal(Picture(77), Store.Read("tt0000005")!.Image);
-        Assert.Equal(["Film data - Luka (1995).txt"], Directory.GetFiles(Directory.GetDirectories(Films).Single()).Select(Path.GetFileName));
+        Assert.Equal(isBroken ? ["Film data - Luka (1995).txt"] : ["cover.jpg", "Film data - Luka (1995).txt"], Directory.GetFiles(Directory.GetDirectories(Films).Single()).Select(Path.GetFileName));
     }
 
     [Fact]
@@ -443,6 +718,7 @@ public sealed class CoverTests : IDisposable
         await main.Pending;
         await main.UpdateFolderCommand.ExecuteAsync(UpdateKind.Refresh);
         Assert.Equal(Picture(5), Store.Read("tt0000005")!.Image);
+        Assert.Equal(Picture(5), File.ReadAllBytes(CoverOf("Luka")));
     }
 
     [Fact]
@@ -469,16 +745,17 @@ public sealed class CoverTests : IDisposable
         Assert.False(shown.IsBusy);
         var asked = _source.Asked.Count;
         await main.FolderCoversCommand.ExecuteAsync(null);
-        Assert.StartsWith("No cover is missing.", shown!.Done);
+        Assert.Equal("1 title has no IMDb id. Find missing IMDb ids first.", shown!.Done);
         Assert.Equal(asked, _source.Asked.Count);
-        Assert.Equal(before, Snapshot());
+        Assert.Equal(before, Snapshot().Where(l => !l.Contains("cover.jpg", StringComparison.Ordinal)));
+        Assert.Equal(2, Directory.GetFiles(Films, "*.jpg", SearchOption.AllDirectories).Length);
     }
 
     [Theory, InlineData(CoverAnswer.NoKey, "TMDb key"), InlineData(CoverAnswer.Failed, "does not answer")]
     public async Task Many_covers_end_early_when_there_is_no_use(CoverAnswer answer, string message)
     {
         _source.Answer = _ => new(answer);
-        var run = await new CoverService(Data, _source, _clock).FetchAllAsync([.. Enumerable.Range(1, 50).Select(i => ($"tt{i:0000000}", false))], _ => { }, default);
+        var run = await new CoverService(Data, _source, _clock).FetchAllAsync([.. Enumerable.Range(1, 50).Select(i => new CoverJob($"tt{i:0000000}", false, [], null))], _ => { }, default);
         Assert.Contains(message, run.Problem);
         Assert.InRange(_source.Asked.Count, 1, 10);
         Assert.Equal(50, run.Failed + run.NotAsked);
@@ -503,6 +780,8 @@ public sealed class CoverTests : IDisposable
     {
         private readonly Lock _lock = new();
 
+        private int _posters;
+        public int Posters => _posters;
         public List<string> Asked { get; } = [];
 
         /// <summary>Null, or an answer of null, gives a picture with the number of the title.</summary>
@@ -516,7 +795,7 @@ public sealed class CoverTests : IDisposable
 
         public ITitleLookup Create(Action<LookupException> failed) => this;
         public string Redact(string text) => text;
-        public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(Picture(77));
+        public Task<byte[]?> LoadPosterAsync(string address, CancellationToken cancel) => Task.FromResult<byte[]?>(Picture(77 + (0 * Interlocked.Increment(ref _posters))));
 
         public async Task<FoundCover> FindCoverAsync(string imdbId, bool isSeries, CancellationToken cancel)
         {

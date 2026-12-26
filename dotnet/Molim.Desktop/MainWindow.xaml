@@ -208,6 +208,7 @@
                   <Image x:Name="CoverImage" Source="{Binding Cover, Converter={StaticResource Image}}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Cover" />
                 </Grid>
               </Border>
+              <TextBlock DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding CoverNote}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,-6,0,12" Visibility="{Binding CoverNote, Converter={StaticResource Show}}" />
               <TextBox Text="{Binding Title, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" FontSize="18" FontWeight="SemiBold" />
               <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Subtle}" Margin="0,2,0,0" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Message, Converter={StaticResource Show}}" />

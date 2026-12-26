@@ -73,9 +73,9 @@ ORDER BY b.amount DESC;
 
 ## Covers
 
-MoLiM's window adds one table that is not in `schema.sql`. The Python version does not use it and does not
-mind it, so the schema version stays 1. It is made with the first cover; a library that already has titles is
-copied to `backups/library.before-covers-<time>.db` first. An import never touches it.
+MoLiM's window adds two tables that are not in `schema.sql`. The Python version does not use them and does not
+mind them, so the schema version stays 1. They are made with the first cover; a library that already has titles is
+copied to `backups/library.before-covers-<time>.db` first. An import never touches them.
 
 | `covers` | |
 |---|---|
@@ -84,6 +84,13 @@ copied to `backups/library.before-covers-<time>.db` first. An import never touch
 | `image` | the JPEG or PNG file, 342 pixels wide; `NULL` when TMDb had none |
 | `width`, `height`, `source_url` | of the picture |
 | `fetched_at` | UTC; the terms of TMDb allow 6 months, so older ones are deleted |
+
+| `cover_files` | |
+|---|---|
+| `sha256`, `imdb_id` | the key: the hash of a `cover.jpg` that MoLiM wrote in the folder of that title |
+| `fetched_at` | when TMDb sent the picture, UTC |
+
+A `cover.jpg` whose hash is not here is somebody's own, and MoLiM never changes it.
 
 A cover takes about 50 KB, so 1,000 titles take about 50 MB.
 

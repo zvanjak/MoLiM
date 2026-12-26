@@ -2,7 +2,15 @@
 
 What is new in MoLiM's window. The version is in `dotnet/Molim.Desktop/Molim.Desktop.csproj`.
 
-## Next version
+## 1.0.4 - 2026-12-26
+
+- A cover is loaded from the internet once and saved as `cover.jpg` in the folder of the movie or series. From then on
+  MoLiM shows that file. Covers that MoLiM has already are written there without a download, when you select the title or
+  with "Get missing covers…".
+- Your own `cover.jpg` is shown and never changed. MoLiM replaces or removes only a file that it wrote and that nobody
+  changed. Undo of Analyze removes it, and other renames take it along.
+- Analyze used to load the cover again every time. Now it uses the one that MoLiM has.
+- When a cover cannot be kept, MoLiM says so once.
 
 - About… shows the logo of TMDB beside its notice, as TMDB asks.
 

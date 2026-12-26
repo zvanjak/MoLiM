@@ -27,6 +27,9 @@ public static partial class Cover
 {
     public const int LargestFile = 2_000_000;
 
+    /// <summary>Somebody's own cover.jpg can be a large one.</summary>
+    public const int LargestOwnFile = 15_000_000;
+
     // Sharp in the window on a screen at 200%, and about 50 KB.
     private const string Size = "w342";
 
@@ -39,16 +42,26 @@ public static partial class Cover
         && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 && PosterPath().Match(uri.AbsolutePath) is { Success: true } path
             ? new($"https://image.tmdb.org/t/p/{Size}/{path.Groups["file"].Value}") : null;
 
+    public static bool IsJpeg(ReadOnlySpan<byte> file) => file is [0xff, 0xd8, 0xff, ..];
+
+    /// <summary>Whether a file in a title's folder can be shown.</summary>
+    public static bool IsShowable(ReadOnlySpan<byte> file) => file.Length is >= 100 and <= LargestOwnFile && Measure(file) is (>= 20 and <= 10_000, >= 20 and <= 10_000);
+
     /// <summary>The width and height of a picture that can be a cover, or null for any other file.</summary>
     public static (int Width, int Height)? SizeOf(ReadOnlySpan<byte> file)
     {
         if (file.Length is < 100 or > LargestFile)
             return null;
+        var size = Measure(file);
+        return size is (>= 90 and <= 2000, >= 90 and <= 3000) ? size : null;
+    }
+
+    private static (int Width, int Height)? Measure(ReadOnlySpan<byte> file)
+    {
         ReadOnlySpan<byte> png = [0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10];
-        var size = file.StartsWith(png) && file.Slice(12, 4).SequenceEqual("IHDR"u8)
+        return file.StartsWith(png) && file.Slice(12, 4).SequenceEqual("IHDR"u8)
             ? (BinaryPrimitives.ReadInt32BigEndian(file[16..]), BinaryPrimitives.ReadInt32BigEndian(file[20..]))
             : JpegSize(file);
-        return size is (>= 90 and <= 2000, >= 90 and <= 3000) ? size : null;
     }
 
     private static (int Width, int Height)? JpegSize(ReadOnlySpan<byte> file)

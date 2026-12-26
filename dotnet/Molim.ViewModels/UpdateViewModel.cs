@@ -511,9 +511,10 @@ public sealed partial class UpdateViewModel : ObservableObject
         if (_covers is not { } covers)
             return;
         var titles = rows.Where(r => r.Update.ImdbId is not null)
-            .Select(r => (r.Update.ImdbId!, FolderNames.IsSeries(r.Name) || r.Update.Files.Any(f => f.Name.StartsWith("Series data", StringComparison.OrdinalIgnoreCase)))).ToList();
+            .Select(r => (ImdbId: r.Update.ImdbId!, IsSeries: FolderNames.IsSeries(r.Name) || r.Update.Files.Any(f => f.Name.StartsWith("Series data", StringComparison.OrdinalIgnoreCase)),
+                Place: new CoverPlace(Root, Path.Combine(Root, Path.GetDirectoryName(r.Update.Folder) ?? "", r.Update.NewName ?? r.Update.Name)))).ToList();
         (Progress, ProgressDone, ProgressTotal) = ("Getting the covers…", 0, 0);
-        IReadOnlyList<(string ImdbId, bool IsSeries)> missing;
+        IReadOnlyList<CoverJob> missing;
         try
         {
             missing = await Task.Run(() => covers.Missing(titles, renewAfter: CoverService.AskAgainAfter), CancellationToken.None);

@@ -326,19 +326,20 @@ public sealed partial class MainViewModel : ObservableObject
         _readingDetails = null;
         if (value is null || Folder is not { } folder)
         {
-            (Details, Cover, CoverText) = (null, null, "");
+            (Details, Cover, CoverText, CoverNote) = (null, null, "", null);
             return;
         }
         var reading = _readingDetails = new CancellationTokenSource();
-        var (details, stored) = await Task.Run(() =>
+        var place = PlaceOf(folder, value.Item);
+        var (details, known) = await Task.Run(() =>
         {
             var read = DetailsViewModel.Read(folder, value.Item);
-            return (read, read.ImdbId is null ? null : _covers.Read(read.ImdbId));
+            return (read, read.HasCover ? _covers.Read(read.ImdbId, place) : new KnownCover(null, false));
         });
         if (_readingDetails != reading)
             return;
-        (Details, Cover, CoverText) = (details, stored?.Image, "No cover");
-        await (PendingCover = FetchCoverAsync(details, stored, reading));
+        (Details, Cover, CoverText, CoverNote) = (details, known.Image, "No cover", null);
+        await (PendingCover = FetchCoverAsync(details, known, place, reading));
     }
 
     // ----------------------------------------------------------------------- //
@@ -352,24 +353,43 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial string CoverText { get; private set; } = "";
 
+    /// <summary>Said once, when covers cannot be kept.</summary>
+    [ObservableProperty]
+    public partial string? CoverNote { get; private set; }
+
+    private bool _saidNotKept;
+
+    private static CoverPlace? PlaceOf(string folder, LibraryItem item) =>
+        item.State == ItemState.Titled && item.LooseFiles.Count == 0 ? new(folder, Path.Combine(folder, item.Name)) : null;
+
     /// <summary>For tests and the screenshots.</summary>
     internal Task PendingCover { get; private set; } = Task.CompletedTask;
 
     /// <summary>Whoever goes quickly through the list does not want a request for each line.</summary>
     internal TimeSpan CoverDelay { get; init; } = TimeSpan.FromMilliseconds(300);
 
-    private async Task FetchCoverAsync(DetailsViewModel details, Store.StoredCover? stored, CancellationTokenSource reading)
+    private async Task FetchCoverAsync(DetailsViewModel details, KnownCover known, CoverPlace? place, CancellationTokenSource reading)
     {
-        if (details.ImdbId is not { } id || !_covers.ShouldFetch(id, stored))
+        if (details.ImdbId is not { } id)
+            return;
+        var fetch = _covers.ShouldFetch(id, known);
+        if (!fetch && known.ForFolder is null)
             return;
         await Task.Delay(CoverDelay);
         if (_readingDetails != reading)
             return;
+        if (known.ForFolder is { Image: { } kept } stored && place is not null)
+            await Task.Run(() => _covers.SaveInFolder(place, id, kept, stored.SavedAt));
+        if (!fetch || _readingDetails != reading)
+            return;
         CoverText = "Looking for the cover…";
         // It is saved also when another title is selected meanwhile.
-        var image = await Task.Run(() => _covers.FetchAsync(id, details.IsSeries));
-        if (_readingDetails == reading)
-            (Cover, CoverText) = (image ?? Cover, "No cover");
+        var fetched = await Task.Run(() => _covers.FetchAsync(id, details.IsSeries, place));
+        if (_readingDetails != reading)
+            return;
+        (Cover, CoverText) = (fetched.Image ?? Cover, "No cover");
+        if (!fetched.IsKept && !_saidNotKept)
+            (CoverNote, _saidNotKept) = ("MoLiM could not keep this cover, so it will load it again after a restart. Its database, library.db, cannot be written.", true);
     }
 
     // ----------------------------------------------------------------------- //
@@ -473,7 +493,7 @@ public sealed partial class MainViewModel : ObservableObject
         _desktop.ShowCovers(covers);
         await covers.Pending;
         // The one that is shown may have its cover now.
-        if (Details?.ImdbId is { } id && Cover is null && await Task.Run(() => _covers.Read(id)) is { Image: { } image } && Details?.ImdbId == id)
+        if (Details?.ImdbId is { } id && Cover is null && await Task.Run(() => _covers.Read(id, null)) is { Image: { } image } && Details?.ImdbId == id)
             Cover = image;
     }
 
@@ -516,7 +536,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private async Task UndoAsync()
     {
-        var undo = new UndoViewModel(_changes, LastChange!, _time);
+        var undo = new UndoViewModel(_changes, LastChange!, _time, _covers.IsOurs);
         _desktop.ShowUndo(undo);
         await (PendingChanges = ReadChangesAsync());
         if (undo.UndoneRun is { } run)

@@ -123,7 +123,7 @@ internal static class LibraryFolder
         }
     }
 
-    /// <summary>A mark that changes when a file in the folder is added, removed, renamed or written.</summary>
+    /// <summary>A mark that changes when a file in the folder is added, removed, renamed or written. The cover does not count.</summary>
     public static string ContentsOf(string folder)
     {
         var lines = new List<string>();
@@ -132,7 +132,7 @@ internal static class LibraryFolder
 
         void Collect(string path, string prefix)
         {
-            foreach (var entry in Entries(path))
+            foreach (var entry in Entries(path).Where(e => prefix.Length > 0 || !CoverFile.IsCover(e.Name)))
             {
                 var name = prefix + entry.Name;
                 if (entry is DirectoryInfo directory)

@@ -77,11 +77,20 @@ as MoLiM wrote it, never overwrites anything, and changes nothing when something
 way. Changes from before MoLiM had Undo get their old names back too, but keep their text
 files: the older logs do not say what was in them.
 
-The details show the cover. It is kept in the library database, so it is there without a network
-too. Analyze, Update and Refresh data save it, and a title without one is looked up at TMDb when it
-is selected, never at OMDb. "Get missing covers…" under Update titles does that for a folder or the
-selected titles; it changes nothing in the folders. TMDb allows its pictures to be kept for 6 months:
-MoLiM renews a cover after 5 months when the title is looked at, and deletes it after 6.
+The details show the cover: `cover.jpg` in the title's folder, else the copy in the library database,
+else the one from TMDb (never from OMDb). What comes from TMDb is saved in both places, by Analyze,
+Update, Refresh data, or when the title is selected for the first time, so it is loaded once and is
+there without a network too. "Get missing covers…" under Update titles does that for a folder or the
+selected titles.
+
+Your own `cover.jpg` is shown and never changed. MoLiM knows the files that it wrote by a hash in its
+database, and replaces or deletes only those, and only when nobody changed them. It writes only JPEG,
+and only in folders that have a name and a text file from MoLiM. When a folder cannot be written, the
+copy in the database is used. Undo of Analyze removes the cover too; other renames take it along.
+
+TMDb allows its pictures to be kept for 6 months. MoLiM renews a cover after 5 months when the title is
+looked at, and deletes the copy in the database after 6. It never deletes files in the library by
+itself, so the `cover.jpg` of a title that nobody looks at can stay longer.
 
 "Update titles" changes many titles at once: all in the shown folder and its groups, or the
 selected ones (Ctrl or Shift and a click, then a right-click):

@@ -28,7 +28,7 @@
       <Image x:Name="Logo" Source="{StaticResource TmdbLogo}" Width="170" Stretch="Uniform" AutomationProperties.Name="The Movie Database (TMDB)" />
     </Border>
     <TextBlock TextWrapping="Wrap">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</TextBlock>
-    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0">Covers, cast, crew and genres come from <Hyperlink NavigateUri="https://www.themoviedb.org" RequestNavigate="OnLink" Foreground="{DynamicResource LinkInkBrush}">The Movie Database (TMDB)</Hyperlink>. MoLiM keeps a cover for at most 6 months, as TMDB asks, and gets it again when you look at the title.</TextBlock>
+    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0">Covers, cast, crew and genres come from <Hyperlink NavigateUri="https://www.themoviedb.org" RequestNavigate="OnLink" Foreground="{DynamicResource LinkInkBrush}">The Movie Database (TMDB)</Hyperlink>. MoLiM keeps the covers in its database and as cover.jpg in the folders of the titles. TMDB allows 6 months, so MoLiM renews a cover after 5 months when you look at the title. The cover.jpg of a title that nobody looks at stays longer.</TextBlock>
     <TextBlock TextWrapping="Wrap" Margin="0,8,0,0">Ratings, votes and other data come from <Hyperlink NavigateUri="https://www.omdbapi.com" RequestNavigate="OnLink" Foreground="{DynamicResource LinkInkBrush}">the OMDb API</Hyperlink>.</TextBlock>
     <Button Content="Close" IsCancel="True" IsDefault="True" MinWidth="90" HorizontalAlignment="Right" Margin="0,20,0,0" />
   </StackPanel>

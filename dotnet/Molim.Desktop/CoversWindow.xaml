@@ -13,7 +13,7 @@
         <TextBlock Text="Get missing covers" Style="{StaticResource PageTitle}" FontSize="17" />
         <TextBlock Text="{Binding ScopeText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding ScopeText}" Margin="0,3,0,0" />
         <TextBlock Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,3,0,0"
-                   Text="The covers come from TMDB and are kept in MoLiM's own database. Nothing in your folders changes, and no OMDb lookups are used." />
+                   Text="Covers come from TMDB and are saved as cover.jpg in the folder of each title. Your own cover.jpg stays as it is. No OMDb lookups are used." />
       </StackPanel>
     </Border>
     <StackPanel Margin="20,16" MinHeight="44">

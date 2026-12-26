@@ -18,6 +18,8 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     private readonly TimeProvider _time;
     private readonly CoverService? _covers;
     private TitleData? _found;
+    // When TMDb sent the shown poster, for one that was kept.
+    private DateTimeOffset? _posterSavedAt;
     private readonly string _source;
     private readonly LibraryItem _item;
     private CancellationTokenSource? _stop;
@@ -179,7 +181,10 @@ public sealed partial class AnalyzeViewModel : ObservableObject
             if (data is { CoverUrl.Length: > 0 } found)
             {
                 Progress = "Loading the poster…";
-                Poster = await _lookups.LoadPosterAsync(found.CoverUrl, stop.Token);
+                if (_covers is { } covers && await Task.Run(() => covers.FindKept(found), stop.Token) is { } kept)
+                    (Poster, _posterSavedAt) = (kept.Image, kept.SavedAt);
+                else
+                    Poster = await _lookups.LoadPosterAsync(found.CoverUrl, stop.Token);
             }
         }
         catch (OperationCanceledException)
@@ -330,7 +335,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
     {
         _apply = null;
         HasResult = false;
-        _found = null;
+        (_found, _posterSavedAt) = (null, null);
         (Problem, Note, Plot, NewName, Poster) = (null, null, null, null, null);
         (FoundTitle, FoundSummary, Progress) = ("", "", "");
         (Facts, Steps, Differences, IsUpdate) = ([], [], [], false);
@@ -359,7 +364,7 @@ public sealed partial class AnalyzeViewModel : ObservableObject
                 IsApplied = true;
                 // Whatever comes of it, the title has its name.
                 if (_covers is not null && _found is not null)
-                    await _covers.SaveAsync(_found, Poster);
+                    await _covers.SaveAsync(_found, Poster, _posterSavedAt, new(_source, Path.Combine(_source, NewName!)));
                 return;
             }
             Problem = result.Outcome == ApplyOutcome.Changed

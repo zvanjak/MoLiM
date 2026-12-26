@@ -38,12 +38,13 @@ public sealed record ChangeRow(RecordedChange Change, IReadOnlyList<RecordedChan
 public sealed partial class UndoViewModel : ObservableObject
 {
     private readonly TimeProvider _time;
+    private readonly Func<string, bool>? _isOurCover;
     private UndoPlan? _plan;
     private UndoBatchPlan? _run;
 
-    public UndoViewModel(IReadOnlyList<ChangeRow> changes, ChangeRow selected, TimeProvider? time = null)
+    public UndoViewModel(IReadOnlyList<ChangeRow> changes, ChangeRow selected, TimeProvider? time = null, Func<string, bool>? isOurCover = null)
     {
-        (Changes, _time) = (changes, time ?? TimeProvider.System);
+        (Changes, _time, _isOurCover) = (changes, time ?? TimeProvider.System, isOurCover);
         Selected = selected;
     }
 
@@ -116,9 +117,9 @@ public sealed partial class UndoViewModel : ObservableObject
         try
         {
             if (row.Run is null)
-                plan = await Task.Run(() => ChangeUndoer.Prepare(row.Change));
+                plan = await Task.Run(() => ChangeUndoer.Prepare(row.Change, _isOurCover));
             else
-                run = await Task.Run(() => ChangeUndoer.PrepareAll(row.Change.LogPath));
+                run = await Task.Run(() => ChangeUndoer.PrepareAll(row.Change.LogPath, _isOurCover));
         }
         catch (ProcessingException e)
         {

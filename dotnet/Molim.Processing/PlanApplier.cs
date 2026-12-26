@@ -56,7 +56,9 @@ public static class PlanApplier
         {
             if (cancel.IsCancellationRequested)
                 break;
-            var result = Apply(root, title, log);
+            AppliedUpdate result;
+            lock (CoverFile.Changing)
+                result = Apply(root, title, log);
             results.Add(result);
             report?.Invoke(result);
             RequireConnected(root, title.Name, result.Outcome);
@@ -132,7 +134,9 @@ public static class PlanApplier
         {
             if (cancel.IsCancellationRequested)
                 break;
-            var result = Apply(root, folder, log);
+            AppliedFolder result;
+            lock (CoverFile.Changing)
+                result = Apply(root, folder, log);
             results.Add(result);
             report?.Invoke(result);
             RequireConnected(root, folder.Name, result.Outcome);

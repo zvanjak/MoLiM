@@ -108,7 +108,20 @@ internal static class Program
             await main.PendingCover;
             await Settle();
             Expect(window.FindName("CoverImage") is Image { Source: not null }, "cover", "there is no cover");
+            Expect(File.Exists(Path.Combine(main.Folder!, main.SelectedItem!.Item.Name, "cover.jpg")), "cover", "there is no cover.jpg in the folder");
             Save(window, "main-" + theme);
+            // Somebody's own cover.jpg, which is another picture than the one of the lookups.
+            lookups.Offline = true;
+            var other = main.Items.First(r => r.Title == "Crveni bicikl");
+            var ownCover = Path.Combine(main.Folder!, other.Item.Name, "cover.jpg");
+            File.WriteAllBytes(ownCover, MadeUpLookups.Draw(Colors.DarkSeaGreen, Brushes.DarkGreen));
+            main.SelectedItem = other;
+            await Settle();
+            await main.PendingCover;
+            await Settle();
+            Expect(main.Cover is not null && main.Cover.AsSpan().SequenceEqual(File.ReadAllBytes(ownCover)), "own cover", "cover.jpg is not shown");
+            Save(window, "own-cover-" + theme);
+            File.Delete(ownCover);
             // Without a network, one from the database and one that is not there.
             main.SelectedSource = main.Sources[1];
             await main.Pending;
@@ -116,6 +129,8 @@ internal static class Program
             var post = Path.Combine(root, "Series", main.Items.First(r => r.Kind == "Series").Item.Name);
             var seriesFile = Directory.GetFiles(post, "Series data*")[0];
             var was = File.ReadAllText(seriesFile);
+            // From the other theme, which has another database.
+            File.Delete(Path.Combine(post, "cover.jpg"));
             File.WriteAllText(seriesFile, was.Replace("tt0000200", "tt0000077"));
             main.SelectedItem = main.Items.First(r => r.Kind == "Series");
             await Settle();
@@ -566,7 +581,7 @@ internal static class Program
     {
         var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false };
         var desktop = new HiddenDesktop();
-        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.3", IsDark = dark, Pace = TimeSpan.Zero, CoverDelay = TimeSpan.Zero };
+        var main = new MainViewModel(data, desktop, lookups) { Version = "Version 1.0.4", IsDark = dark, Pace = TimeSpan.Zero, CoverDelay = TimeSpan.Zero };
         window.DataContext = main;
         window.Show();
         return (window, main, desktop);

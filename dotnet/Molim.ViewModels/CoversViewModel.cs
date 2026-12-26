@@ -54,26 +54,30 @@ public sealed partial class CoversViewModel : ObservableObject
         var progress = new Progress<int>(n => (ProgressDone, Progress) = (n, $"{Number(n)} of {Number(ProgressTotal)}"));
         try
         {
-            var (titles, withId, missing) = await Task.Run(() =>
+            var (titles, withoutId, missing) = await Task.Run(() =>
             {
-                var folders = _scope(stop).Titles;
-                var ids = new List<(string, bool)>();
-                foreach (var folder in folders)
+                var scope = _scope(stop);
+                var ids = new List<(string, bool, CoverPlace)>();
+                var without = 0;
+                foreach (var folder in scope.Titles)
                 {
                     stop.ThrowIfCancellationRequested();
                     if (CoverService.IdOf(folder) is { } id)
-                        ids.Add(id);
+                        ids.Add((id.ImdbId, id.IsSeries, new(scope.Root, folder)));
+                    else if (!CoverFile.Exists(folder))
+                        without++;
                 }
-                return (folders.Count, ids.Count, _covers.Missing(ids));
+                return (scope.Titles.Count, without, _covers.Missing(ids, cancel: stop));
             }, stop);
             ProgressTotal = missing.Count;
             Progress = $"0 of {Number(missing.Count)}";
             var run = await Task.Run(() => _covers.FetchAllAsync(missing, ((IProgress<int>)progress).Report, stop), CancellationToken.None);
             Problem = run.Problem;
-            var withoutId = titles - withId;
             string[] parts =
             [
-                titles == 0 ? "There are no titles here." : missing.Count == 0 ? "No cover is missing." : $"{Number(run.Saved)} {(run.Saved == 1 ? "cover" : "covers")} saved.",
+                titles == 0 ? "There are no titles here." : missing.Count == 0 ? withoutId == 0 ? "No cover is missing." : "" : $"{Number(run.Saved + run.Copied)} {(run.Saved + run.Copied == 1 ? "cover" : "covers")} saved.",
+                run.Copied > 0 ? $"{Number(run.Copied)} of them {(run.Copied == 1 ? "was" : "were")} in MoLiM's database already." : "",
+                run.NotInFolder > 0 ? $"For {UpdateViewModel.Titles(run.NotInFolder)} the folder could not be written, so the cover is only in MoLiM's database." : "",
                 run.None > 0 ? $"TMDb has none for {UpdateViewModel.Titles(run.None)}." : "",
                 run.Failed > 0 ? $"{UpdateViewModel.Titles(run.Failed)} did not work this time." : "",
                 run.NotAsked > 0 ? $"{UpdateViewModel.Titles(run.NotAsked)} {(run.NotAsked == 1 ? "is" : "are")} left for another time." : "",
